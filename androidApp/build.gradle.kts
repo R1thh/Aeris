@@ -327,6 +327,47 @@ android {
     }
 }
 
+// Compose compiler tuning.
+//
+// Two costs are removed from shipping builds here.
+//
+// 1. Stability. Compose treats a `List<T>` property as unstable, and instability is inherited:
+//    13 of the 20 data classes in shared/model/Models.kt carry a List, including SongItem,
+//    AlbumItem, PlaylistItem and HomeSection. Under strong skipping an unstable parameter is
+//    compared by instance rather than `equals`, so a ViewModel re-emitting an equal-but-new list
+//    forces recomposition instead of a skip. compose_compiler_config.conf declares the collection
+//    interfaces stable, which is accurate because every property in that package is a `val`.
+//
+// 2. Source information. includeSourceInformation makes every composable group emit
+//    sourceInformationMarkerStart/End and position metadata. That exists for the Layout
+//    Inspector; in a shipping build it is pure per-composition overhead. It stays on for debug so
+//    tooling still works, and is stripped from every release-like variant, including benchmark,
+//    because benchmark exists precisely to measure release performance and must compile the same.
+//
+// Metrics are opt-in so normal builds are unaffected:
+//   ./gradlew :androidApp:assembleBenchmark -PcomposeMetrics
+// then read build/compose-reports/*-composables.txt for non-skippable composables and parameters
+// the compiler still infers as unstable.
+composeCompiler {
+    // Read eagerly at configuration time rather than inside a provider: this project enables the
+    // configuration cache, and gradle.startParameter is not available during task execution.
+    val buildingReleaseLike =
+        gradle.startParameter.taskNames.any { name ->
+            name.contains("Release", ignoreCase = true) ||
+                name.contains("Benchmark", ignoreCase = true)
+        }
+    includeSourceInformation.set(!buildingReleaseLike)
+
+    if (project.hasProperty("composeMetrics")) {
+        metricsDestination.set(layout.buildDirectory.dir("compose-metrics"))
+        reportsDestination.set(layout.buildDirectory.dir("compose-reports"))
+    }
+
+    stabilityConfigurationFiles.add(
+        rootProject.layout.projectDirectory.file("compose_compiler_config.conf"),
+    )
+}
+
 val generateAndroidStrings =
     tasks.register<GenerateAndroidStringsTask>("generateAndroidStrings") {
         catalogDirectory.set(rootProject.layout.projectDirectory.dir("shared/src/commonMain/composeResources"))

@@ -45,6 +45,30 @@ compose {
     }
 }
 
+// Compose compiler tuning for the shared UI.
+//
+// Every screen lives in this module, so this is where the stability config matters most:
+// HomeContent, SearchContent and PlaylistContent all take `List<...>` parameters, and a List is
+// unstable to the compiler. Declaring the collection interfaces stable (see
+// compose_compiler_config.conf) lets those composables skip when the list is equal but not the
+// same instance, instead of recomposing on every ViewModel emission.
+//
+// Source information is stripped for release-like builds here too. Compose Multiplatform has no
+// Android variant API, so this is decided from the requested task names the same way the app
+// module does it.
+composeCompiler {
+    val buildingReleaseLike =
+        gradle.startParameter.taskNames.any { name ->
+            name.contains("Release", ignoreCase = true) ||
+                name.contains("Benchmark", ignoreCase = true)
+        }
+    includeSourceInformation.set(!buildingReleaseLike)
+
+    stabilityConfigurationFiles.add(
+        rootProject.layout.projectDirectory.file("compose_compiler_config.conf"),
+    )
+}
+
 configurations.matching { it.name.startsWith("desktop") }.configureEach {
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
 }
