@@ -49,6 +49,7 @@ import com.metrolist.shared.model.selectionReorderMoves
 import com.metrolist.shared.model.withNavigationThumbnail
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
+import com.metrolist.shared.playlist.copyLocalPlaylistToYouTube
 import com.metrolist.shared.playlist.deleteStoredPlaylist
 import com.metrolist.shared.playlist.removeSongsFromStoredPlaylist
 import com.metrolist.shared.playlist.removeStoredPlaylistCover
@@ -404,6 +405,22 @@ class PlaylistViewModel(
             _playlistTrackCount.intValue = page.songs.size
         }
         return _songs.value
+    }
+
+    /** Copies this (local) playlist into the signed-in YouTube Music account. */
+    fun copyToYouTube(
+        onProgress: (done: Int, total: Int) -> Unit,
+        onResult: (Result<String>) -> Unit,
+    ) {
+        val id = _playlistId.value ?: return
+        val source = _songs.value
+        viewModelScope.launch {
+            val result =
+                withContext(Dispatchers.IO) {
+                    copyLocalPlaylistToYouTube(database, repositoryProvider(), id, source, onProgress)
+                }
+            onResult(result)
+        }
     }
 
     fun withAllSongs(action: suspend (List<SongItem>) -> Unit) {

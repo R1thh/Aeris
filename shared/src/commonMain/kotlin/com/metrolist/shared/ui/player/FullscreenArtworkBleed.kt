@@ -8,6 +8,8 @@ package com.metrolist.shared.ui.player
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,9 +18,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
@@ -26,12 +33,16 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.utils.pixelsToImageBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -144,11 +155,49 @@ internal fun FullscreenArtworkBleed(
     }
     val previewAlpha by animateFloatAsState(if (bleed?.preview != null) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
     val bleedAlpha by animateFloatAsState(if (bleed?.detail != null) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
+    // Rendering the progressive blur takes long enough that a track change would show a bare area under the cover,
+    // so the same cover is painted full-bleed and blurred until the blur has actually faded in.
+    val standInAlpha = 1f - previewAlpha
 
-    Canvas(Modifier.fillMaxSize()) {
-        bleed?.let { drawRect(it.tone) }
-        translate(left = (size.width - container.width) / 2f) {
-            drawBleed(artwork, container.width, artHeight, detailTop, softTop, bleed, previewAlpha, bleedAlpha)
+    Box(Modifier.fillMaxSize()) {
+        if (standInAlpha > 0f) {
+            Image(
+                bitmap = artwork,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .graphicsLayer { alpha = standInAlpha }
+                        .blur(72.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded),
+            )
+        }
+        Canvas(Modifier.fillMaxSize()) {
+            bleed?.let { drawRect(it.tone, alpha = previewAlpha) }
+        }
+        val coverLayer =
+            if (standInAlpha > 0f) Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen } else Modifier
+        Canvas(Modifier.fillMaxSize().then(coverLayer)) {
+            translate(left = (size.width - container.width) / 2f) {
+                drawImage(artwork, dstSize = IntSize(container.width, artHeight), filterQuality = FilterQuality.High)
+            }
+            // Feather the sharp cover into the blurred backdrop even on the first frame of an uncached track.
+            if (standInAlpha > 0f) {
+                drawRect(
+                    brush =
+                        Brush.verticalGradient(
+                            colors = listOf(Color.White, Color.Transparent),
+                            startY = detailTop.toFloat(),
+                            endY = artHeight.toFloat(),
+                        ),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+        }
+        Canvas(Modifier.fillMaxSize()) {
+            translate(left = (size.width - container.width) / 2f) {
+                drawBleed(container.width, detailTop, softTop, bleed, previewAlpha, bleedAlpha)
+            }
         }
     }
 }
@@ -163,16 +212,13 @@ internal fun fullscreenArtworkDetailTop(
 }
 
 private fun DrawScope.drawBleed(
-    artwork: ImageBitmap,
     width: Int,
-    artHeight: Int,
     detailTop: Int,
     softTop: Int,
     bleed: FullscreenBleed?,
     previewAlpha: Float,
     bleedAlpha: Float,
 ) {
-    drawImage(artwork, dstSize = IntSize(width, artHeight), filterQuality = FilterQuality.High)
     bleed?.preview?.let {
         drawImage(
             it,
@@ -184,7 +230,9 @@ private fun DrawScope.drawBleed(
     }
     // The bleed is generated from this exact copy, so the two match pixel for pixel where the blur starts; a separate
     // GPU-scaled copy of the cover resamples slightly differently and shows as a line.
-    bleed?.art?.let { drawImage(it, alpha = bleedAlpha) }
+    bleed?.art?.let {
+        clipRect(bottom = (detailTop + CROSSFADE_ROWS).toFloat()) { drawImage(it, alpha = bleedAlpha) }
+    }
     bleed?.detail?.let { detail ->
         drawImage(detail, dstOffset = IntOffset(0, detailTop), alpha = bleedAlpha)
         bleed.soft?.let {

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
@@ -91,6 +92,7 @@ import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.rectangle
 import com.metrolist.shared.constants.GridThumbnailHeight
 import com.metrolist.shared.constants.GridTileSpacing
+import com.metrolist.shared.constants.SpeedDialLayout
 import com.metrolist.shared.constants.ThumbnailCornerRadius
 import com.metrolist.shared.constants.speedDialLayout
 import com.metrolist.shared.constants.thumbnailHeight
@@ -111,6 +113,9 @@ import com.metrolist.shared.model.displayThumbnailUrl
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.ui.components.glass.AerisGlass
+import com.metrolist.shared.ui.components.glass.AerisHazeState
+import com.metrolist.shared.ui.components.glass.aerisLiquidGlass
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -148,9 +153,12 @@ fun SpeedDialGrid(
     currentSongId: State<String?>,
     isPlaying: State<Boolean>,
     isItemEnabled: (YTItem) -> Boolean = { true },
+    glass: AerisHazeState? = null,
 ) {
     val haptics = rememberMetrolistHaptics()
-    val enabledItems = items.filter(isItemEnabled)
+    // Recomputed only when the list or the enable predicate actually changes; with a stable
+    // predicate (see HomeScreen) this avoids re-filtering the whole list per recomposition.
+    val enabledItems = remember(items, isItemEnabled) { items.filter(isItemEnabled) }
     val showSurprise =
         showSurprise && enabledItems.isNotEmpty() && shouldShowSpeedDialSurprise(items.size, surprisePinned)
     val contentCount = items.size + if (showSurprise) 1 else 0
@@ -256,6 +264,7 @@ fun SpeedDialGrid(
                 isPlaying = playback.isPlaying,
                 enabled = enabled,
                 rollHighlight = if (canonicalHomeItemId(item) == highlightedItemKey) resultHighlight.value else 0f,
+                glass = glass,
             )
         }
     }
@@ -292,11 +301,17 @@ fun SpeedDialGrid(
         }
     } else {
         BoxWithConstraints(modifier) {
-            val layout = speedDialLayout(maxWidth, gridItemSize)
+            val layout =
+                if (contentCount <= 4) {
+                    SpeedDialLayout(columns = 2, rows = 2)
+                } else {
+                    speedDialLayout(maxWidth, gridItemSize)
+                }
             val itemsPerPage = layout.itemsPerPage
             val surpriseIndex = if (surpriseAtEndOfFirstPage) items.size.coerceAtMost(itemsPerPage - 1) else 0
-            val tileSize = (maxWidth - itemGap * (layout.columns - 1)) / layout.columns
-            val pageHeight = tileSize * layout.rows + itemGap * (layout.rows - 1)
+            val tileWidth = (maxWidth - itemGap * (layout.columns - 1)) / layout.columns
+            val tileHeight = 56.dp
+            val pageHeight = tileHeight * layout.rows + itemGap * (layout.rows - 1)
             val pagerState = rememberPagerState(pageCount = { (contentCount + itemsPerPage - 1) / itemsPerPage })
             val flingBehavior = PagerDefaults.flingBehavior(pagerState)
             Column {
@@ -326,7 +341,7 @@ fun SpeedDialGrid(
                                     val contentIndex = page * itemsPerPage + col * layout.rows + row
                                     if (contentIndex < contentCount) {
                                         key(contentKey(contentIndex, surpriseIndex)) {
-                                            Cell(contentIndex, surpriseIndex, Modifier.weight(1f).fillMaxHeight())
+                                            Cell(contentIndex, surpriseIndex, Modifier.width(tileWidth).height(tileHeight))
                                         }
                                     } else {
                                         Spacer(Modifier.weight(1f).fillMaxHeight())
@@ -389,9 +404,13 @@ fun SpeedDialGridItem(
     isPlaying: Boolean = false,
     enabled: Boolean = true,
     rollHighlight: Float = 0f,
+    glass: AerisHazeState? = null,
 ) {
     val displayItem = if (item is PlaylistItem) localizedBuiltinPlaylist(item) else item
-    val shape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
+    val isPlaylistCard = displayItem is PlaylistItem
+    val shape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 16.dp))
+    // Playlist pills keep a fully rounded container while the artwork stays a rounded square.
+    val cardShape = if (isPlaylistCard) RoundedCornerShape(percent = 50) else shape
     val artworkShape =
         when (item) {
             is ArtistItem -> artistArtworkShape(item.id)
@@ -407,10 +426,33 @@ fun SpeedDialGridItem(
     Box(
         modifier =
             modifier
-                .navigationPopupSource(shape)
+                .navigationPopupSource(cardShape)
                 .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
-                .clip(shape)
-                .focusedItemBorder(shape)
+                .clip(cardShape)
+                .then(
+                    when {
+                        // The pill floats over the artwork ambience, which is the only backdrop a
+                        // surface inside the scrolling content can sample (see AerisGlass.kt), so
+                        // the glass picks up the playing song's gradient rather than a flat fill.
+                        isPlaylistCard && glass != null -> {
+                            Modifier.aerisLiquidGlass(
+                                state = glass,
+                                glassShape = cardShape,
+                                blurRadius = 14.dp,
+                                surfaceColor = AerisGlass.SmokedTint,
+                                qualityFraction = 0.4f,
+                            )
+                        }
+
+                        isPlaylistCard -> {
+                            Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        }
+
+                        else -> {
+                            Modifier
+                        }
+                    },
+                ).focusedItemBorder(cardShape)
                 .onPreviewKeyEvent { event ->
                     if (enabled && event.type == KeyEventType.KeyDown &&
                         (event.key == Key.Menu || (event.key == Key.F10 && event.isShiftPressed)) &&
@@ -431,33 +473,17 @@ fun SpeedDialGridItem(
                 ).onSecondaryClick(onShowSecondaryMenu ?: onShowMenu),
     ) {
         if (displayItem is PlaylistItem) {
-            PlaylistCoverImage(displayItem, Modifier.fillMaxSize().clip(artworkShape))
+            PlaylistCoverImage(displayItem, Modifier.size(56.dp).clip(artworkShape))
         } else if (displayItem.thumbnail.isAutoPlaylistIcon()) {
-            AutoPlaylistThumbnail(displayItem.thumbnail, Modifier.fillMaxSize(), artworkShape)
+            AutoPlaylistThumbnail(displayItem.thumbnail, Modifier.size(56.dp), artworkShape)
         } else if (displayItem.thumbnail != null) {
             AsyncImage(
                 url = displayItem.displayThumbnailUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().clip(artworkShape),
+                modifier = Modifier.size(56.dp).clip(artworkShape),
             )
         }
-
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors =
-                                listOf(
-                                    Color.Transparent,
-                                    Color.Transparent,
-                                    Color.Black.copy(alpha = 0.8f),
-                                ),
-                        ),
-                    ),
-        )
 
         if (!Settings.shared.uiEnhancements && (item is SongItem || item is EpisodeItem)) {
             SongThumbnailPlayOverlay(
@@ -469,10 +495,17 @@ fun SpeedDialGridItem(
 
         Row(
             modifier =
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth()
-                    .padding(7.dp),
+                if (isPlaylistCard) {
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .fillMaxWidth()
+                        .padding(start = 64.dp, end = 10.dp)
+                } else {
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .padding(7.dp)
+                },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -508,7 +541,7 @@ fun SpeedDialGridItem(
                 Modifier
                     .matchParentSize()
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = rollHighlight * 0.2f))
-                    .border(3.dp, MaterialTheme.colorScheme.primary.copy(alpha = rollHighlight), shape),
+                    .border(3.dp, MaterialTheme.colorScheme.primary.copy(alpha = rollHighlight), cardShape),
             )
         }
     }

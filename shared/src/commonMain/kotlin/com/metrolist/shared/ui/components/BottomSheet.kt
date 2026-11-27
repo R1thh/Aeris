@@ -47,6 +47,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
@@ -82,6 +83,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.pow
+
+/** Neutral grey the morphing player surface settles on; the surface token is a translucent white film. */
+private val MorphSurfaceGrey = Color(0xFF4A4A4A)
+
+/** Keep the morph surface translucent so the growing pill reads as a soft veil, not a slab. */
+private const val MORPH_SURFACE_ALPHA = 0.55f
 
 private object HiddenSheetContentShape : Shape {
     override fun createOutline(
@@ -142,6 +149,16 @@ fun BottomSheet(
     isDraggableWhenCollapsed: Boolean = true,
     preserveContentWhenCollapsed: Boolean = false,
     morphCollapsedContainer: Boolean = false,
+    drawCollapsedContainer: Boolean = true,
+    /**
+     * How much of the morph surface is painted while the sheet is fully collapsed, `0f..1f`.
+     *
+     * The default keeps the surface fully present, which is what a plain collapsed container needs.
+     * A caller whose collapsed content paints its own translucent material (the Aeris mini player's
+     * liquid glass) passes `0f` so the grey surface only fades in as the sheet grows, instead of
+     * washing out the glass underneath it.
+     */
+    morphSurfaceCollapsedAlpha: Float = 1f,
     backHandlerEnabled: Boolean = true,
     predictiveBack: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
@@ -151,7 +168,9 @@ fun BottomSheet(
     val artworkHandoff = remember(morphCollapsedContainer) { if (morphCollapsedContainer) PlayerArtworkHandoff() else null }
     val motionScheme = MaterialTheme.motionScheme
     val motion = remember(motionScheme) { PlayerSheetMotion(motionScheme) }
-    val expandedColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f)
+    // Keep the token's own alpha: Aeris makes surfaceContainer a translucent white film, so
+    // forcing alpha = 1f painted a solid white pill while the player morphed open.
+    val expandedColor = MaterialTheme.colorScheme.surfaceContainer
     val expandedAlpha = if (morphCollapsedContainer) motion::expandedAlpha else contentAlpha
     val miniPlayerAlpha = if (morphCollapsedContainer) motion::collapsedAlpha else collapsedContentAlpha
 
@@ -293,9 +312,19 @@ fun BottomSheet(
                                 collapsedHeaderHeight.toPx(),
                             ).createOutline(size, layoutDirection, this)
                         }
-                    if (morphCollapsedContainer) {
-                        val color = if (style != null) lerp(style.color.copy(alpha = 1f), expandedColor, progress) else expandedColor
-                        drawOutline(outline, color)
+                    if (morphCollapsedContainer && drawCollapsedContainer) {
+                        // The growing pill settles on a translucent grey instead of the surface token:
+                        // the token is a white film here, and an opaque fill read as a hard slab.
+                        val color =
+                            if (style != null) {
+                                lerp(style.color, MorphSurfaceGrey, progress)
+                                    .copy(alpha = MORPH_SURFACE_ALPHA)
+                            } else {
+                                expandedColor
+                            }
+                        // A caller that paints its own material underneath keeps it visible at rest.
+                        val alpha = morphSurfaceCollapsedAlpha + (1f - morphSurfaceCollapsedAlpha) * progress
+                        if (alpha > 0f) drawOutline(outline, color, alpha = alpha.coerceIn(0f, 1f))
                     }
                     if (outline is Outline.Generic) {
                         // Bound retained player content to the Expressive path during sheet motion.
@@ -541,7 +570,8 @@ class BottomSheetState(
     }
 
     fun collapseSoft() {
-        collapse(spatialSpec)
+        // Same soft glide as the expand, so closing the player reads as the mirror of opening it.
+        collapse(spring(dampingRatio = 1f, stiffness = 120f))
     }
 
     fun expandSoft() {

@@ -1,18 +1,25 @@
 package com.metrolist.android.ui.menu
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
 import com.metrolist.shared.ui.components.ModalSheetState
@@ -47,6 +54,18 @@ internal fun MediaMenuBottomSheet(
         onDismissRequest = dismiss,
         sheetState = sheetState,
         shape = ComponentShapes.BottomSheetShape,
+        // Solid, like the add-to-playlist and import sheets: the glass tint let the page show through.
+        containerColor = Color(0xFF141414),
+        dragHandle = {
+            Box(
+                modifier =
+                    Modifier
+                        .padding(vertical = 12.dp)
+                        .size(width = 40.dp, height = 4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(Color(0xFF3A3A3A)),
+            )
+        },
     ) {
         if (!scrollContent) {
             content()

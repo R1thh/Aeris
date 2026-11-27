@@ -64,6 +64,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -73,9 +74,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.about_play_favorite_song
+import com.metrolist.shared.generated.resources.about_social_media
+import com.metrolist.shared.generated.resources.about_support_coffee
+import com.metrolist.shared.generated.resources.about_support_coffee_desc
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.build_type_debug
@@ -84,13 +89,17 @@ import com.metrolist.shared.generated.resources.devmode_already_active
 import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.stands_with_palestine
+import com.metrolist.shared.generated.resources.updates_check
+import com.metrolist.shared.generated.resources.updates_no_updates
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.MetrolistIconsBrand
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.getAppArchitecture
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,6 +117,7 @@ fun AboutScreen(
     onNavigateBack: (() -> Unit)? = null,
     onOpenCommunityLink: ((AboutCommunityLink) -> Unit)? = null,
     onDevtoolsUnlocked: () -> Unit = {},
+    onCheckUpdates: (() -> Unit)? = null,
     onPlayFavoriteSong: ((videoId: String) -> Unit)? = null,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -159,7 +169,7 @@ fun AboutScreen(
             } else {
                 modifier
             },
-        containerColor = if (onNavigateBack == null) Color.Transparent else colorScheme.surface,
+        containerColor = if (onNavigateBack == null) Color.Transparent else Color.Black,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             if (onNavigateBack != null) {
@@ -175,8 +185,8 @@ fun AboutScreen(
                     },
                     colors =
                         TopAppBarDefaults.topAppBarColors(
-                            containerColor = colorScheme.surface,
-                            scrolledContainerColor = colorScheme.surfaceContainerHigh,
+                            containerColor = Color.Black,
+                            scrolledContainerColor = Color.Black,
                         ),
                     scrollBehavior = scrollBehavior,
                 )
@@ -200,69 +210,53 @@ fun AboutScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            AppHeaderCard(
+            AboutHeader(
                 logo = logo,
                 appName = appName,
                 version = version,
                 architecture = architecture,
                 isDebug = isDebug,
-                colorScheme = colorScheme,
                 onLogoClick = ::handleLogoClick,
+                onCheckUpdates = onCheckUpdates,
             )
 
-            CommunitySection(
-                text = text,
-                onOpenLink = openCommunityLink,
+            DeveloperCard(
+                contributor = AboutContributors.lead,
+                roleLabel = text.roleLabel(AboutContributors.lead.role),
+                onClick = { selectedContributor = AboutContributors.lead },
             )
 
-            CollaboratorsList(
-                contributors = listOf(AboutContributors.lead),
-                text = text,
-                title = text.creatorSection,
-                avatarSize = 64.dp,
-                colorScheme = colorScheme,
-                onContributorClick = { selectedContributor = it },
-                onContributorLongClick = onContributorLongClick,
-            )
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = stringResource(Res.string.about_social_media).uppercase(),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.2.sp,
+                    color = Color(0xFF8E8E8E),
+                    modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 2.dp),
+                )
+                aboutCommunityLinks.chunked(2).forEach { rowLinks ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        rowLinks.forEach { link ->
+                            SocialCard(
+                                kind = link.kind,
+                                label = text.communityLabel(link.kind),
+                                subtitle = link.url.substringAfter("//").substringBefore("/"),
+                                modifier = Modifier.weight(1f),
+                                onClick = { openCommunityLink(link) },
+                            )
+                        }
+                    }
+                }
+            }
 
-            CollaboratorsList(
-                contributors = AboutContributors.leads,
-                text = text,
-                title = text.leadsSection,
-                avatarSize = 64.dp,
-                colorScheme = colorScheme,
-                onContributorClick = { selectedContributor = it },
-                onContributorLongClick = onContributorLongClick,
-            )
-
-            CollaboratorsList(
-                contributors = AboutContributors.collaborators,
-                text = text,
-                colorScheme = colorScheme,
-                onContributorClick = { selectedContributor = it },
-                onContributorLongClick = onContributorLongClick,
-            )
-
-            Text(
-                text = text.licenseDescription,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                color = colorScheme.onSurfaceVariant,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.medium)
-                        .clickable(role = Role.Button, onClickLabel = text.license) { openCommunityLink(aboutLicenseLink) }
-                        .padding(16.dp),
-            )
-
-            Text(
-                text = stringResource(Res.string.stands_with_palestine),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                color = colorScheme.onSurfaceVariant,
-            )
+            AboutContributors.lead.sponsorUrl?.let { url ->
+                CoffeeButton(
+                    title = stringResource(Res.string.about_support_coffee),
+                    subtitle = stringResource(Res.string.about_support_coffee_desc),
+                    onClick = { runCatching { uriHandler.openUri(url) } },
+                )
+            }
         }
     }
 
@@ -290,119 +284,227 @@ internal fun contributorShape(contributor: AboutContributor): Shape =
     }
 
 @Composable
-private fun AppHeaderCard(
+private fun AboutHeader(
     logo: Painter,
     appName: String,
     version: String,
     architecture: String,
     isDebug: Boolean,
-    colorScheme: ColorScheme,
     onLogoClick: () -> Unit,
+    onCheckUpdates: (() -> Unit)?,
 ) {
-    Card(
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .logoStripes(logo, colorScheme.primary.copy(alpha = 0.08f))
-                    .padding(horizontal = 24.dp, vertical = 28.dp),
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Surface(
+            onClick = onLogoClick,
+            shape = RoundedCornerShape(20.dp),
+            color = Color(0xFF1F1F1F),
+            modifier = Modifier.size(64.dp),
         ) {
-            Surface(
-                onClick = onLogoClick,
-                shape = RoundedCornerShape(28.dp),
-                color = colorScheme.primaryContainer,
-                modifier = Modifier.size(112.dp),
-            ) {
-                Image(
-                    painter = logo,
-                    contentDescription = stringResource(Res.string.app_name),
-                    colorFilter = ColorFilter.tint(colorScheme.onPrimaryContainer, BlendMode.SrcIn),
-                    modifier = Modifier.padding(12.dp),
-                )
-            }
+            Image(
+                painter = logo,
+                contentDescription = stringResource(Res.string.app_name),
+                colorFilter = ColorFilter.tint(Color.White, BlendMode.SrcIn),
+                modifier = Modifier.padding(14.dp),
+            )
+        }
 
-            Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
 
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Text(
                 text = appName.ifBlank { stringResource(Res.string.app_name) },
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = colorScheme.onSurface,
-                textAlign = TextAlign.Center,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = (-0.5).sp,
+                color = Color.White,
             )
+        }
 
-            Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(6.dp))
 
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+        Text(text = "$version · $architecture", fontSize = 13.sp, color = Color(0xFF8E8E8E))
+
+        Spacer(Modifier.height(16.dp))
+
+        Surface(
+            onClick = { onCheckUpdates?.invoke() },
+            enabled = onCheckUpdates != null,
+            shape = RoundedCornerShape(14.dp),
+            color = Color(0xFF1C1C1C),
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                InfoBadge(
-                    version,
-                    colorScheme.surfaceContainerHighest,
-                    colorScheme.onSurfaceVariant,
+                Icon(
+                    imageVector = MetrolistIcons.Outlined.Refresh,
+                    contentDescription = null,
+                    tint = Color(0xFF8E8E8E),
+                    modifier = Modifier.size(18.dp),
                 )
-                InfoBadge(architecture, colorScheme.surfaceContainerHighest, colorScheme.onSurfaceVariant)
-                InfoBadge(
-                    stringResource(if (isDebug) Res.string.build_type_debug else Res.string.build_type_release),
-                    colorScheme.secondaryContainer,
-                    colorScheme.onSecondaryContainer,
+                Text(
+                    text = "${stringResource(Res.string.updates_check)} · ${stringResource(Res.string.updates_no_updates)}",
+                    fontSize = 13.sp,
+                    color = Color(0xFF8E8E8E),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
     }
 }
 
-private fun Modifier.logoStripes(
-    logo: Painter,
-    tint: Color,
-): Modifier =
-    drawWithCache {
-        val iconSize = 20.dp.toPx()
-        val columnSpacing = 36.dp.toPx()
-        val rowSpacing = 56.dp.toPx()
-        val colorFilter = ColorFilter.tint(tint, BlendMode.SrcIn)
-        val reach = size.width + size.height
-        onDrawBehind {
-            clipRect {
-                rotate(-45f) {
-                    var row = 0
-                    var y = center.y - reach
-                    while (y < center.y + reach) {
-                        var x = center.x - reach + if (row % 2 == 0) 0f else columnSpacing / 2
-                        while (x < center.x + reach) {
-                            translate(x, y) { with(logo) { draw(Size(iconSize, iconSize), colorFilter = colorFilter) } }
-                            x += columnSpacing
-                        }
-                        y += rowSpacing
-                        row++
-                    }
-                }
+@Composable
+private fun DeveloperCard(
+    contributor: AboutContributor,
+    roleLabel: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = Color(0xFF1C1C1C),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ContributorAvatarImage(
+                contributor = contributor,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.size(56.dp),
+            )
+            Column(Modifier.weight(1f)) {
+                Text(contributor.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = roleLabel.uppercase(),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 0.8.sp,
+                    color = Color(0xFF8E8E8E),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                imageVector = MetrolistIcons.Outlined.ChevronRight,
+                contentDescription = null,
+                tint = Color(0xFF8E8E8E),
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SocialCard(
+    kind: AboutCommunityLinkKind,
+    label: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = Color(0xFF1C1C1C),
+        modifier = modifier.height(104.dp),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(14.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Surface(shape = RoundedCornerShape(50), color = Color(0xFF2C2C2C), modifier = Modifier.size(32.dp)) {
+                Icon(
+                    imageVector =
+                        when (kind) {
+                            AboutCommunityLinkKind.DISCORD -> MetrolistIconsBrand.Discord
+                            AboutCommunityLinkKind.TELEGRAM -> MetrolistIconsBrand.Telegram
+                            AboutCommunityLinkKind.REPOSITORY -> MetrolistIconsBrand.Github
+                            AboutCommunityLinkKind.LICENSE -> MetrolistIcons.Outlined.Info
+                        },
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.padding(7.dp),
+                )
+            }
+            Column {
+                Text(
+                    label,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(subtitle, fontSize = 12.sp, color = Color(0xFF8E8E8E), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
+}
 
 @Composable
-private fun InfoBadge(
-    label: String,
-    containerColor: Color,
-    contentColor: Color,
+private fun CoffeeButton(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
 ) {
-    Surface(shape = RoundedCornerShape(20.dp), color = containerColor, contentColor = contentColor) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = Color.White,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                imageVector = MetrolistIconsBrand.BuyMeACoffee,
+                contentDescription = null,
+                tint = Color.Black,
+                modifier = Modifier.size(22.dp),
+            )
+            Column(Modifier.weight(1f)) {
+                Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+                Text(subtitle, fontSize = 12.sp, color = Color.Black.copy(alpha = 0.6f))
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ContributorAvatarImage(
+    contributor: AboutContributor,
+    shape: Shape,
+    modifier: Modifier = Modifier,
+) {
+    val localRes = contributor.localAvatarRes
+    if (localRes != null) {
+        Image(
+            painter = painterResource(localRes),
+            contentDescription = contributor.name,
+            contentScale = ContentScale.Crop,
+            modifier = modifier.clip(shape),
         )
+    } else {
+        contributor.avatarUrl?.let { url ->
+            AsyncImage(
+                url = url,
+                contentDescription = contributor.name,
+                shape = shape,
+                modifier = modifier,
+            )
+        }
     }
 }
 
@@ -419,9 +521,8 @@ private fun ContributorAvatar(
         color = colorScheme.surfaceContainerHighest,
         tonalElevation = 4.dp,
     ) {
-        AsyncImage(
-            url = contributor.avatarUrl,
-            contentDescription = null,
+        ContributorAvatarImage(
+            contributor = contributor,
             shape = shape,
             modifier = Modifier.fillMaxSize(),
         )
@@ -442,24 +543,26 @@ private fun CollaboratorsList(
         title?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
-                color = colorScheme.primary,
-                modifier = Modifier.padding(top = 8.dp, bottom = 12.dp).semantics { heading() },
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.2.sp,
+                color = Color(0xFF8E8E8E),
+                modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 10.dp).semantics { heading() },
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
             contributors.forEachIndexed { index, contributor ->
                 val shape =
                     RoundedCornerShape(
-                        topStart = if (index == 0) 20.dp else 5.dp,
-                        topEnd = if (index == 0) 20.dp else 5.dp,
-                        bottomStart = if (index == contributors.lastIndex) 20.dp else 5.dp,
-                        bottomEnd = if (index == contributors.lastIndex) 20.dp else 5.dp,
+                        topStart = if (index == 0) 20.dp else 0.dp,
+                        topEnd = if (index == 0) 20.dp else 0.dp,
+                        bottomStart = if (index == contributors.lastIndex) 20.dp else 0.dp,
+                        bottomEnd = if (index == contributors.lastIndex) 20.dp else 0.dp,
                     )
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = shape,
-                    color = colorScheme.surfaceContainer,
+                    color = Color(0xFF1C1C1C),
                 ) {
                     Row(
                         modifier =
@@ -471,7 +574,7 @@ private fun CollaboratorsList(
                                             ?.takeIf { contributor.favoriteSongVideoId != null }
                                             ?.let { { it(contributor) } },
                                     onClick = { onContributorClick(contributor) },
-                                ).padding(horizontal = 12.dp, vertical = 10.dp),
+                                ).padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -483,21 +586,23 @@ private fun CollaboratorsList(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = contributor.name,
-                                style = MaterialTheme.typography.titleMedium,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = colorScheme.onSurface,
+                                color = Color.White,
                             )
                             Text(
                                 text = text.roleLabel(contributor.role),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colorScheme.onSurfaceVariant,
+                                fontSize = 12.sp,
+                                color = Color(0xFF8E8E8E),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                         Icon(
                             imageVector = MetrolistIcons.Outlined.ChevronRight,
                             contentDescription = null,
-                            tint = colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
+                            tint = Color(0xFF8E8E8E),
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }

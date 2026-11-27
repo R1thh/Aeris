@@ -336,6 +336,9 @@ private fun PodcastFilterChips(
             )
         },
         modifier = Modifier.padding(top = 1.dp),
+        // The collection screen is monochrome and glass-free; the shelf keeps the plain tonal
+        // Material container.
+        glass = null,
     )
 }
 

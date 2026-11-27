@@ -10,6 +10,8 @@ import com.metrolist.shared.db.entities.SpeedDialItem
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.entities.withoutHistoryArtistPlaceholder
 import com.metrolist.shared.db.refreshSpeedDialArtwork
+import com.metrolist.shared.db.historySongStatistics
+import com.metrolist.shared.db.statisticsSongs
 import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
@@ -73,6 +75,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import kotlin.concurrent.Volatile
 import kotlin.io.encoding.Base64
 import kotlin.time.TimeSource
@@ -83,6 +87,9 @@ private const val HOME_LOG_TAG = "HomeViewModel"
 
 private const val HOME_SNAPSHOT_SECTIONS = 8
 private const val HOME_SNAPSHOT_ITEMS = 24
+
+/** Number of ranked songs the "Top Musikmu" shelf shows. */
+internal const val TOP_MUSIC_LIMIT = 5
 
 internal fun HomeViewModel.HomeUiState.startupSnapshot(): HomeViewModel.HomeUiState {
     fun List<HomeSection>.bounded() = take(HOME_SNAPSHOT_SECTIONS).map { it.copy(items = it.items.take(HOME_SNAPSHOT_ITEMS)) }
@@ -100,6 +107,7 @@ internal fun HomeViewModel.HomeUiState.startupSnapshot(): HomeViewModel.HomeUiSt
                 speedDialItems.filterNot { it.id in speedDialPinnedIds }.take(HOME_SNAPSHOT_ITEMS),
         newReleases = newReleases.take(HOME_SNAPSHOT_ITEMS),
         keepListening = keepListening.take(HOME_SNAPSHOT_ITEMS),
+        topMusic = topMusic.take(HOME_SNAPSHOT_ITEMS),
         forgottenFavorites = forgottenFavorites.take(HOME_SNAPSHOT_ITEMS),
         communityPlaylist = communityPlaylist.take(HOME_SNAPSHOT_ITEMS),
         moodsAndGenres = moodsAndGenres.take(HOME_SNAPSHOT_ITEMS),
@@ -579,7 +587,7 @@ class HomeViewModel(
                         val exploreSectionsDeferred =
                             async {
                                 homeRequestResult {
-                                    if (!isFiltered && !signedIn) {
+                                    if (!isFiltered) {
                                         GlobalYouTubeRepository.instance
                                             .getHomePageData(browseId = "FEmusic_explore")
                                             .sections
@@ -604,6 +612,27 @@ class HomeViewModel(
                                         ).first()
                                 }
                             }
+                        // Real weekly listening history: the shelf ranks by actual play count for
+                        // the last seven days and labels each row with that count. No estimates.
+                        val topMusicDeferred =
+                            async {
+                                if (isFiltered) {
+                                    emptyList()
+                                } else {
+                                    val now = getCurrentTimeMillis()
+                                    val groups =
+                                        database
+                                            .historySongStatistics(sinceMs = now - 86400000L * 7L, untilMs = now)
+                                            .sortedByDescending { it.playCount }
+                                            .take(TOP_MUSIC_LIMIT)
+                                    val playCounts = groups.associate { it.songId to it.playCount }
+                                    // statisticsSongs drops rows without a resolvable event, so map
+                                    // the counts back by id instead of relying on list order.
+                                    database.statisticsSongs(groups).mapNotNull { song ->
+                                        playCounts[song.id]?.let { count -> song.copy(playCountText = count.toString()) }
+                                    }
+                                }
+                            }
                         val homePageData = homePageDataDeferred.await().getOrThrow()
                         val exploreSections = exploreSectionsDeferred.await().getOrDefault(emptyList())
                         val youtubeMusicEditorialPlaylists =
@@ -619,6 +648,7 @@ class HomeViewModel(
                         val localQuickPicks = quickPicksDeferred.await().map { it.toSongItem() }
                         val localForgottenFavorites = forgottenFavoritesDeferred.await().map { it.toSongItem() }
                         val localKeepListening = keepListeningDeferred.await().map { it.toSongItem() }
+                        val localTopMusic = topMusicDeferred.await()
                         initialSpeedDialPins.await()
                         val localSpeedDial = latestSpeedDialPins
 
@@ -628,7 +658,7 @@ class HomeViewModel(
                         val localSongMetadata =
                             loadLocalSongMetadata(
                                 sections = rawHomeSections + exploreSections + rawSpeedDialSections,
-                                fallbackSongs = localQuickPicks + localForgottenFavorites + localKeepListening,
+                                fallbackSongs = localQuickPicks + localForgottenFavorites + localKeepListening + localTopMusic,
                             )
                         if (generation != contentLoadGeneration ||
                             sessionKey != GlobalYouTube.innerTube.sessionSnapshot().homeCacheSessionKey()
@@ -726,6 +756,7 @@ class HomeViewModel(
                                 quickPicks = quickPicks,
                                 newReleases = newReleasesFrom(sections).distinctBy(::canonicalHomeItemId),
                                 keepListening = keepListening,
+                                topMusic = localTopMusic.distinctBy(::canonicalHomeItemId),
                                 forgottenFavorites = forgottenFavorites,
                                 speedDialItems = speedDialItems.distinctBy(::canonicalHomeItemId),
                                 speedDialPinnedIds = if (isFiltered) emptyList() else localSpeedDial.map { it.id },
@@ -1053,6 +1084,7 @@ class HomeViewModel(
             trending = trending.map { it.withFallbackMetadata(localSongs[it.id]) },
             quickPicks = quickPicks.map { it.withFallbackMetadata(localSongs[it.id]) },
             keepListening = keepListening.map { it.withFallbackMetadata(localSongs[it.id]) },
+            topMusic = topMusic.map { it.withFallbackMetadata(localSongs[it.id]) },
             forgottenFavorites = forgottenFavorites.map { it.withFallbackMetadata(localSongs[it.id]) },
             speedDialItems = speedDialItems.withSongMetadata(localSongs),
             similarRecommendations =
@@ -1107,6 +1139,7 @@ class HomeViewModel(
                             songCount = playlist.remoteSongCount,
                             author = null,
                             isAutoPlaylist = playlist.remoteSongCount == null,
+                            addedAt = (playlist.bookmarkedAt ?: playlist.createdAt)?.toInstant(TimeZone.UTC)?.toEpochMilliseconds(),
                         ),
                     )
                 }
@@ -1475,6 +1508,7 @@ class HomeViewModel(
         val speedDialSurprisePinned: Boolean = false,
         val newReleases: List<AlbumItem> = emptyList(),
         val keepListening: List<SongItem> = emptyList(),
+        val topMusic: List<SongItem> = emptyList(),
         val forgottenFavorites: List<SongItem> = emptyList(),
         val communityPlaylist: List<PlaylistItem> = emptyList(),
         val moodsAndGenres: List<Genre> = emptyList(),
@@ -1490,6 +1524,7 @@ class HomeViewModel(
                 addAll(quickPicks)
                 addAll(trending)
                 addAll(keepListening)
+                addAll(topMusic)
                 addAll(forgottenFavorites)
                 addAll(speedDialItems)
                 addAll(sections.flatMap(HomeSection::items))
@@ -1513,7 +1548,7 @@ class HomeViewModel(
             trending.isNotEmpty() || albumCharts.isNotEmpty() ||
                 data.orEmpty().any { it.items.isNotEmpty() } || discoverySections.any { it.items.isNotEmpty() } ||
                 quickPicks.isNotEmpty() || speedDialItems.isNotEmpty() || newReleases.isNotEmpty() ||
-                keepListening.isNotEmpty() || forgottenFavorites.isNotEmpty() || communityPlaylist.isNotEmpty() ||
+                keepListening.isNotEmpty() || topMusic.isNotEmpty() || forgottenFavorites.isNotEmpty() || communityPlaylist.isNotEmpty() ||
                 moodsAndGenres.isNotEmpty() || recapPlaylists.isNotEmpty() || podcasts.isNotEmpty() ||
                 similarRecommendations.any { it.items.isNotEmpty() } || sections.any { it.items.isNotEmpty() } ||
                 chipFeeds.any { feed -> feed.sections.any { it.items.isNotEmpty() } }
@@ -1600,6 +1635,7 @@ internal fun HomeViewModel.HomeUiState.withoutBlockedContent(): HomeViewModel.Ho
         speedDialItems = BlockedContent.filterItems(speedDialItems, snapshot),
         newReleases = BlockedContent.filterItems(newReleases, snapshot).filterIsInstance<AlbumItem>(),
         keepListening = BlockedContent.filterSongs(keepListening, snapshot),
+        topMusic = BlockedContent.filterSongs(topMusic, snapshot),
         forgottenFavorites = BlockedContent.filterSongs(forgottenFavorites, snapshot),
         communityPlaylist = BlockedContent.filterItems(communityPlaylist, snapshot).filterIsInstance<PlaylistItem>(),
         recapPlaylists = BlockedContent.filterItems(recapPlaylists, snapshot).filterIsInstance<PlaylistItem>(),
@@ -1666,6 +1702,7 @@ internal fun HomeViewModel.HomeUiState.withUpdatedSongMetadata(updated: SongItem
         quickPicks = quickPicks.map { it.withUpdatedMetadata(updated) },
         speedDialItems = speedDialItems.withUpdatedSongItems(updated),
         keepListening = keepListening.map { it.withUpdatedMetadata(updated) },
+        topMusic = topMusic.map { it.withUpdatedMetadata(updated) },
         forgottenFavorites = forgottenFavorites.map { it.withUpdatedMetadata(updated) },
         recentlyPlayed = recentlyPlayed.map { it.withUpdatedMetadata(updated) },
         similarRecommendations =
@@ -1851,6 +1888,7 @@ internal fun HomeViewModel.HomeUiState.withoutHiddenHomeItems(filter: HomeConten
         speedDialItems = speedDialItems.filter { it.id in speedDialPinnedIds || !filter.hides(it) },
         newReleases = filter.filterItems(newReleases),
         keepListening = filter.filterItems(keepListening),
+        topMusic = filter.filterItems(topMusic),
         forgottenFavorites = filter.filterItems(forgottenFavorites),
         recentlyPlayed = filter.filterItems(recentlyPlayed),
         communityPlaylist = filter.filterItems(communityPlaylist),

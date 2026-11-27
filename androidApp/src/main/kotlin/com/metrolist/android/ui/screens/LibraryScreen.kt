@@ -20,6 +20,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -74,6 +75,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.extensions.isInternetConnected
 import com.metrolist.android.playback.LocalPlayerConnection
+import com.metrolist.android.ui.aeris.components.AerisCard
+import com.metrolist.android.ui.aeris.components.AerisLibraryRow
+import com.metrolist.android.ui.aeris.components.AerisLibraryTitleBar
+import com.metrolist.android.ui.aeris.screens.aerisLibraryOverview
 import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
 import com.metrolist.android.ui.component.SwipeGestureHandler
 import com.metrolist.android.ui.component.tabContentTopPadding
@@ -84,21 +89,30 @@ import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.PodcastMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.screens.settings.PlaylistImportScreen
 import com.metrolist.android.ui.utils.playSong
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.LibraryViewModel
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_CACHE
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.db.refreshUploadedSongs
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_cannot_be_undone
+import com.metrolist.shared.generated.resources.aeris_imported
+import com.metrolist.shared.generated.resources.aeris_local_downloaded
+import com.metrolist.shared.generated.resources.aeris_settings_section
+import com.metrolist.shared.generated.resources.all
+import com.metrolist.shared.generated.resources.app_name
+import com.metrolist.shared.generated.resources.cached_playlist
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.create_playlist
 import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.delete_playlist_question
 import com.metrolist.shared.generated.resources.error_occurred
+import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.hide_from_library
 import com.metrolist.shared.generated.resources.import_playlist
 import com.metrolist.shared.generated.resources.more_options
@@ -123,7 +137,9 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItems
+import com.metrolist.shared.settings.LibraryContentSort
 import com.metrolist.shared.settings.LibraryFilterType
+import com.metrolist.shared.settings.LibrarySorting
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.initialLibraryFilter
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -132,6 +148,7 @@ import com.metrolist.shared.state.UploadNotificationState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ChipShelf
+import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.FabMenuPopup
 import com.metrolist.shared.ui.components.LibraryItemContainer
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -146,20 +163,119 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.LibraryAutoPlaylist
 import com.metrolist.shared.ui.screens.LibraryContent
 import com.metrolist.shared.ui.screens.LibraryFilter
+import com.metrolist.shared.ui.screens.LibraryItemPresentation
+import com.metrolist.shared.ui.screens.LibrarySortType
+import com.metrolist.shared.ui.screens.defaultDirection
 import com.metrolist.shared.ui.screens.libraryAutoPlaylists
 import com.metrolist.shared.ui.screens.libraryContentText
 import com.metrolist.shared.ui.screens.rememberLibrarySearchScrollState
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.utils.rememberScrollReveal
 import com.metrolist.shared.utils.ShareUrls
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
+/** Sorts the unfiltered overview can name: the ones a mixed collection list can actually apply. */
+private val OverviewSortTypes =
+    setOf(
+        LibrarySortType.RECENTLY_ADDED,
+        LibrarySortType.NAME,
+        LibrarySortType.LAST_UPDATED,
+        LibrarySortType.SONG_COUNT,
+        LibrarySortType.PLAYTIME,
+        LibrarySortType.MANUAL,
+    )
+
+private fun cachedSongs(entries: List<CachedAudioEntity>): List<SongItem> =
+    entries.map { entry ->
+        SongItem(
+            id = entry.songId,
+            title = entry.title,
+            thumbnail = entry.thumbnailUrl,
+            artists =
+                entry.artist.split(',').mapNotNull { name ->
+                    name.trim().takeIf { it.isNotBlank() && it != "Unknown" }?.let { ArtistTiny(null, it) }
+                },
+            album = entry.album?.let { AlbumTiny(null, it) },
+        )
+    }
+
+private enum class CollectionSource {
+    OFFLINE,
+    CACHE,
+    IMPORTED,
+}
+
+@Composable
+private fun AerisLibraryItem(
+    presentation: LibraryItemPresentation,
+    isGridView: Boolean,
+    reorderHandle: (@Composable (Modifier) -> Unit)?,
+) {
+    Box {
+        if (isGridView) {
+            AerisCard(
+                artworkUrl = presentation.thumbnail,
+                contentDescription = null,
+                onClick = null,
+                title = presentation.title,
+                subtitle = presentation.subtitle,
+                artworkAspectRatio = presentation.artworkAspectRatio,
+            )
+        } else {
+            AerisLibraryRow(
+                artworkUrl = presentation.thumbnail,
+                title = presentation.title,
+                subtitle = presentation.subtitle,
+                onClick = null,
+                onMenuClick = null,
+                onLongClick = null,
+            )
+        }
+        reorderHandle?.invoke(Modifier.align(Alignment.TopStart))
+    }
+}
+
+@Composable
+private fun AerisAutoPlaylist(
+    playlist: LibraryAutoPlaylist,
+    isGridView: Boolean,
+) {
+    if (isGridView) {
+        AerisCard(
+            artworkUrl = null,
+            contentDescription = null,
+            onClick = null,
+            title = playlist.title,
+            subtitle = playlist.subtitle,
+        )
+    } else {
+        AerisLibraryRow(
+            artworkUrl = null,
+            title = playlist.title,
+            subtitle = playlist.subtitle,
+            onClick = null,
+            onMenuClick = null,
+            onLongClick = null,
+        )
+    }
+}
+
+/**
+ * The collection screen ("Koleksi").
+ *
+ * The whole destination resolves the app's neutral palette: every Material control on it reads
+ * black, white and grey from the shared colour scheme rather than a screen-local one. No surface
+ * here refracts a backdrop either: liquid glass is reserved for the mini player, which the shell
+ * draws outside this subtree and therefore keeps.
+ */
 @OptIn(
     ExperimentalMaterial3Api::class,
     ExperimentalMaterial3ExpressiveApi::class,
@@ -172,9 +288,41 @@ fun LibraryScreen(
     onNavigateToPodcast: (String) -> Unit = {},
     onNavigateToAutoPlaylist: ((String) -> Unit)? = null,
     onNavigateToPlaylistImport: () -> Unit = {},
+    onNavigateToSettings: () -> Unit = {},
     floatingActionsBottomInset: State<Dp>,
     scrollToTopEvents: Flow<Long> = emptyFlow(),
     viewModel: LibraryViewModel = koinViewModel(),
+) {
+    LibraryScreenContent(
+        onNavigateToAlbum = onNavigateToAlbum,
+        onNavigateToPlaylist = onNavigateToPlaylist,
+        onNavigateToArtist = onNavigateToArtist,
+        onNavigateToPodcast = onNavigateToPodcast,
+        onNavigateToAutoPlaylist = onNavigateToAutoPlaylist,
+        onNavigateToPlaylistImport = onNavigateToPlaylistImport,
+        onNavigateToSettings = onNavigateToSettings,
+        floatingActionsBottomInset = floatingActionsBottomInset,
+        scrollToTopEvents = scrollToTopEvents,
+        viewModel = viewModel,
+    )
+}
+
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+)
+@Composable
+private fun LibraryScreenContent(
+    onNavigateToAlbum: (String) -> Unit,
+    onNavigateToPlaylist: (String, String?) -> Unit,
+    onNavigateToArtist: (String) -> Unit,
+    onNavigateToPodcast: (String) -> Unit,
+    onNavigateToAutoPlaylist: ((String) -> Unit)?,
+    onNavigateToPlaylistImport: () -> Unit,
+    onNavigateToSettings: () -> Unit,
+    floatingActionsBottomInset: State<Dp>,
+    scrollToTopEvents: Flow<Long>,
+    viewModel: LibraryViewModel,
 ) {
     val shareAlbumText = stringResource(Res.string.share_album)
     val shareArtistText = stringResource(Res.string.share_artist)
@@ -211,6 +359,7 @@ fun LibraryScreen(
         }
     }
     var showNewPlaylistMenu by remember { mutableStateOf(false) }
+    var showPlaylistImport by remember { mutableStateOf(false) }
     var selectedFilter by
         remember {
             mutableStateOf(
@@ -242,11 +391,13 @@ fun LibraryScreen(
             )
         }
 
-    BackHandler(enabled = rootActive && selectedFilter != null) {
+    var selectedSource by rememberSaveable { mutableStateOf<CollectionSource?>(null) }
+    BackHandler(enabled = rootActive && (selectedFilter != null || selectedSource != null)) {
+        selectedSource = null
         selectedFilter = null
         Settings.shared.libraryFilter = LibraryFilterType.ALL
     }
-    var isGridView by remember { mutableStateOf(Settings.shared.libraryGridView) }
+    val isGridView = Settings.shared.libraryGridView
     var manualOrder by remember { mutableStateOf(Settings.shared.libraryManualOrder) }
     var isSearchOpen by remember { mutableStateOf(false) }
     val hiddenItemVersion by HiddenLibraryItems.version.collectAsStateWithLifecycle()
@@ -266,7 +417,6 @@ fun LibraryScreen(
     val topPadding = tabContentTopPadding()
     val hasNewUploads by UploadNotificationState.hasNewUploads.collectAsStateWithLifecycle()
     val moreOptionsLabel = stringResource(Res.string.more_options)
-    val autoPlaylists = libraryAutoPlaylists(hasNewUploads)
 
     fun share(
         url: String,
@@ -336,18 +486,11 @@ fun LibraryScreen(
                 }
 
                 "cached" -> {
-                    database.dao().cachedAudioByKind(KIND_CACHE).first().map { entry ->
-                        SongItem(
-                            id = entry.songId,
-                            title = entry.title,
-                            thumbnail = entry.thumbnailUrl,
-                            artists =
-                                entry.artist.split(',').mapNotNull { name ->
-                                    name.trim().takeIf { it.isNotBlank() && it != "Unknown" }?.let { ArtistTiny(null, it) }
-                                },
-                            album = entry.album?.let { AlbumTiny(null, it) },
-                        )
-                    }
+                    database
+                        .dao()
+                        .cachedAudioByKind(KIND_CACHE)
+                        .map(::cachedSongs)
+                        .first()
                 }
 
                 "top100" -> {
@@ -433,6 +576,7 @@ fun LibraryScreen(
     }
 
     val onFilterChange: (LibraryFilter?) -> Unit = {
+        selectedSource = null
         selectedFilter = it
         Settings.shared.libraryFilter =
             when (it) {
@@ -445,7 +589,77 @@ fun LibraryScreen(
             }
     }
 
+    // Counts are loaded lazily when a shortcut is opened; querying every playlist during first
+    // composition caused avoidable startup work and jank on lower-end devices.
+    val autoPlaylists = libraryAutoPlaylists(hasNewUploads)
+
+    val sourceItems =
+        when (selectedSource) {
+            CollectionSource.OFFLINE -> {
+                val downloads =
+                    remember(database) {
+                        database.dao().downloadedSongsByCreateDateAsc().map { songs -> songs.map { it.toSongItem() } }
+                    }
+                val downloaded by downloads.collectAsStateWithLifecycle(emptyList())
+                remember(uiState.items, downloaded) {
+                    uiState.items.filterIsInstance<SongItem>().filter { it.isLocal } + downloaded
+                }
+            }
+
+            CollectionSource.CACHE -> {
+                val cache = remember(database) { database.dao().cachedAudioByKind(KIND_CACHE).map(::cachedSongs) }
+                val cached by cache.collectAsStateWithLifecycle(emptyList())
+                cached
+            }
+
+            CollectionSource.IMPORTED -> {
+                val imports = remember(database) { database.importTrackMatchDao().observeImportedPlaylistIds().map { it.toSet() } }
+                val imported by imports.collectAsStateWithLifecycle(emptySet())
+                remember(uiState.items, imported) {
+                    uiState.items.filterIsInstance<PlaylistItem>().filter { it.id.removePrefix("local:") in imported }
+                }
+            }
+
+            null -> {
+                uiState.items
+            }
+        }
+
     val content: @Composable () -> Unit = {
+        val libraryText = libraryContentText()
+        val filterChips: @Composable () -> Unit = {
+            ChipShelf(
+                options = CollectionSource.entries,
+                selectedOption = selectedSource,
+                onSelectionChange = { source ->
+                    activeLibraryGridState.requestScrollToItem(0)
+                    onFilterChange(null)
+                    selectedSource = source
+                },
+                label = { source ->
+                    when (source) {
+                        CollectionSource.OFFLINE -> stringResource(Res.string.aeris_local_downloaded)
+                        CollectionSource.CACHE -> stringResource(Res.string.cached_playlist)
+                        CollectionSource.IMPORTED -> stringResource(Res.string.aeris_imported)
+                    }
+                },
+                allLabel = stringResource(Res.string.all),
+                contentPadding = PaddingValues(horizontal = 2.dp),
+            )
+        }
+        // Mirrors LibraryContent's own resolution so the overview's sort pill names the sort that
+        // is actually applied to the list below it.
+        val overviewSort =
+            run {
+                val name =
+                    Settings.shared
+                        .librarySorting(LibraryFilterType.ALL)
+                        .sort.name
+                LibrarySortType
+                    .valueOf(name)
+                    .takeIf { it in OverviewSortTypes }
+                    ?: LibrarySortType.RECENTLY_ADDED
+            }
         if (selectedFilter == LibraryFilter.PODCASTS && !Settings.shared.hidePodcasts) {
             Column(
                 modifier =
@@ -453,14 +667,7 @@ fun LibraryScreen(
                         .fillMaxSize()
                         .padding(top = topPadding),
             ) {
-                val text = libraryContentText()
-                ChipShelf(
-                    options = LibraryFilter.entries,
-                    selectedOption = selectedFilter,
-                    onSelectionChange = onFilterChange,
-                    label = { text.filterLabels.getValue(it) },
-                    modifier = Modifier.padding(top = 1.dp),
-                )
+                filterChips()
                 PodcastLibraryScreen(
                     onNavigateToPodcast = onNavigateToPodcast,
                     onNavigateToArtist = onNavigateToArtist,
@@ -468,47 +675,53 @@ fun LibraryScreen(
                 )
             }
         } else {
+            val scrollReveal = rememberScrollReveal(activeLibraryGridState)
+            val openItem: (YTItem) -> Unit = { item ->
+                handleItemClick(
+                    item,
+                    onNavigateToAlbum,
+                    onNavigateToArtist,
+                    onNavigateToPlaylist,
+                    onNavigateToPodcast,
+                    playerConnection,
+                    scope,
+                )
+            }
+            val openAutoPlaylist: (String) -> Unit = {
+                if (it == "uploaded") UploadNotificationState.markSeen()
+                onNavigateToAutoPlaylist?.invoke(it)
+            }
             LibraryContent(
                 presentation = viewModel.presentation,
                 text = libraryContentText(),
-                items = uiState.items,
-                autoPlaylists = autoPlaylists,
+                items = sourceItems,
+                autoPlaylists = if (selectedSource == null) autoPlaylists else emptyList(),
                 hiddenItemKeys = hiddenItemKeys,
                 isLoading = uiState.isLoading,
                 error = uiState.error,
                 onRetry = { viewModel.refresh() },
-                isGridView = isGridView,
-                selectedFilter = selectedFilter,
+                isGridView = selectedSource == null && selectedFilter != null && isGridView,
+                selectedFilter =
+                    when (selectedSource) {
+                        CollectionSource.OFFLINE, CollectionSource.CACHE -> LibraryFilter.TRACKS
+                        CollectionSource.IMPORTED -> LibraryFilter.PLAYLISTS
+                        null -> selectedFilter
+                    },
+                filterChips = filterChips,
                 manualOrder = manualOrder,
                 topPadding = topPadding,
                 compactGrid = !isLandscape,
                 onFilterChange = onFilterChange,
-                onGridViewChange = {
-                    isGridView = it
-                    Settings.shared.libraryGridView = it
-                },
+                onGridViewChange = null,
                 onManualOrderChange = {
                     manualOrder = it
                     Settings.shared.libraryManualOrder = it
                 },
-                onItemClick = { item ->
-                    handleItemClick(
-                        item,
-                        onNavigateToAlbum,
-                        onNavigateToArtist,
-                        onNavigateToPlaylist,
-                        onNavigateToPodcast,
-                        playerConnection,
-                        scope,
-                    )
-                },
+                onItemClick = openItem,
                 onPlaySongs = { songs, index -> playerConnection?.playQueue(songs, index) },
                 currentSongId = currentSong?.id,
                 isPlaying = isPlaying,
-                onAutoPlaylistClick = {
-                    if (it == "uploaded") UploadNotificationState.markSeen()
-                    onNavigateToAutoPlaylist?.invoke(it)
-                },
+                onAutoPlaylistClick = openAutoPlaylist,
                 onPlayAlbum = { album ->
                     withSongs(album) { songs ->
                         playerConnection?.playQueue(songs, queueTitle = album.title, finite = true)
@@ -521,8 +734,8 @@ fun LibraryScreen(
                     viewModel.setSearchQuery(it)
                 },
                 onSearchToggle = { isSearchOpen = !isSearchOpen },
-                contentMatchedSongs = contentMatchedSongs,
-                contentSearchHasMore = contentSearchHasMore,
+                contentMatchedSongs = if (selectedSource == null) contentMatchedSongs else emptyList(),
+                contentSearchHasMore = selectedSource == null && contentSearchHasMore,
                 onLoadMoreContentMatches = viewModel::loadMoreContentMatches,
                 onSearchDescendingChange = viewModel::setSearchDescending,
                 itemContainer = { hiddenItem, item, isGridView, onClick, itemContent ->
@@ -553,6 +766,48 @@ fun LibraryScreen(
                 bottomPadding = miniPlayerInset,
                 extraBottomPadding = 0.dp,
                 scrollState = activeLibraryGridState,
+                itemContent = { presentation, isGridView, reorderHandle ->
+                    AerisLibraryItem(presentation, isGridView, reorderHandle)
+                },
+                autoPlaylistContent = { playlist, isGridView ->
+                    AerisAutoPlaylist(playlist, isGridView)
+                },
+                overview = { items, shortcuts, _ ->
+                    aerisLibraryOverview(
+                        items = items,
+                        shortcuts = shortcuts,
+                        scrollReveal = scrollReveal,
+                        sortType = overviewSort,
+                        sortLabels = libraryText.sortLabels,
+                        sortOptions = LibrarySortType.entries.filter { it in OverviewSortTypes },
+                        onSortSelected = { chosen ->
+                            // Same mapping the header's own sort menu applies.
+                            Settings.shared.setLibrarySorting(
+                                LibraryFilterType.ALL,
+                                LibrarySorting(LibraryContentSort.valueOf(chosen.name), chosen.defaultDirection),
+                            )
+                            libraryGridState.requestScrollToItem(0)
+                        },
+                        onImport = { showPlaylistImport = true },
+                        onCreatePlaylist = { showCreateDialog = true },
+                        onOpen = {
+                            CollectionPreviews.record(it)
+                            openItem(it)
+                        },
+                        onOpenShortcut = openAutoPlaylist,
+                        onMenu = { hidden, item -> menuItem = hidden to item },
+                    )
+                },
+                banner = {
+                    AerisLibraryTitleBar(
+                        eyebrow = stringResource(Res.string.app_name),
+                        title = stringResource(Res.string.filter_library),
+                        addDescription = stringResource(Res.string.new_playlist),
+                        settingsDescription = stringResource(Res.string.aeris_settings_section),
+                        onAdd = { showNewPlaylistMenu = true },
+                        onSettings = onNavigateToSettings,
+                    )
+                },
             )
         }
     }
@@ -801,12 +1056,16 @@ fun LibraryScreen(
                         shape = groupedMenuItemShapes(1, 2).shape,
                         onClick = {
                             showNewPlaylistMenu = false
-                            onNavigateToPlaylistImport()
+                            showPlaylistImport = true
                         },
                     )
                 }
             }
         }
+    }
+
+    if (showPlaylistImport) {
+        PlaylistImportScreen(onNavigateBack = { showPlaylistImport = false })
     }
 
     PopupVisibility(visible = rootActive && showCreateDialog) {

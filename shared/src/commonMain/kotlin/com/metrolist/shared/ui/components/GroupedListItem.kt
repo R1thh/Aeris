@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -9,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -20,30 +22,30 @@ fun GroupedListItem(
     isCurrent: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val topRadius = if (index == 0) 16.dp else 4.dp
-    val bottomRadius = if (index == count - 1) 16.dp else 4.dp
-
+    // Liquid glass rows: one frosted card per track with a hairline rim, matching the playlist mockup.
     val colors =
         animateCurrentSongColors(
             isCurrent = isCurrent,
-            container = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+            container =
+                if (isSelected) {
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                } else if (isCurrent) {
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                } else {
+                    Color.White.copy(alpha = 0.05f)
+                },
         )
 
-    Box(modifier.padding(bottom = if (index < count - 1) 3.dp else 0.dp)) {
+    Box(modifier.padding(bottom = if (index < count - 1) 8.dp else 0.dp)) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape =
-                if (isCurrent) {
-                    CircleShape
-                } else {
-                    RoundedCornerShape(
-                        topStart = topRadius,
-                        topEnd = topRadius,
-                        bottomStart = bottomRadius,
-                        bottomEnd = bottomRadius,
-                    )
-                },
+            shape = RoundedCornerShape(20.dp),
             color = colors.container,
+            border =
+                BorderStroke(
+                    1.dp,
+                    if (isCurrent) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.09f),
+                ),
             content = content,
         )
     }

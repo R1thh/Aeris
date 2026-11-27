@@ -10,6 +10,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -18,8 +20,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,9 +43,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -78,13 +85,31 @@ fun PlaylistHeader(
         modifier = modifier,
         mediumArtworkSize = mediumArtworkSize,
         artwork = { artworkModifier, cornerRadius ->
-            PlaylistHeaderArtwork(
-                playlist = playlist,
-                cover = cover ?: playlist?.let(::libraryCover),
-                previewThumbnail = previewThumbnail,
-                fallbackIcon = fallbackIcon,
-                modifier = artworkModifier.clip(RoundedCornerShape(cornerRadius)),
-            )
+            val shape = RoundedCornerShape(cornerRadius)
+            Box(artworkModifier.clip(shape)) {
+                PlaylistHeaderArtwork(
+                    playlist = playlist,
+                    cover = cover ?: playlist?.let(::libraryCover),
+                    previewThumbnail = previewThumbnail,
+                    fallbackIcon = fallbackIcon,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                if (songCountLabel.isNotBlank()) {
+                    Text(
+                        text = songCountLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White,
+                        maxLines = 1,
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(10.dp)
+                                .clip(CircleShape)
+                                .background(Color.Black.copy(alpha = 0.45f))
+                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                    )
+                }
+            }
         },
         actions = actions,
     ) {
@@ -100,7 +125,7 @@ fun PlaylistHeader(
 }
 
 @Composable
-private fun PlaylistHeaderArtwork(
+internal fun PlaylistHeaderArtwork(
     playlist: PlaylistItem?,
     cover: DrawableResource?,
     previewThumbnail: String?,
@@ -152,59 +177,23 @@ private fun PlaylistTitleAndDescription(
     val description = playlist?.description
     val descriptionVisible = remember(playlist?.id) { MutableTransitionState(false) }
     descriptionVisible.targetState = !description.isNullOrBlank()
+    val author = playlist?.author?.takeIf(String::isNotBlank)
     Column(
-        modifier = Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
+        modifier = Modifier.fillMaxWidth().animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ExpandablePlaylistTitle(
                 title = playlist?.title.orEmpty(),
-                style = style,
+                style = style.copy(textAlign = TextAlign.Center),
                 playlistId = playlist?.id,
-                modifier = Modifier.weight(1f).then(titleModifier),
+                modifier = Modifier.weight(1f, fill = false).then(titleModifier),
             )
             if (onEdit != null) {
                 IconButton(onClick = onEdit, shapes = IconButtonDefaults.shapes()) {
                     Icon(MetrolistIcons.Default.Edit, contentDescription = stringResource(Res.string.edit_playlist))
                 }
             }
-        }
-        playlist?.author?.takeIf(String::isNotBlank)?.let { author ->
-            val authorId = playlist.authorId
-            val clickable =
-                if (authorId != null && onAuthorClick != null) {
-                    Modifier.clickable(role = Role.Button) { onAuthorClick(authorId) }
-                } else {
-                    Modifier
-                }
-            Row(
-                modifier = clickable,
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                playlist.authorThumbnail?.let { thumbnail ->
-                    AsyncImage(url = thumbnail, modifier = Modifier.size(24.dp).clip(CircleShape))
-                }
-                Text(
-                    text = author,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        AnimatedVisibility(
-            visibleState = metadataVisible,
-            enter =
-                expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
-            exit =
-                shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
-        ) {
-            Text(
-                text = metadataLabel,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
         AnimatedVisibility(
             visibleState = descriptionVisible,
@@ -215,14 +204,63 @@ private fun PlaylistTitleAndDescription(
                     MaterialTheme.motionScheme.defaultSpatialSpec(),
                 ) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         ) {
-            Column {
-                Spacer(Modifier.height(8.dp))
-                SelectionContainer(modifier = Modifier.retainPlaybackKeyFocus()) {
+            SelectionContainer(modifier = Modifier.retainPlaybackKeyFocus()) {
+                Text(
+                    text = description.orEmpty(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (author != null || metadataLabel.isNotBlank()) {
+            val authorId = playlist?.authorId
+            val clickable =
+                if (authorId != null && onAuthorClick != null) {
+                    Modifier.clickable(role = Role.Button) { onAuthorClick(authorId) }
+                } else {
+                    Modifier
+                }
+            // Curation capsule: dot + "Curated by" + owner + runtime, one glass pill like the mockup.
+            Row(
+                modifier =
+                    Modifier
+                        .padding(top = 10.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.06f))
+                        .border(1.dp, Color.White.copy(alpha = 0.09f), CircleShape)
+                        .then(clickable)
+                        .padding(horizontal = 14.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(Modifier.size(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                if (author != null) {
                     Text(
-                        description.orEmpty(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = author,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
+                }
+                AnimatedVisibility(
+                    visibleState = metadataVisible,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                ) {
+                    if (author != null) return@AnimatedVisibility
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.size(3.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onSurfaceVariant))
+                        Text(
+                            text = metadataLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

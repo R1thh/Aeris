@@ -38,15 +38,20 @@ import com.metrolist.shared.generated.resources.export_playlist
 import com.metrolist.shared.generated.resources.hide_from_home
 import com.metrolist.shared.generated.resources.hide_from_library
 import com.metrolist.shared.generated.resources.hide_from_library_local
+import com.metrolist.shared.generated.resources.menu_section_collection
+import com.metrolist.shared.generated.resources.menu_section_queue
 import com.metrolist.shared.generated.resources.monthly_audience_short
 import com.metrolist.shared.generated.resources.move_down
 import com.metrolist.shared.generated.resources.move_up
 import com.metrolist.shared.generated.resources.percent_symbol
+import com.metrolist.shared.generated.resources.permanent
+import com.metrolist.shared.generated.resources.pin_home
 import com.metrolist.shared.generated.resources.pin_to_speed_dial
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.play_next
 import com.metrolist.shared.generated.resources.play_next_desc
 import com.metrolist.shared.generated.resources.play_oldest_first
+import com.metrolist.shared.generated.resources.playlist
 import com.metrolist.shared.generated.resources.remove
 import com.metrolist.shared.generated.resources.remove_all_downloads
 import com.metrolist.shared.generated.resources.remove_download
@@ -62,6 +67,7 @@ import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.song_details
 import com.metrolist.shared.generated.resources.subscribe
 import com.metrolist.shared.generated.resources.subscribers
+import com.metrolist.shared.generated.resources.tracks
 import com.metrolist.shared.generated.resources.unblock
 import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.generated.resources.unpin_from_speed_dial
@@ -107,9 +113,13 @@ data class MediaMenuModel(
     val subtitleLinks: AnnotatedString? = null,
     val artistId: String? = null,
     val description: String? = null,
+    /** Small caps line above the title, e.g. "PLAYLIST • 18 LAGU". */
+    val eyebrow: String? = null,
     val headerActions: List<PlayerMenuAction> = emptyList(),
     val primaryActions: List<PlayerMenuAction> = emptyList(),
     val actionGroups: List<List<PlayerMenuAction>> = emptyList(),
+    /** Heading shown above each entry of [actionGroups]; blank entries render without one. */
+    val actionGroupTitles: List<String> = emptyList(),
 )
 
 @Composable
@@ -547,10 +557,24 @@ fun playlistMediaMenuModel(
     val renameDesc = stringResource(Res.string.rename_playlist_description)
     val deletePlaylistLabel = stringResource(Res.string.delete_playlist)
     val removeFromLibraryLabel = stringResource(Res.string.remove_from_library)
+    val playlistEyebrow =
+        buildString {
+            append(stringResource(Res.string.playlist))
+            playlist.songCount?.takeIf { it.isNotBlank() }?.let { count ->
+                append(" • ")
+                append(count)
+                // Some sources already ship "82 lagu" in songCount; only add the unit when missing.
+                if (count.none(Char::isLetter)) {
+                    append(' ')
+                    append(stringResource(Res.string.tracks))
+                }
+            }
+        }
 
     return collectionMediaMenuModel(
         title = playlist.title,
         subtitle = playlist.author?.let { ArtistNameAliases.resolve(null, it) },
+        eyebrow = playlistEyebrow,
         thumbnail = playlist.thumbnail,
         fallbackIcon = fallbackIcon,
         onDismiss = onDismiss,
@@ -570,26 +594,27 @@ fun playlistMediaMenuModel(
             if (playlist.id == "auto:downloaded") stringResource(Res.string.remove_all_downloads) else null,
         downloadIsPodcast = false,
         extraLibraryAction = collectionLibraryAction(isFavorite, onFavorite, onDismiss),
+        extraCollectionActions =
+            listOfNotNull(
+                onExport?.let {
+                    action(MetrolistIcons.Outlined.Share, exportPlaylistLabel, onDismiss, it)
+                },
+                onSelect?.let {
+                    action(MetrolistIcons.Outlined.LibraryMusic, selectSongsLabel, onDismiss, it)
+                },
+                onRename?.let {
+                    action(
+                        MetrolistIcons.Outlined.Edit,
+                        renameLabel,
+                        onDismiss,
+                        it,
+                        renameDesc,
+                    )
+                },
+            ),
         trailingGroups =
             listOf(
                 listOfNotNull(
-                    onExport?.let {
-                        action(MetrolistIcons.Outlined.Share, exportPlaylistLabel, onDismiss, it)
-                    },
-                ),
-                listOfNotNull(
-                    onSelect?.let {
-                        action(MetrolistIcons.Outlined.LibraryMusic, selectSongsLabel, onDismiss, it)
-                    },
-                    onRename?.let {
-                        action(
-                            MetrolistIcons.Outlined.Edit,
-                            renameLabel,
-                            onDismiss,
-                            it,
-                            renameDesc,
-                        )
-                    },
                     onDelete?.takeIf { onFavorite == null || playlist.isLocal || playlist.isEditable }?.let {
                         action(
                             MetrolistIcons.Outlined.Delete,
@@ -600,6 +625,7 @@ fun playlistMediaMenuModel(
                             },
                             onDismiss,
                             it,
+                            badge = stringResource(Res.string.permanent),
                         )
                     },
                 ),
@@ -691,8 +717,13 @@ private fun collectionMediaMenuModel(
     removeDownloadLabel: String? = null,
     extraPrimaryAction: PlayerMenuAction? = null,
     extraLibraryAction: PlayerMenuAction? = null,
+    /** Extra rows appended to the "Collection management" card. */
+    extraCollectionActions: List<PlayerMenuAction> = emptyList(),
     trailingGroups: List<List<PlayerMenuAction>>,
+    eyebrow: String? = null,
 ): MediaMenuModel {
+    val queueSectionTitle = stringResource(Res.string.menu_section_queue)
+    val collectionSectionTitle = stringResource(Res.string.menu_section_collection)
     val playLabel = stringResource(Res.string.play)
     val shuffleLabel = stringResource(Res.string.shuffle)
     val shareLabel = stringResource(Res.string.share)
@@ -703,6 +734,7 @@ private fun collectionMediaMenuModel(
         subtitleLinks = subtitleLinks,
         thumbnail = thumbnail,
         fallbackIcon = fallbackIcon,
+        eyebrow = eyebrow,
         headerActions =
             listOfNotNull(
                 onPlay?.let {
@@ -720,17 +752,19 @@ private fun collectionMediaMenuModel(
                 onShuffle?.let { action(MetrolistIcons.Rounded.Shuffle, shuffleLabel, onDismiss, it) },
                 extraPrimaryAction,
                 onShare?.let { action(MetrolistIcons.Outlined.Share, shareLabel, onDismiss, it) },
+                downloadAction(downloadState, downloadProgress, downloadIsPodcast, onDismiss, onDownload, removeDownloadLabel),
+                // Short label so four quick tiles fit one row without ellipsis.
+                pinAction(isPinned, onDismiss, onTogglePin)?.copy(title = stringResource(Res.string.pin_home)),
             ),
         actionGroups =
             listOf(
                 queueActions(onDismiss, onPlayNext, onAddToQueue),
                 listOfNotNull(
-                    pinAction(isPinned, onDismiss, onTogglePin),
                     extraLibraryAction,
                     hideAction(onDismiss, onHideFromLibrary, hideFromLibraryLabel),
-                    downloadAction(downloadState, downloadProgress, downloadIsPodcast, onDismiss, onDownload, removeDownloadLabel),
-                ),
+                ) + extraCollectionActions,
             ) + trailingGroups,
+        actionGroupTitles = listOf(queueSectionTitle, collectionSectionTitle) + List(trailingGroups.size) { "" },
     )
 }
 
@@ -885,12 +919,14 @@ internal fun action(
     selected: Boolean? = null,
     prominent: Boolean = false,
     onLongClick: (() -> Unit)? = null,
+    badge: String? = null,
 ) = PlayerMenuAction(
     icon = icon,
     title = title,
     description = description,
     selected = selected,
     prominent = prominent,
+    badge = badge,
     onClick = {
         onClick()
         onDismiss()

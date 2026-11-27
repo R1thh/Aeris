@@ -1,4 +1,4 @@
-package com.metrolist.shared.ui.screens
+﻿package com.metrolist.shared.ui.screens
 
 import androidx.compose.ui.unit.Dp
 import com.metrolist.shared.model.AlbumItem
@@ -7,6 +7,7 @@ import com.metrolist.shared.model.HomeSection
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.UserPlaylist
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
 import com.metrolist.shared.model.isLibrarySection
@@ -16,6 +17,13 @@ import com.metrolist.shared.viewmodels.HomeViewModel.HomeUiState
 
 object HomeShelfBuilder {
     private const val MIN_KEEP_LISTENING_ITEMS = 5
+
+    /**
+     * Shelves built entirely from local data (library playlists and listening history). Their
+     * titles, labels, and endpoints are authoritative and must never be overwritten by a
+     * same-shaped API section. Declaration order is the order they lead the page in.
+     */
+    private val HOME_REBUILT_SHELF_KEYS = listOf("speed_dial", "top_music", "new_releases")
 
     fun build(
         state: HomeUiState,
@@ -52,32 +60,44 @@ object HomeShelfBuilder {
             val seenShelfTitles = mutableSetOf<String>()
 
             val userPlaylistIds = state.userPlaylists.map { it.id.removePrefix("VL") }.toSet()
-            if (isVisible("speed_dial", text.speedDial)) {
-                val uniqueSpeedDial =
-                    state.speedDialItems
-                        .distinctBy(::canonicalHomeItemId)
-                        .filter { item ->
-                            val isPinned = item.id in state.speedDialPinnedIds
-                            isPinned || !(item is PlaylistItem && (item.isEditable || canonicalHomeItemId(item) in userPlaylistIds))
-                        }
-                if (uniqueSpeedDial.isNotEmpty()) {
-                    text.speedDial
-                        .trim()
-                        .lowercase()
-                        .takeIf { it.isNotBlank() }
-                        ?.let { seenShelfTitles.add(it) }
-                    add(
-                        HomeShelf(
-                            key = "speed_dial",
-                            title = text.speedDial,
-                            items = uniqueSpeedDial,
-                            style = HomeShelfStyle.SPEED_DIAL,
-                            rows = 3,
-                            speedDialPinnedIds = state.speedDialPinnedIds,
-                            speedDialSurprisePinned = state.speedDialSurprisePinned,
-                        ),
-                    )
-                }
+            // "Jump Back In" is the user's own playlists, newest first, capped at four so the
+            // shelf reads as a 2x2 grid of shortcuts rather than a carousel. Pinned shortcuts keep
+            // their place ahead of the playlists so pinning still works.
+            val pinnedShortcuts =
+                state.speedDialItems.filter { item -> item.id in state.speedDialPinnedIds }
+            val jumpBackIn =
+                (pinnedShortcuts + state.userPlaylists.sortedByDescending { it.addedAt ?: 0L }.map(UserPlaylist::toPlaylistItem))
+                    .distinctBy(::canonicalHomeItemId)
+                    .take(4)
+            val jumpBackInIds = jumpBackIn.mapTo(mutableSetOf(), ::canonicalHomeItemId)
+            if (jumpBackIn.isNotEmpty() && isVisible("speed_dial", text.speedDial)) {
+                seenShelfTitles.add(text.speedDial.trim().lowercase())
+                add(
+                    HomeShelf(
+                        key = "speed_dial",
+                        title = text.jumpBackIn,
+                        items = jumpBackIn,
+                        style = HomeShelfStyle.SPEED_DIAL,
+                        rows = 2,
+                        speedDialPinnedIds = state.speedDialPinnedIds,
+                    ),
+                )
+            }
+
+            // "Top Musikmu" is the ranked weekly list: real play counts for the last seven days,
+            // already ordered and labelled by the view model.
+            if (state.topMusic.isNotEmpty() && isVisible("top_music", text.topMusic)) {
+                seenShelfTitles.add(text.topMusic.trim().lowercase())
+                add(
+                    HomeShelf(
+                        key = "top_music",
+                        title = text.topMusic,
+                        items = state.topMusic,
+                        style = HomeShelfStyle.TOP_MUSIC,
+                        headerAction = HomeShelfHeaderAction.PLAY_ALL,
+                        label = text.thisWeek,
+                    ),
+                )
             }
 
             if (isVisible("keep_listening", text.keepListening)) {
@@ -147,20 +167,24 @@ object HomeShelfBuilder {
                 }
             }
 
+            // "Baru Ditambahkan & Teratas" is the rest of the user's own library, newest first, so
+            // the shelf shows real additions rather than a generic editorial feed.
             if (isVisible("new_releases", text.newReleases)) {
-                val uniqueNewReleases =
-                    state.newReleases
+                val recentlyAdded =
+                    state.userPlaylists
+                        .sortedByDescending { it.addedAt ?: 0L }
+                        .map(UserPlaylist::toPlaylistItem)
+                        .filterNot { canonicalHomeItemId(it) in jumpBackInIds }
                         .distinctBy(::canonicalHomeItemId)
                         .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
-                if (uniqueNewReleases.isNotEmpty() && seenShelfTitles.add(text.newReleases.trim().lowercase())) {
+                if (recentlyAdded.isNotEmpty() && seenShelfTitles.add(text.recentlyAdded.trim().lowercase())) {
                     add(
                         HomeShelf(
                             key = "new_releases",
-                            title = text.newReleases,
-                            items = uniqueNewReleases,
+                            title = text.recentlyAdded,
+                            items = recentlyAdded,
                             style = HomeShelfStyle.CAROUSEL,
-                            headerAction = HomeShelfHeaderAction.BROWSE,
-                            browseId = "FEmusic_new_releases",
+                            headerAction = HomeShelfHeaderAction.LIBRARY,
                         ),
                     )
                 }
@@ -354,6 +378,9 @@ object HomeShelfBuilder {
                 }
             }
         }.map { shelf ->
+            // The rebuilt Home shelves are assembled from local library/history data, so they must
+            // not inherit titles, labels, or endpoints from a coincidentally similar API section.
+            if (shelf.key in HOME_REBUILT_SHELF_KEYS) return@map shelf.copy(feedChip = state.selectedChip)
             val source = sourceFor(shelf)
             if (source == null) {
                 shelf.copy(feedChip = state.selectedChip)
@@ -379,18 +406,23 @@ object HomeShelfBuilder {
                 )
             }
         }.sortedBy { shelf ->
-            if (shelf.key == "speed_dial") {
-                -1
+            // The rebuilt Home shelves lead the page in the mockup order, ahead of any feed section.
+            val rebuiltOrder = HOME_REBUILT_SHELF_KEYS.indexOf(shelf.key)
+            if (rebuiltOrder >= 0) {
+                rebuiltOrder
             } else if (shelf.style == HomeShelfStyle.MOOD_AND_GENRES) {
-                sourceSections.size + 1
+                HOME_REBUILT_SHELF_KEYS.size + sourceSections.size + 1
             } else {
-                sourceFor(shelf)?.let { source ->
-                    sourceSections
-                        .indexOfFirst {
-                            it.title == source.title && it.browseId == source.browseId && it.params == source.params &&
-                                it.subtitle == source.subtitle
-                        }.takeIf { it >= 0 }
-                } ?: sourceSections.size
+                HOME_REBUILT_SHELF_KEYS.size +
+                    (
+                        sourceFor(shelf)?.let { source ->
+                            sourceSections
+                                .indexOfFirst {
+                                    it.title == source.title && it.browseId == source.browseId && it.params == source.params &&
+                                        it.subtitle == source.subtitle
+                                }.takeIf { it >= 0 }
+                        } ?: sourceSections.size
+                    )
             }
         }.filterRenderable(pageWidth)
             .filter { isVisible(it.visibilityKey, it.title) } +
@@ -465,6 +497,21 @@ class HomeShelfCache {
 
 private val HomeSection.visibilityKey: String
     get() = "section:${browseId ?: headerBrowseId ?: title}:${params.orEmpty()}"
+
+/**
+ * Maps a library playlist onto the home card model. The artwork keeps the auto-playlist sentinel
+ * for builtin collections so the existing cover resolution still finds them.
+ */
+private fun UserPlaylist.toPlaylistItem(): PlaylistItem =
+    PlaylistItem(
+        id = id,
+        title = name,
+        thumbnail = thumbnailUrl,
+        songCount = songCount?.toString(),
+        isEditable = isAutoPlaylist.not(),
+        isLocal = isAutoPlaylist,
+        libraryAddedAt = addedAt,
+    )
 
 private fun HomeSection.toHomeShelf(
     key: String,

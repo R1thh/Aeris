@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="account_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;min-height:100%;margin:0;padding:0;background-color:#0f1419;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "inverse-primary": "#476270", "surface-variant": "#30353b", "primary-fixed": "#cae7f7", "inverse-surface": "#dee3eb", "secondary-container": "#3c4c4f", "on-background": "#dee3eb", "on-secondary": "#233336", "surface": "#0f1419", "outline": "#8c9195", "on-tertiary-fixed-variant": "#5e4029", "secondary": "#b8cace", "secondary-fixed-dim": "#b8cace", "on-error-container": "#ffdad6", "outline-variant": "#42484b", "on-error": "#690005", "on-secondary-fixed": "#0e1e21", "on-primary": "#183440", "on-primary-fixed-variant": "#2f4a57", "primary-fixed-dim": "#aecbda", "on-tertiary": "#452a15", "on-surface": "#dee3eb", "on-primary-fixed": "#001f2a", "tertiary": "#eabe9f", "primary": "#aecbda", "tertiary-fixed": "#ffdcc4", "on-secondary-container": "#aabbbf", "secondary-fixed": "#d4e6ea", "surface-tint": "#aecbda", "surface-bright": "#353a40", "surface-dim": "#0f1419", "error-container": "#93000a", "tertiary-container": "#c69d80", "on-tertiary-container": "#51351e", "surface-container-lowest": "#0a0f14", "surface-container": "#1b2026", "surface-container-high": "#252a31", "surface-container-low": "#171c22", "error": "#ffb4ab", "on-tertiary-fixed": "#2d1604", "on-surface-variant": "#c2c7cb", "on-secondary-fixed-variant": "#3a494d", "inverse-on-surface": "#2c3137", "primary-container": "#8da9b8", "on-primary-container": "#233e4b", "background": "#0f1419", "tertiary-fixed-dim": "#eabe9f", "surface-container-highest": "#30353b" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "space-xs": "0.25rem", "gutter-desktop": "2rem", "gutter": "1rem", "space-xl": "2rem", "gutter-tablet": "1.5rem", "space-md": "1rem", "space-sm": "0.5rem", "margin-desktop": "3rem", "space-2xl": "3rem", "margin-tablet": "2rem", "margin": "1.25rem", "space-lg": "1.5rem" }, fontFamily: { "label-md": ["Inter"], "headline-xl": ["Plus Jakarta Sans"], "body-sm": ["Inter"], "body-lg": ["Inter"], "title-md": ["Inter"], "label-sm": ["Inter"], "body-md": ["Inter"], "headline-md": ["Plus Jakarta Sans"], "headline-xl-mobile": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"] }, fontSize: { "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "500" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "500" }], "headline-xl-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Navigate back" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface active:bg-surface-container transition-colors -ml-space-xs" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><h1 class="font-title-md text-title-md font-semibold text-on-surface tracking-tight leading-none">Profile</h1></div><div class="flex items-center gap-space-sm"><span class="font-headline-md text-headline-md tracking-[0.2em] font-semibold text-primary uppercase hidden xs:inline-block">AERIS</span><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface"><div class="flex flex-col w-full pb-36">
+<!-- Dynamic Acoustic Header Ambient Aura -->
+<div class="relative px-gutter pt-space-md pb-space-lg overflow-hidden">
+<div class="absolute -top-12 -right-8 w-56 h-56 bg-primary/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute top-1/2 -left-12 w-48 h-48 bg-secondary-container/30 rounded-full blur-2xl pointer-events-none"></div>
+<!-- User Profile Hero Summary -->
+<div class="relative flex flex-col items-center text-center">
+<div class="relative mb-space-md group">
+<div class="w-24 h-24 rounded-full p-1 bg-gradient-to-tr from-surface-variant via-primary to-surface-variant shadow-lg flex items-center justify-center">
+<img class="w-full h-full object-cover rounded-full shadow-inner" data-alt="Editorial close-up portrait of Marcus Vane, a thoughtful sound engineer and audiophile with gentle studio rim lighting, matte dark slate background, cool cyan-gray acoustic sanctuary aesthetic, high fidelity, 8k" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAS_KlB1O2PKTpj9Do4K-D5WcGtMPER11sLol0qYc2QrkeP9jGtSi8X4kDG6Ommng_absESH4SxmYuJWRdM5jBuBgFFZYmijlHYCrwz1yu8ynyD2GKDPMrzwvOlvQO-LymQgnWe0RzoIEUl0L7XrGJOtdJeQ3Yly02liOSB_wJsALEExMvjeoxUk6H3npsLy6c7E9mngkr52N0FzWAcri6Zdf33r4Ru4OmZZF27IxE"/>
+</div>
+<button aria-label="Edit avatar" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shadow-md active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[16px]">photo_camera</span>
+</button>
+</div>
+<div class="flex items-center gap-space-xs mb-1">
+<h2 class="font-headline-lg text-headline-lg text-on-surface font-semibold tracking-tight">Marcus Vane</h2>
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;" title="Master Listener">verified</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-sm tracking-wide">
+        @marcus_vane <span class="opacity-40">•</span> ID #AE-8942-X
+      </p>
+<!-- Tier Badge -->
+<div class="inline-flex items-center gap-space-xs px-space-md py-1 rounded-full bg-surface-container-high shadow-sm mb-space-md">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-primary tracking-wider uppercase font-semibold">AERIS Studio Master Tier • Active</span>
+</div>
+<!-- Action Pill Buttons -->
+<div class="flex items-center gap-space-sm w-full max-w-xs justify-center">
+<button class="flex-1 inline-flex items-center justify-center gap-space-xs py-space-xs px-space-md rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface active:scale-95 transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">edit</span>
+<span class="font-label-md text-label-md">Edit Profile</span>
+</button>
+<button aria-label="Share acoustic signature" class="w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center active:scale-95 transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Main Settings & Control Sections Container -->
+<div class="flex flex-col gap-space-lg px-gutter">
+<!-- Grouped Card 1: Cloud Vault Synchronization -->
+<div class="flex flex-col bg-surface-container rounded-lg p-space-md shadow-sm">
+<div class="flex items-start justify-between mb-space-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold">Lossless Architecture</span>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold">Cloud Vault Synchronization</h3>
+</div>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm">Synced 2m ago</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+        State synchronization across DAC clusters, custom target curves, and cached FLAC master files.
+      </p>
+<!-- Toggle Rows -->
+<div class="flex flex-col divide-y divide-surface-container-highest/30">
+<!-- Row 1 -->
+<label class="flex items-center justify-between py-space-sm cursor-pointer select-none">
+<div class="flex flex-col pr-space-sm">
+<span class="font-body-md text-body-md text-on-surface font-medium">Sync Playlists &amp; Vault Collections</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Mirror pinned albums, tags, and spatial cue points</span>
+</div>
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-primary-container peer-checked:bg-primary-container after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-primary-container after:rounded-full after:h-5 after:w-5 after:transition-all relative shrink-0"></div>
+</label>
+<!-- Row 2 -->
+<label class="flex items-center justify-between py-space-sm cursor-pointer select-none">
+<div class="flex flex-col pr-space-sm">
+<span class="font-body-md text-body-md text-on-surface font-medium">Sync 10-Band EQ &amp; Spatial Profiles</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Diffuse-field calibrations &amp; personal HRTF models</span>
+</div>
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-primary-container peer-checked:bg-primary-container after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-primary-container after:rounded-full after:h-5 after:w-5 after:transition-all relative shrink-0"></div>
+</label>
+<!-- Row 3 -->
+<label class="flex items-center justify-between py-space-sm cursor-pointer select-none">
+<div class="flex flex-col pr-space-sm">
+<span class="font-body-md text-body-md text-on-surface font-medium">Sync Listening History &amp; Streaks</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Log acoustic telemetry for adaptive mastering</span>
+</div>
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-primary-container peer-checked:bg-primary-container after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-primary-container after:rounded-full after:h-5 after:w-5 after:transition-all relative shrink-0"></div>
+</label>
+<!-- Row 4 -->
+<label class="flex items-center justify-between py-space-sm cursor-pointer select-none">
+<div class="flex flex-col pr-space-sm">
+<span class="font-body-md text-body-md text-on-surface font-medium">Lossless Offline Cache over Wi-Fi only</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Preserve cellular bandwidth during Hi-Res playback</span>
+</div>
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-primary-container peer-checked:bg-primary-container after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-primary-container after:rounded-full after:h-5 after:w-5 after:transition-all relative shrink-0"></div>
+</label>
+</div>
+<!-- Manual Sync CTA -->
+<button class="mt-space-md w-full flex items-center justify-center gap-space-xs py-space-sm rounded-full bg-surface-container-highest hover:bg-surface-bright active:scale-[0.98] transition-all text-on-surface font-label-md text-label-md shadow-sm" id="sync-now-btn" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary transition-transform duration-700" id="sync-icon">sync</span>
+<span>Force Vault Resync</span>
+</button>
+</div>
+<!-- Grouped Card 2: Connected Devices (Hardware Cluster) -->
+<div class="flex flex-col bg-surface-container rounded-lg p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-md">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold">Endpoint Matrix</span>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold">Authorized Devices (3/5)</h3>
+</div>
+<button class="inline-flex items-center gap-0.5 text-primary hover:text-primary-fixed-dim transition-colors font-label-md text-label-md" type="button">
+<span>Manage</span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Device 1: Current -->
+<div class="flex items-center gap-space-md p-space-sm rounded-DEFAULT bg-surface-container-high shadow-sm">
+<div class="w-11 h-11 rounded-DEFAULT bg-surface-container-lowest flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">smartphone</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate">Pixel 8 Pro</span>
+<span class="px-1.5 py-0.5 rounded-full bg-primary/20 text-primary font-label-sm text-[10px] uppercase font-bold tracking-wider">Current</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+              Bit-Perfect direct via Focal Clear MG
+            </p>
+</div>
+<div class="flex items-center gap-1 shrink-0 px-2 py-1 rounded-full bg-surface-container-lowest">
+<span class="material-symbols-outlined text-[16px] text-primary">equalizer</span>
+<span class="font-label-sm text-label-sm text-primary">Active</span>
+</div>
+</div>
+<!-- Device 2: Tablet -->
+<div class="flex items-center gap-space-md p-space-sm rounded-DEFAULT bg-surface-container-low shadow-sm">
+<div class="w-11 h-11 rounded-DEFAULT bg-surface-container-lowest flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[24px]">tablet_mac</span>
+</div>
+<div class="flex-1 min-w-0">
+<h4 class="font-title-md text-title-md text-on-surface font-semibold truncate">Galaxy Tab S9 Ultra</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+              Last active 4 hrs ago • Wi-Fi Studio Link
+            </p>
+</div>
+<span class="w-2.5 h-2.5 rounded-full bg-outline-variant shrink-0"></span>
+</div>
+<!-- Device 3: Audiophile DAP -->
+<div class="flex items-center gap-space-md p-space-sm rounded-DEFAULT bg-surface-container-low shadow-sm">
+<div class="w-11 h-11 rounded-DEFAULT bg-surface-container-lowest flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[24px]">headphones</span>
+</div>
+<div class="flex-1 min-w-0">
+<h4 class="font-title-md text-title-md text-on-surface font-semibold truncate">Sony Walkman NW-WM1ZM2</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+              Last active yesterday • Offline Lossless Vault
+            </p>
+</div>
+<span class="w-2.5 h-2.5 rounded-full bg-outline-variant shrink-0"></span>
+</div>
+</div>
+<button class="mt-space-md text-center py-space-xs text-error hover:text-on-error-container transition-colors font-label-md text-label-md" type="button">
+        Sign Out All Other Devices
+      </button>
+</div>
+<!-- Grouped Card 3: Security & Credentials -->
+<div class="flex flex-col bg-surface-container rounded-lg p-space-md shadow-sm">
+<div class="mb-space-sm">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold">Integrity Layer</span>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold">Security &amp; Credentials</h3>
+</div>
+<div class="flex flex-col divide-y divide-surface-container-highest/30">
+<!-- Item 1 -->
+<button class="flex items-center justify-between py-space-sm text-left group" type="button">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-primary transition-colors">password</span>
+<div>
+<span class="font-body-md text-body-md text-on-surface block font-medium">Change Aeris Password</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Last updated 4 months ago</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface transition-colors">chevron_right</span>
+</button>
+<!-- Item 2 -->
+<button class="flex items-center justify-between py-space-sm text-left group" type="button">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-primary transition-colors">security</span>
+<div>
+<span class="font-body-md text-body-md text-on-surface block font-medium">Two-Factor Master Key (2FA)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">FIDO2 / YubiKey Hardware Enclave</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-primary/20 text-primary font-label-sm text-[11px] font-semibold">Active</span>
+</button>
+<!-- Item 3 -->
+<button class="flex items-center justify-between py-space-sm text-left group" type="button">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-primary transition-colors">vpn_key</span>
+<div>
+<span class="font-body-md text-body-md text-on-surface block font-medium">Export Acoustic Encryption Keys</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Backup personal signature for offline nodes</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface transition-colors">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Grouped Card 4: Legal & Session Actions -->
+<div class="flex flex-col bg-surface-container rounded-lg p-space-md shadow-sm mb-space-md">
+<div class="mb-space-sm">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold">Governance</span>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold">Session &amp; Architecture</h3>
+</div>
+<div class="flex flex-col divide-y divide-surface-container-highest/30 mb-space-md">
+<button class="flex items-center justify-between py-space-sm text-left group" type="button">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-primary transition-colors">policy</span>
+<span class="font-body-md text-body-md text-on-surface">Privacy Protocol &amp; Telemetry Isolation</span>
+</div>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">open_in_new</span>
+</button>
+<div class="flex items-center justify-between py-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">terminal</span>
+<span class="font-body-md text-body-md text-on-surface">AERIS Build 2.4.1</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Kernel 64-bit Direct-Stream</span>
+</div>
+</div>
+<!-- Sign Out Button -->
+<button class="w-full flex items-center justify-center gap-space-xs py-space-sm rounded-full bg-error-container text-on-error-container hover:bg-error-container/80 active:scale-[0.98] transition-all font-label-md text-label-md font-semibold shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+<span>Sign Out of Aeris ID</span>
+</button>
+</div>
+</div>
+<!-- Docked Mini Player ('Echoes in the Mist' - Level 2 Component) -->
+<aside aria-label="Now Playing" class="fixed bottom-16 left-0 right-0 z-40 px-gutter pb-2 pointer-events-none">
+<div class="max-w-md mx-auto w-full bg-surface-container-high/95 backdrop-blur-xl rounded-lg p-2.5 shadow-2xl flex items-center gap-space-sm pointer-events-auto overflow-hidden relative">
+<!-- Hairline progress bar along the top edge of mini player -->
+<div class="absolute bottom-0 left-0 right-0 h-[2.5px] bg-surface-container-highest">
+<div class="h-full bg-primary" style="width: 68%;"></div>
+</div>
+<!-- Thumbnail -->
+<div class="w-12 h-12 rounded-DEFAULT overflow-hidden bg-surface-container shrink-0 relative shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Minimalist album cover art titled Echoes in the Mist by Komorebi Duo, showcasing dark morning fog through tall cypress pines with soft cyan tint and ethereal matte acoustic lighting, contemporary fine art aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBc9QjXMnHjoMiZmBMBkTjMwAyvDUKTS6wc2R4pFLktaOerZuPP_MYW7VgYs_0bhft9Y0ngXVa3Oicm4LzAL47Hoy-17gJRnqF06niI2KtoktQNk1rNd2AdMlOMe2NxS2SmLOSPX8bkp4lU5asCa0IOSjMZZcjqxmcg3NUNvGcnOWMIiAJi88MpcFTE4-jReqGC0TnTceRSjOpIYXyxcZhUrT8Eme9tBwCchXOF_f0"/>
+<div class="absolute inset-0 bg-surface/10"></div>
+</div>
+<!-- Meta info -->
+<div class="flex-1 min-w-0 pr-space-xs">
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-[14px] text-on-surface font-semibold truncate leading-tight">Echoes in the Mist</span>
+<!-- Dynamic miniature 3-bar playing equalizer -->
+<div aria-label="Playback in progress" class="flex items-end gap-[1.5px] h-3 w-3 shrink-0">
+<span class="w-[2px] h-3 bg-primary rounded-full animate-bounce"></span>
+<span class="w-[2px] h-1.5 bg-primary rounded-full animate-pulse"></span>
+<span class="w-[2px] h-2 bg-primary rounded-full animate-bounce" style="animation-delay: 150ms;"></span>
+</div>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant truncate leading-normal">
+          Komorebi Duo • 24-bit / 96kHz FLAC
+        </p>
+</div>
+<!-- Controls -->
+<div class="flex items-center gap-space-xs shrink-0">
+<button aria-label="Playback route (Focal Clear MG)" class="w-9 h-9 rounded-full flex items-center justify-center text-primary hover:bg-surface-container active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">speaker_group</span>
+</button>
+<button aria-label="Pause playback" class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center active:scale-90 transition-transform shadow-sm" id="mini-play-pause" type="button">
+<span class="material-symbols-outlined text-[22px]" id="mini-play-icon" style="font-variation-settings: 'FILL' 1;">pause</span>
+</button>
+</div>
+</div>
+</aside>
+</div>
+<script>
+  // Simple micro-interactions for interactive delight
+  (function() {
+    const syncBtn = document.getElementById('sync-now-btn');
+    const syncIcon = document.getElementById('sync-icon');
+    let isSyncing = false;
+
+    if (syncBtn && syncIcon) {
+      syncBtn.addEventListener('click', () => {
+        if (isSyncing) return;
+        isSyncing = true;
+        syncIcon.classList.add('rotate-[720deg]');
+        const textSpan = syncBtn.querySelector('span:last-child');
+        const origText = textSpan.innerText;
+        textSpan.innerText = 'Synchronizing Vault...';
+
+        setTimeout(() => {
+          syncIcon.classList.remove('rotate-[720deg]');
+          textSpan.innerText = 'Vault Fully Synchronized';
+          setTimeout(() => {
+            textSpan.innerText = origText;
+            isSyncing = false;
+          }, 1500);
+        }, 1200);
+      });
+    }
+
+    const playPauseBtn = document.getElementById('mini-play-pause');
+    const playPauseIcon = document.getElementById('mini-play-icon');
+    let isPlaying = true;
+
+    if (playPauseBtn && playPauseIcon) {
+      playPauseBtn.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        playPauseIcon.innerText = isPlaying ? 'pause' : 'play_arrow';
+      });
+    }
+
+    // Ensure Profile tab in the shell navigation is active visually if rendered
+    const profileTab = document.querySelector('nav a[data-path="profile"]');
+    if (profileTab) {
+      document.querySelectorAll('nav a').forEach(el => {
+        el.classList.remove('text-on-surface', 'font-semibold');
+        const iconContainer = el.querySelector('div');
+        if (iconContainer) iconContainer.classList.remove('bg-surface-container-highest');
+        const iconSpan = el.querySelector('span.material-symbols-outlined');
+        if (iconSpan) iconSpan.classList.remove('text-primary-container');
+      });
+
+      profileTab.classList.add('text-on-surface', 'font-semibold');
+      const container = profileTab.querySelector('div');
+      if (container) container.classList.add('bg-surface-container-highest');
+      const span = profileTab.querySelector('span.material-symbols-outlined');
+      if (span) span.classList.add('text-primary-container');
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]" data-active-classes="text-on-surface font-semibold [&amp;&gt;div]:bg-surface-container-highest [&amp;&gt;div&gt;span]:text-primary-container"><div class="flex items-center justify-around h-16 px-space-sm"><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-space-xs text-on-surface-variant hover:text-on-surface transition-all" data-path="home" href="#"><div class="px-space-md py-space-xs rounded-full flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[22px]">home</span></div><span class="font-label-sm text-label-sm leading-none">Home</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-space-xs text-on-surface-variant hover:text-on-surface transition-all" data-path="search" href="#"><div class="px-space-md py-space-xs rounded-full flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[22px]">search</span></div><span class="font-label-sm text-label-sm leading-none">Search</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-space-xs text-on-surface-variant hover:text-on-surface transition-all" data-path="library" href="#"><div class="px-space-md py-space-xs rounded-full flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[22px]">graphic_eq</span></div><span class="font-label-sm text-label-sm leading-none">Library</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-space-xs transition-all text-on-surface font-semibold [&amp;&gt;div]:bg-surface-container-highest [&amp;&gt;div&gt;span]:text-primary-container" data-path="profile" href="#"><div class="px-space-md py-space-xs rounded-full flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[22px]">person</span></div><span class="font-label-sm text-label-sm leading-none">Profile</span></a></div></nav></body></html>

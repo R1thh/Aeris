@@ -96,3 +96,27 @@ HANDOFF.md
 .opencode
 .mcp.json
 /*.flatpak
+.agents/
+.verify/
+skills-lock.json
+
+# Verification scratch: generated APKs, jars, build caches and UI dumps live here.
+# `.verify/` alone has reached ~800 MB, so it must never be staged.
+_verify/
+_logo_check/
+*.apk
+*.aab
+
+# UI hierarchy dumps captured with `uiautomator dump`
+window.xml
+window-landscape.xml
+*-landscape.xml
+
+# Screenshots taken while driving a device or emulator
+*-emulator.png
+
+# Local snapshots kept while recovering from a bad state. These are stale copies of
+# tracked files, not a backup: the git history is the backup.
+recovery-*/
+aeris_MetrolistApp_recovery_material/
+aeris_MetrolistApp_recovery_material.zip

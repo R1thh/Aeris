@@ -60,6 +60,16 @@ class ModalSheetState internal constructor(
             isDragging || anchorsState.currentValue != SheetValue.Hidden || anchorsState.targetValue != SheetValue.Hidden ||
                 isAnimationRunning
 
+    /**
+     * The value the sheet is animating toward.
+     *
+     * Unlike [isVisible], this flips the instant a hide *starts* rather than staying true until the
+     * spring has fully settled. That matters for anything that should move together with the sheet:
+     * the settle tail can run for several hundred milliseconds after the sheet has already left the
+     * screen, and waiting for it makes a companion animation look late.
+     */
+    val targetValue: SheetValue get() = anchorsState.targetValue
+
     private val settleSlop = 16f * density
 
     // The spring's last pixels take long to settle; once the sheet is visually in place, taps must land.
@@ -218,18 +228,21 @@ fun rememberModalSheetState(
     initialValue: SheetValue = SheetValue.Hidden,
     enabledValues: Set<SheetValue> = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
     confirmValueChange: (SheetValue) -> Boolean = { true },
+    spatialSpec: AnimationSpec<Float>? = null,
 ): ModalSheetState {
-    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    // Callers may supply their own motion so a particular sheet can glide rather than bounce. Null
+    // keeps the theme's expressive default, so every existing call site is unaffected.
+    val resolvedSpec = spatialSpec ?: MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val density = LocalDensity.current.density
     val confirm = rememberUpdatedState(confirmValueChange)
     return rememberSaveable(
         density,
         enabledValues,
-        spatialSpec,
+        resolvedSpec,
         saver =
             Saver(
                 save = { it.anchorsState.settledValue },
-                restore = { ModalSheetState(it, enabledValues, density, spatialSpec) { value -> confirm.value(value) } },
+                restore = { ModalSheetState(it, enabledValues, density, resolvedSpec) { value -> confirm.value(value) } },
             ),
-    ) { ModalSheetState(initialValue, enabledValues, density, spatialSpec) { confirm.value(it) } }
+    ) { ModalSheetState(initialValue, enabledValues, density, resolvedSpec) { confirm.value(it) } }
 }

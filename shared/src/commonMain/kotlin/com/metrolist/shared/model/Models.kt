@@ -226,6 +226,12 @@ data class BrowseItem(
     override val thumbnail: String? = null,
     val params: String? = null,
     val subtitle: String? = null,
+    /**
+     * Per-entry accent colour supplied by YouTube for category navigation buttons, as packed
+     * ARGB (`0xAARRGGBB`). Mood and genre entries carry no artwork at all, so this is the only
+     * per-entry visual the API offers; `null` for every other browse item.
+     */
+    val accentColor: Long? = null,
 ) : YTItem()
 
 @Serializable

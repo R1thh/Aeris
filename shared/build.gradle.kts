@@ -451,6 +451,8 @@ kotlin {
                 implementation(libs.ui.tooling.preview)
                 implementation(libs.compose.reorderable)
                 implementation(libs.swipe)
+                implementation(libs.haze)
+                implementation(libs.haze.glass)
                 api(libs.markdown.renderer)
                 implementation(libs.markdown.renderer.m3)
                 implementation(libs.markdown.renderer.coil3)

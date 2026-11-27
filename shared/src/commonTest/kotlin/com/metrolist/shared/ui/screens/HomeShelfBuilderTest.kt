@@ -10,6 +10,7 @@ import com.metrolist.shared.model.HomeSection
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.UserPlaylist
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.viewmodels.HomeChipFeed
 import com.metrolist.shared.viewmodels.HomeViewModel.Genre
@@ -17,6 +18,7 @@ import com.metrolist.shared.viewmodels.HomeViewModel.HomeUiState
 import com.metrolist.shared.viewmodels.HomeViewModel.SimilarRecommendation
 import com.metrolist.shared.viewmodels.uncategorizedHomeSections
 import com.russhwolf.settings.MapSettings
+import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -34,6 +36,21 @@ class HomeShelfBuilderTest {
     fun tearDown() {
         Settings.replaceSharedForTest(null)
     }
+
+    @Test
+    fun preparedShelvesRespectLegacyVisibilityAndInvalidateOnPreferenceChange() =
+        runTest {
+            val section = HomeSection("Recommendations", listOf(song("mix")), browseId = "recommendations")
+            val state = HomeUiState(data = listOf(section), sections = listOf(section))
+            val cache = HomeShelfCache()
+            assertEquals(listOf(section.title), cache.build(state, text, 400.dp).map { it.title })
+
+            Settings.shared.toggleHomeSectionVisibility("section:recommendations:", false)
+            assertEquals(emptyList(), cache.build(state, text, 400.dp))
+
+            Settings.shared.toggleHomeSectionVisibility("section:recommendations:", true)
+            assertEquals(listOf(section.title), cache.build(state, text, 400.dp).map { it.title })
+        }
 
     @Test
     fun recommendationHeadersKeepSourceMetadataAndBrowseActions() {
@@ -121,7 +138,7 @@ class HomeShelfBuilderTest {
     }
 
     @Test
-    fun apiShelfOrderSurvivesCategorizationAndContinuationWhileSpeedDialStaysFirst() {
+    fun apiShelfOrderSurvivesCategorizationAndContinuationWhileJumpBackInStaysFirst() {
         val recommendations = HomeSection("Mixtape per te", listOf(song("mix")), browseId = "mixes")
         val quickPicks = HomeSection("Scelte rapide", listOf(song("quick")), browseId = "FEmusic_quickpicks", params = "mood")
         val next = HomeSection("Dalla comunità", listOf(song("community")), browseId = "community")
@@ -130,10 +147,10 @@ class HomeShelfBuilderTest {
                 data = listOf(recommendations, quickPicks),
                 sections = listOf(recommendations),
                 quickPicks = quickPicks.items.filterIsInstance<SongItem>(),
-                speedDialItems = listOf(song("pinned")),
+                userPlaylists = listOf(userPlaylist("VLone", "One")),
             )
         val shelves = build(initial)
-        assertEquals(listOf("Speed Dial", recommendations.title, quickPicks.title), shelves.map { it.title })
+        assertEquals(listOf(text.jumpBackIn, recommendations.title, quickPicks.title), shelves.map { it.title })
         assertEquals("mood", shelves.last().params)
         val continued = build(initial.copy(data = initial.data.orEmpty() + next, sections = initial.sections + next))
         assertEquals(shelves.map { it.title } + next.title, continued.map { it.title })
@@ -152,17 +169,17 @@ class HomeShelfBuilderTest {
                 sections = uncategorizedHomeSections(initialSections),
                 moodsAndGenres = listOf(Genre(mood.title, mood.id, mood.thumbnail, mood.params)),
                 quickPicks = quickPicks.items.filterIsInstance<SongItem>(),
-                speedDialItems = listOf(song("pinned")),
+                userPlaylists = listOf(userPlaylist("VLone", "One")),
                 continuation = "home-next",
             )
         val shelves = build(initial)
-        assertEquals(listOf(text.speedDial, recommendation.title, quickPicks.title, text.moodsAndGenres), shelves.map { it.title })
+        assertEquals(listOf(text.jumpBackIn, recommendation.title, quickPicks.title, text.moodsAndGenres), shelves.map { it.title })
         val next = HomeSection("More recommendations", listOf(PlaylistItem("VLRDnext", "Next mix", null)), browseId = "next")
         val continuedSections = initialSections + next
         val continued =
             build(initial.copy(data = continuedSections, sections = uncategorizedHomeSections(continuedSections), continuation = null))
         assertEquals(
-            listOf(text.speedDial, recommendation.title, quickPicks.title, next.title, text.moodsAndGenres),
+            listOf(text.jumpBackIn, recommendation.title, quickPicks.title, next.title, text.moodsAndGenres),
             continued.map { it.title },
         )
         assertEquals(1, continued.count { it.style == HomeShelfStyle.MOOD_AND_GENRES })
@@ -200,12 +217,67 @@ class HomeShelfBuilderTest {
     }
 
     @Test
+    fun jumpBackInUsesOnlyTheFourNewestLibraryPlaylists() {
+        val playlists =
+            listOf(
+                userPlaylist("VLold", "Oldest", addedAt = 1_000L),
+                userPlaylist("VLmid", "Middle", addedAt = 2_000L),
+                userPlaylist("VLnew", "Newest", addedAt = 3_000L),
+                userPlaylist("VLfour", "Fourth", addedAt = 500L),
+                userPlaylist("VLfive", "Fifth", addedAt = 100L),
+            )
+        val shelves = build(HomeUiState(userPlaylists = playlists))
+        val jumpBackIn = shelves.first { it.key == "speed_dial" }
+        assertEquals(HomeShelfStyle.SPEED_DIAL, jumpBackIn.style)
+        assertEquals(4, jumpBackIn.items.size)
+        assertEquals(listOf("Newest", "Middle", "Oldest", "Fourth"), jumpBackIn.items.map { it.title })
+        assertNull(jumpBackIn.browseId)
+    }
+
+    @Test
+    fun recentlyAddedShelfKeepsTheRemainingLibraryPlaylists() {
+        val playlists =
+            listOf(
+                userPlaylist("VLone", "One", addedAt = 4_000L),
+                userPlaylist("VLtwo", "Two", addedAt = 3_000L),
+                userPlaylist("VLthree", "Three", addedAt = 2_000L),
+                userPlaylist("VLfour", "Four", addedAt = 1_000L),
+                userPlaylist("VLfive", "Five", addedAt = 500L),
+                userPlaylist("VLsix", "Six", addedAt = 100L),
+            )
+        val shelves = build(HomeUiState(userPlaylists = playlists))
+        val recentlyAdded = shelves.first { it.key == "new_releases" }
+        assertEquals(text.recentlyAdded, recentlyAdded.title)
+        assertEquals(listOf("Five", "Six"), recentlyAdded.items.map { it.title })
+        assertEquals(HomeShelfHeaderAction.LIBRARY, recentlyAdded.headerAction)
+    }
+
+    @Test
+    fun topMusicShelfRanksTheWeeklyHistoryAndKeepsItsWindowLabel() {
+        val ranked = listOf(song("first"), song("second"), song("third"))
+        val shelves = build(HomeUiState(topMusic = ranked))
+        val topMusic = shelves.single { it.key == "top_music" }
+        assertEquals(text.topMusic, topMusic.title)
+        assertEquals(HomeShelfStyle.TOP_MUSIC, topMusic.style)
+        assertEquals(text.thisWeek, topMusic.label)
+        assertEquals(ranked, topMusic.items)
+        assertEquals(HomeShelfHeaderAction.PLAY_ALL, topMusic.headerAction)
+    }
+
+    @Test
     fun speedDialDoesNotBorrowTheListenAgainHeaderWhenSongsOverlap() {
         val songs = (1..6).map { song("song-$it") }
         val section = HomeSection("Listen again", songs, subtitle = "Account", thumbnail = "avatar")
-        val shelves = build(HomeUiState(data = listOf(section), keepListening = songs, speedDialItems = songs))
+        val shelves =
+            build(
+                HomeUiState(
+                    data = listOf(section),
+                    keepListening = songs,
+                    userPlaylists = listOf(userPlaylist("VLone", "One")),
+                ),
+            )
 
-        assertEquals(listOf(text.speedDial, section.title), shelves.map { it.title })
+        assertEquals(listOf(text.jumpBackIn, section.title), shelves.map { it.title })
         assertNull(shelves.first().label)
         assertNull(shelves.first().thumbnail)
         assertEquals(HomeShelfStyle.SPEED_DIAL, shelves.first().style)
@@ -213,11 +285,18 @@ class HomeShelfBuilderTest {
     }
 
     @Test
-    fun sourceSongRowsDoNotReplaceTheSpeedDialProjection() {
+    fun sourceSongRowsDoNotReplaceTheJumpBackInProjection() {
         val section = HomeSection(text.speedDial, listOf(song("source")), isResponsiveList = true)
-        val shelf = build(HomeUiState(data = listOf(section), speedDialItems = listOf(song("pinned")))).single()
+        val shelf =
+            build(
+                HomeUiState(
+                    data = listOf(section),
+                    speedDialItems = listOf(song("pinned")),
+                    userPlaylists = listOf(userPlaylist("VLone", "One")),
+                ),
+            ).first()
         assertEquals(HomeShelfStyle.SPEED_DIAL, shelf.style)
-        assertEquals(listOf("pinned"), shelf.items.map { it.id })
+        assertEquals(listOf("One"), shelf.items.map { it.title })
     }
 
     @Test
@@ -432,6 +511,18 @@ class HomeShelfBuilderTest {
     private fun build(state: HomeUiState) = HomeShelfBuilder.build(state, text, 400.dp)
 
     private fun song(id: String) = SongItem(id, id, null, emptyList(), null)
+
+    private fun userPlaylist(
+        id: String,
+        name: String,
+        addedAt: Long = 0L,
+    ) = UserPlaylist(
+        id = id,
+        name = name,
+        thumbnailUrl = null,
+        songCount = 3,
+        addedAt = addedAt,
+    )
 
     private val text =
         HomeContentText(

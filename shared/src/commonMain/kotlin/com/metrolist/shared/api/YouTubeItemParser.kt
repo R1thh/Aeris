@@ -115,7 +115,12 @@ internal object YouTubeItemParser {
         val title = item["buttonText"]?.jsonObject.runText() ?: item["text"]?.jsonObject.runText() ?: return null
         val endpoint = item["clickCommand"]?.jsonObject ?: item["navigationEndpoint"]?.jsonObject
         val browseId = endpoint.browseId() ?: return null
-        return BrowseItem(browseId, title, params = endpoint.browseParams())
+        return BrowseItem(
+            browseId,
+            title,
+            params = endpoint.browseParams(),
+            accentColor = item.accentColor(),
+        )
     }
 
     private fun parseCategoryItem(item: JsonObject): BrowseItem? {
@@ -126,8 +131,32 @@ internal object YouTubeItemParser {
                 ?: return null
         val endpoint = item["clickCommand"]?.jsonObject ?: item["navigationEndpoint"]?.jsonObject ?: item["onTap"]?.jsonObject
         val browseId = endpoint.browseId() ?: return null
-        return BrowseItem(browseId, title, params = endpoint.browseParams())
+        return BrowseItem(
+            browseId,
+            title,
+            params = endpoint.browseParams(),
+            accentColor = item.accentColor(),
+        )
     }
+
+    /**
+     * The accent colour of a category navigation button.
+     *
+     * The WEB_REMIX client sends it as `solid.leftStripeColor`, while the Android and iOS clients
+     * send the same packed ARGB value as `accentColor`. Both are unsigned, so values above
+     * `Int.MAX_VALUE` arrive as positive longs that must be truncated to their 32 bits.
+     */
+    private fun JsonObject.accentColor(): Long? =
+        this["accentColor"].asLong()
+            ?: this["solid"]?.asObject()?.get("leftStripeColor").asLong()
+            ?: this["leftStripeColor"].asLong()
+
+    private fun JsonElement?.asLong(): Long? =
+        when (this) {
+            null -> null
+            is JsonPrimitive -> content.toLongOrNull()?.let { it and 0xFFFFFFFFL }
+            else -> null
+        }
 
     private fun parseMultiRow(item: JsonObject): YTItem? {
         val title =

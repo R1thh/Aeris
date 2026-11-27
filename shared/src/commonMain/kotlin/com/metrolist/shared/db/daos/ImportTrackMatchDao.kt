@@ -4,9 +4,21 @@ import androidx.room3.Dao
 import androidx.room3.Query
 import androidx.room3.Upsert
 import com.metrolist.shared.db.entities.ImportTrackMatch
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ImportTrackMatchDao {
+    @Query(
+        """
+        SELECT DISTINCT COALESCE(playlist.browseId, playlist.id)
+        FROM import_track_match
+        JOIN playlist ON playlist.id = import_track_match.playlistId
+        JOIN playlist_song_map ON playlist_song_map.playlistId = import_track_match.playlistId
+            AND playlist_song_map.songId = import_track_match.songId
+        """,
+    )
+    fun observeImportedPlaylistIds(): Flow<List<String>>
+
     @Query(
         "SELECT DISTINCT import_track_match.* FROM import_track_match JOIN playlist_song_map ON playlist_song_map.playlistId = import_track_match.playlistId AND playlist_song_map.songId = import_track_match.songId WHERE import_track_match.playlistId = :playlistId AND provider = :provider",
     )

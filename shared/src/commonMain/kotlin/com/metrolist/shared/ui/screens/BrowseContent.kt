@@ -377,7 +377,7 @@ fun BrowseContent(
                                             fillWidth = true,
                                             artworkAspectRatio = if (isVideo) 16f / 9f else null,
                                             squareArtwork = sectionPage && !isVideo,
-                                            subtitleOverride = if (sectionPage) homeCardSubtitle(item) else null,
+                                            subtitleOverride = if (sectionPage) homeCardSubtitleLocalized(item) else null,
                                             showDurationBadge = sectionPage && item is EpisodeItem,
                                             showAlbumYear = true,
                                         )

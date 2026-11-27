@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -31,10 +32,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.about
+import com.metrolist.shared.generated.resources.avatar_ritt
 import com.metrolist.shared.generated.resources.brand_discord
 import com.metrolist.shared.generated.resources.brand_github
 import com.metrolist.shared.generated.resources.brand_telegram
@@ -64,6 +67,7 @@ import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.MetrolistIconsBrand
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource as sharedStringResource
 
 @Composable
@@ -125,24 +129,23 @@ data class AboutContributor(
     val sponsorUrl: String? = null,
     val avatarShape: AboutAvatarShape,
     val customAvatarUrl: String? = null,
+    val localAvatarRes: DrawableResource? = null,
     val favoriteSongVideoId: String? = null,
 ) {
-    val avatarUrl: String =
+    val avatarUrl: String? =
         customAvatarUrl
             ?: githubHandle?.let { "https://github.com/$it.png" }
-            ?: error("Contributor $name needs a GitHub handle or customAvatarUrl")
     val githubUrl: String? = githubHandle?.let { "https://github.com/$it" }
 }
 
 object AboutContributors {
     val lead: AboutContributor =
         AboutContributor(
-            name = "Mo Agamy",
+            name = "Ritt",
             role = AboutContributorRole.CREATOR,
-            githubHandle = "mostafaalagamy",
-            sponsorUrl = "https://buymeacoffee.com/mostafaalagamy",
             avatarShape = AboutAvatarShape.COOKIE_9_SIDED,
-            favoriteSongVideoId = "Mh2JWGWvy_Y",
+            sponsorUrl = "https://saweria.co/Rithh",
+            localAvatarRes = Res.drawable.avatar_ritt,
         )
 
     val leads: List<AboutContributor> =
@@ -243,9 +246,8 @@ data class AboutCommunityLink(
 
 val aboutCommunityLinks: List<AboutCommunityLink> =
     listOf(
-        AboutCommunityLink(AboutCommunityLinkKind.DISCORD, "https://discord.com/invite/zrdbeRG2Mt"),
-        AboutCommunityLink(AboutCommunityLinkKind.TELEGRAM, "https://t.me/metrolistapp"),
-        AboutCommunityLink(AboutCommunityLinkKind.REPOSITORY, "https://github.com/MetrolistGroup/Metrolist"),
+        AboutCommunityLink(AboutCommunityLinkKind.DISCORD, "https://discord.gg/pUnveYACDF"),
+        AboutCommunityLink(AboutCommunityLinkKind.TELEGRAM, "https://t.me/R1ttto"),
     )
 
 val aboutLicenseLink: AboutCommunityLink =
@@ -348,13 +350,13 @@ fun AuthorInfoSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = colorScheme.surfaceContainerLow,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
+        containerColor = Color(0xFF141414),
+        dragHandle = { BottomSheetDefaults.DragHandle(color = Color(0xFF3A3A3A)) },
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF141414)),
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -366,11 +368,10 @@ fun AuthorInfoSheet(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     val avatarShape = contributorShape(contributor)
-                    AsyncImage(
-                        url = contributor.avatarUrl,
-                        modifier = Modifier.size(72.dp).clip(avatarShape),
-                        contentDescription = contributor.name,
+                    ContributorAvatarImage(
+                        contributor = contributor,
                         shape = avatarShape,
+                        modifier = Modifier.size(72.dp),
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -394,8 +395,8 @@ fun AuthorInfoSheet(
                             Modifier
                                 .fillMaxWidth()
                                 .clickable { onOpenUrl(url) },
-                        shape = MaterialTheme.shapes.medium,
-                        color = colorScheme.tertiaryContainer,
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color(0xFF2C2C2C),
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
@@ -405,13 +406,13 @@ fun AuthorInfoSheet(
                             Icon(
                                 imageVector = MetrolistIcons.Outlined.Language,
                                 contentDescription = null,
-                                tint = colorScheme.onTertiaryContainer,
+                                tint = Color.White,
                                 modifier = Modifier.size(20.dp),
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = sharedStringResource(Res.string.open_website),
-                                color = colorScheme.onTertiaryContainer,
+                                color = Color.White,
                                 fontWeight = FontWeight.Medium,
                             )
                         }
@@ -424,8 +425,8 @@ fun AuthorInfoSheet(
                             Modifier
                                 .fillMaxWidth()
                                 .clickable { onOpenUrl(url) },
-                        shape = MaterialTheme.shapes.medium,
-                        color = colorScheme.primaryContainer,
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color(0xFF2C2C2C),
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
@@ -435,13 +436,13 @@ fun AuthorInfoSheet(
                             Icon(
                                 imageVector = MetrolistIconsBrand.Github,
                                 contentDescription = null,
-                                tint = colorScheme.onPrimaryContainer,
+                                tint = Color.White,
                                 modifier = Modifier.size(20.dp),
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = sharedStringResource(Res.string.open_github_profile),
-                                color = colorScheme.onPrimaryContainer,
+                                color = Color.White,
                                 fontWeight = FontWeight.Medium,
                             )
                         }
@@ -454,8 +455,8 @@ fun AuthorInfoSheet(
                             Modifier
                                 .fillMaxWidth()
                                 .clickable { onOpenUrl(url) },
-                        shape = MaterialTheme.shapes.medium,
-                        color = colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color(0xFF2C2C2C),
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
@@ -466,14 +467,14 @@ fun AuthorInfoSheet(
                                 Icon(
                                     imageVector = MetrolistIconsBrand.BuyMeACoffee,
                                     contentDescription = null,
-                                    tint = colorScheme.onSecondaryContainer,
+                                    tint = Color.White,
                                     modifier = Modifier.size(20.dp),
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                             }
                             Text(
                                 text = sharedStringResource(Res.string.sponsor_developer),
-                                color = colorScheme.onSecondaryContainer,
+                                color = Color.White,
                                 fontWeight = FontWeight.Medium,
                             )
                         }

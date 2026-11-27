@@ -15,15 +15,20 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -32,6 +37,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
@@ -74,9 +80,11 @@ import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
 import com.metrolist.android.ui.component.tabContentTopPadding
 import com.metrolist.android.ui.components.ErrorBox
 import com.metrolist.android.ui.components.handleItemClick
+import com.metrolist.android.ui.theme.aeris.AerisFonts
+import com.metrolist.android.ui.theme.aeris.AerisSpacing
+import com.metrolist.android.ui.theme.aeris.AerisTypography
 import com.metrolist.android.ui.utils.playSong
 import com.metrolist.android.viewmodels.HomeViewModel
-import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_occurred
@@ -89,6 +97,7 @@ import com.metrolist.shared.generated.resources.recognize_music
 import com.metrolist.shared.generated.resources.refresh
 import com.metrolist.shared.generated.resources.refreshing
 import com.metrolist.shared.generated.resources.shuffle
+import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.try_again
 import com.metrolist.shared.generated.resources.unpin_from_speed_dial
 import com.metrolist.shared.model.BrowseItem
@@ -133,6 +142,7 @@ fun HomeScreen(
     onNavigateToVideoBrowse: (String, String?, String) -> Unit = onNavigateToBrowse,
     onNavigateToHomeSection: (HomeShelf) -> Unit = {},
     onNavigateToLibrary: (LibraryFilterType?) -> Unit = {},
+    onNavigateToSettings: () -> Unit = {},
     floatingActionsBottomInset: State<Dp>,
     scrollToTopEvents: Flow<Long> = emptyFlow(),
     viewModel: HomeViewModel = koinViewModel<HomeViewModel>(),
@@ -160,9 +170,12 @@ fun HomeScreen(
             .distinctUntilChanged()
     }.collectAsStateWithLifecycle(initialValue = emptySet())
     val isOffline = !networkState.connected
-    val isHomeItemEnabled: (YTItem) -> Boolean = { item ->
-        !isOffline || item.isAvailableOffline(cachedSongIds)
-    }
+    // Keyed on exactly the two inputs the predicate reads so the instance is stable across
+    // unrelated recompositions (letting children skip) without ever capturing stale state.
+    val isHomeItemEnabled: (YTItem) -> Boolean =
+        remember(isOffline, cachedSongIds) {
+            { item -> !isOffline || item.isAvailableOffline(cachedSongIds) }
+        }
 
     val listState = rememberLazyListState()
 
@@ -178,7 +191,6 @@ fun HomeScreen(
 
     var selectedMenuItem by remember { mutableStateOf<YTItem?>(null) }
     var showSpeedDialSurpriseMenu by remember { mutableStateOf(false) }
-    val authManager = remember { AuthManager() }
     var isRefreshing by remember { mutableStateOf(false) }
     val showTopRefreshIndicator = isRefreshing || uiState.isRefreshing
     val isTv = LocalIsTv.current
@@ -211,6 +223,25 @@ fun HomeScreen(
     val initialTvFocusRequester = remember { FocusRequester() }
     RequestTvFocus(initialTvFocusRequester, enabled = rootActive && !showTopRefreshIndicator)
 
+    // Stable arguments for HomeContent: a fresh PaddingValues/Modifier on every recomposition
+    // prevents it from skipping when unrelated state changes.
+    val contentPadding =
+        remember(topPadding, miniPlayerInset) {
+            PaddingValues(
+                top = topPadding,
+                bottom = miniPlayerInset + 16.dp,
+            )
+        }
+    val contentModifier =
+        remember(startupPresentation) {
+            Modifier
+                .fillMaxSize()
+                .onGloballyPositioned {
+                    startupPresentation?.homeLaidOut = true
+                }.focusGroup()
+                .focusRestorer()
+        }
+
     fun shuffleHomeContent() {
         if (playerConnection == null) {
             Toast.makeText(context, playerNotReadyText, Toast.LENGTH_SHORT).show()
@@ -227,13 +258,42 @@ fun HomeScreen(
         )
     }
 
+    // Hoisted out of the content lambda so the same HomeContentText instance is reused across
+    // recompositions instead of being rebuilt per invocation. stringResource reads still live in
+    // this composable's scope, so locale/resource changes invalidate and rebuild it as before.
+    val homeText = homeContentText()
+    // Name deliberately omitted from the greeting: the Home header stays anonymous.
+    // Time-of-day greeting instead of a fixed "Good evening". Recomputed whenever Home is
+    // composed; a session left open across the hour boundary keeps its greeting until then.
+    val greetingHour =
+        remember {
+            java.util.Calendar
+                .getInstance()
+                .get(java.util.Calendar.HOUR_OF_DAY)
+        }
+    val greetingText =
+        when (greetingHour) {
+            in 5..11 -> "Good morning"
+            in 12..17 -> "Good afternoon"
+            in 18..22 -> "Good evening"
+            else -> "Good night"
+        }
+    val greetingPeriod =
+        when (greetingHour) {
+            in 5..11 -> "MORNING SESSION"
+            in 12..17 -> "AFTERNOON SESSION"
+            in 18..22 -> "EVENING SESSION"
+            else -> "LATE NIGHT SESSION"
+        }
+    val homeGreeting = greetingText
+
     val homeContent: @Composable () -> Unit = {
-        val sharedText = homeContentText()
         HomeContent(
             uiState = uiState,
             shelfCache = viewModel.shared.shelfCache,
-            onLoadMore = viewModel.shared::loadMoreSections,
-            text = sharedText,
+            // Home ends at the moods shelf; stop pulling extra feed pages.
+            onLoadMore = null,
+            text = homeText,
             onVideoItemClick = { item ->
                 when (item) {
                     is SongItem -> playSong(item, playerConnection, scope)
@@ -255,8 +315,8 @@ fun HomeScreen(
                 )
             },
             onItemLongClick = { selectedMenuItem = it },
-            onShuffleSongs = { songs -> playerConnection?.shuffleQueue(songs, queueTitle = sharedText.shuffle) },
-            onPlaySongs = { songs -> playerConnection?.playQueue(songs, queueTitle = sharedText.quickPicks) },
+            onShuffleSongs = { songs -> playerConnection?.shuffleQueue(songs, queueTitle = homeText.shuffle) },
+            onPlaySongs = { songs -> playerConnection?.playQueue(songs, queueTitle = homeText.topMusic) },
             onLibraryClick = onNavigateToLibrary,
             onLocalShelfClick = onNavigateToHomeSection,
             onArtistClick = { artistId -> onNavigateToArtist(artistId) },
@@ -270,19 +330,57 @@ fun HomeScreen(
             isLandscape = isLandscape,
             speedDialSurpriseAtEndOfFirstPage = true,
             listState = listState,
-            contentPadding =
-                PaddingValues(
-                    top = topPadding,
-                    bottom = miniPlayerInset + 16.dp,
-                ),
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .onGloballyPositioned {
-                        startupPresentation?.homeLaidOut = true
-                    }.focusGroup()
-                    .focusRestorer(),
+            contentPadding = contentPadding,
+            modifier = contentModifier,
             header = {
+                item(key = "aeris_home_header") {
+                    Column(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = AerisSpacing.gutter, vertical = AerisSpacing.xs),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = greetingPeriod,
+                                    style = AerisTypography.labelSm(AerisFonts.inter()),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Spacer(Modifier.height(AerisSpacing.xs))
+                                Text(
+                                    text = homeGreeting,
+                                    style =
+                                        if (isLandscape) {
+                                            AerisTypography.headlineXl(
+                                                AerisFonts.plusJakartaSans(),
+                                            )
+                                        } else {
+                                            AerisTypography.headlineLg(AerisFonts.plusJakartaSans())
+                                        },
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                )
+                            }
+                            IconButton(
+                                onClick = onNavigateToSettings,
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .background(
+                                        MaterialTheme.colorScheme.surfaceContainer,
+                                        RoundedCornerShape(percent = 50),
+                                    ),
+                            ) {
+                                Icon(
+                                    MetrolistIcons.Outlined.Settings,
+                                    contentDescription = stringResource(Res.string.settings),
+                                )
+                            }
+                        }
+                    }
+                }
                 if (isTv) {
                     item(key = "tv_refresh") {
                         Button(
@@ -337,6 +435,7 @@ fun HomeScreen(
                                 onSelectionChange = viewModel.shared::toggleChip,
                                 label = { it.title },
                                 modifier = Modifier.padding(top = 1.dp),
+                                glass = null,
                             )
                         }
                     }

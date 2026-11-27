@@ -105,6 +105,10 @@ Desktop uses the same navigator with a separate page host. Neither desktop nor i
 
 Android requires a second completed Back within two seconds to exit from the start destination. In-app navigation and overlay dismissal take one Back. Leaving the start destination, expanding the player or pausing the activity clears a pending exit confirmation.
 
+On phones, the AERIS bottom tabs crossfade. Opening a detail page slides the incoming page in from the trailing edge, and Back slides the outgoing page toward that edge. Album artwork transitions, predictive Back, and the system animation scale keep using the navigation host's existing motion rules.
+
+On Android phones, Home shelves, Library rows, and Search results fade and rise as they enter the bottom of a lazy list during forward scrolling. A single frame loop advances the entering items on each list, so the reveal finishes even when scrolling stops. Manual Library reordering and the system setting to disable animations bypass the effect.
+
 Appearance settings offer Home, Search, Library, Tracks, Favorites, Artists, Albums and Playlists as launch destinations on Android and desktop. Favorites opens the liked-song collection above Library in the navigation stack. Launching a library filter starts with that filter; restoration within a running session keeps the current destination.
 
 Slim bottom navigation hides every tab label, including the selected tab, and uses a 56 dp content height above system insets. Screen readers keep each tab's name and selected state. Wide navigation rails keep their labels.
@@ -237,7 +241,9 @@ Deleting a synced search-history entry refreshes the list. The session ignores s
 
 ## Library, playlists and artists
 
-Library filter chips are Tracks, Playlists, Artists, Albums and Podcasts. A saved Owned selection opens Playlists. Episodes, Channels and Downloaded are podcast subfilters. Tracks lists saved local and synced songs, excluding podcast episodes and collection shortcuts. Playlist subtitles show the known song count before the author and omit unknown counts.
+On Android, the All filter opens a collection overview with quick-access tiles, playlist import, and rows in the current library sort order. Local & downloaded lists local songs and downloads. Cached lists streaming audio in the cache. Imported lists playlists that still contain songs with recorded import matches. Search stays within the selected source filter.
+
+Android shows All, Local & downloaded, Cached, and Imported in the Library filter bar. Desktop offers Tracks, Playlists, Artists, Albums, and Podcasts. A saved Owned selection opens Playlists. Episodes, Channels and Downloaded are podcast subfilters. Tracks lists saved local and synced songs, excluding podcast episodes and collection shortcuts. Playlist subtitles show the known song count before the author and omit unknown counts.
 
 Library observes database changes only while Library or a history playlist is visible and the host lifecycle is started. Returning to Library reloads saved items and aggregates. Opening or playing a history playlist refreshes its period first.
 

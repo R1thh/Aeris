@@ -231,7 +231,8 @@ interface SongDao {
               ORDER BY timeListened DESC
               LIMIT :limit OFFSET :offset) plays
         JOIN song ON song.id = plays.songId
-        ORDER BY plays.timeListened DESC
+        WHERE song.isVideo = 0 AND song.isEpisode = 0
+         ORDER BY plays.timeListened DESC
     """,
     )
     fun mostPlayedSongs(

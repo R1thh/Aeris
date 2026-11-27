@@ -35,6 +35,9 @@ import com.metrolist.shared.generated.resources.filter_videos
 import com.metrolist.shared.generated.resources.forgotten_favorites
 import com.metrolist.shared.generated.resources.grid_view
 import com.metrolist.shared.generated.resources.history_sort_listening_time
+import com.metrolist.shared.generated.resources.home_jump_back_in
+import com.metrolist.shared.generated.resources.home_recently_added
+import com.metrolist.shared.generated.resources.home_top_music
 import com.metrolist.shared.generated.resources.home_unavailable
 import com.metrolist.shared.generated.resources.keep_listening
 import com.metrolist.shared.generated.resources.library_cached_songs
@@ -87,6 +90,7 @@ import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.search_library
 import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.generated.resources.search_songs_artists_podcasts
+import com.metrolist.shared.generated.resources.see_all
 import com.metrolist.shared.generated.resources.show_less
 import com.metrolist.shared.generated.resources.show_more
 import com.metrolist.shared.generated.resources.shuffle
@@ -102,6 +106,7 @@ import com.metrolist.shared.generated.resources.start_typing_to_search_music
 import com.metrolist.shared.generated.resources.stored_search_songs
 import com.metrolist.shared.generated.resources.stored_sort_last_used
 import com.metrolist.shared.generated.resources.suggestions
+import com.metrolist.shared.generated.resources.this_week
 import com.metrolist.shared.generated.resources.title
 import com.metrolist.shared.generated.resources.top_results
 import com.metrolist.shared.generated.resources.track
@@ -151,6 +156,11 @@ fun homeContentText() =
         loading = stringResource(Res.string.loading),
         tryAgain = stringResource(Res.string.retry),
         homeUnavailable = stringResource(Res.string.home_unavailable),
+        topMusic = stringResource(Res.string.home_top_music),
+        thisWeek = stringResource(Res.string.this_week),
+        seeAll = stringResource(Res.string.see_all),
+        jumpBackIn = stringResource(Res.string.home_jump_back_in),
+        recentlyAdded = stringResource(Res.string.home_recently_added),
     )
 
 @Composable

@@ -40,6 +40,7 @@ import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab
+import com.metrolist.shared.generated.resources.profile
 import com.metrolist.shared.generated.resources.recognize_nearby_music
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.settings
@@ -72,6 +73,7 @@ val Screen.labelRes: StringResource?
             Screen.Library -> Res.string.filter_library
             Screen.Search -> Res.string.search
             Screen.EasterEgg -> Res.string.mysterious_fourth_tab
+            Screen.Profile -> Res.string.profile
             Screen.Settings -> Res.string.settings
             Screen.History -> Res.string.menu_history
             Screen.Statistics -> Res.string.statistics
@@ -85,6 +87,7 @@ val Screen.icon: ImageVector?
             Screen.Home -> MetrolistIcons.Outlined.Home
             Screen.Library -> MetrolistIcons.Outlined.LibraryMusic
             Screen.Search -> MetrolistIcons.Outlined.Search
+            Screen.Profile -> MetrolistIcons.Outlined.Person
             Screen.Settings -> MetrolistIcons.Outlined.Settings
             Screen.History -> MetrolistIcons.Outlined.History
             Screen.Statistics -> MetrolistIcons.Outlined.SsidChart
@@ -99,6 +102,7 @@ val Screen.iconFilled: ImageVector?
             Screen.Library -> MetrolistIcons.Filled.LibraryMusic
             Screen.Search -> MetrolistIcons.Filled.Search
             Screen.EasterEgg -> MetrolistIcons.Filled.QuestionMark
+            Screen.Profile -> MetrolistIcons.Filled.Person
             Screen.Settings -> MetrolistIcons.Filled.Settings
             Screen.History -> MetrolistIcons.Filled.History
             Screen.Statistics -> MetrolistIcons.Filled.SsidChart
@@ -122,6 +126,7 @@ fun MetrolistNavigationScaffold(
     bottomExitFocusRequester: FocusRequester = FocusRequester.Default,
     contentFocusRequester: FocusRequester = FocusRequester.Default,
     onScrollToTop: (Screen) -> Unit = {},
+    aerisNavigation: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val useDesktopUi = LocalUseDesktopUi.current
@@ -130,6 +135,10 @@ fun MetrolistNavigationScaffold(
     val screens =
         if (useDesktopUi) {
             (visibleSidebarScreens(Settings.shared.sidebarNavItems) + Screen.Search + Screen.Settings).distinct()
+        } else if (aerisNavigation) {
+            // Aeris owns the bottom bar: exactly four fixed destinations, never gated by the legacy
+            // `showBottomNav*` preferences. `Screen.EasterEgg` stays a live route but is not a tab.
+            AerisNavigationItems
         } else if (useFloatingNavigation) {
             floatingNavigationItems()
         } else {
@@ -203,7 +212,9 @@ fun MetrolistNavigationScaffold(
             }
         },
         modifier = modifier.background(containerColor),
-        navigationVisible = navigationVisible,
+        // When Aeris owns the bottom bar, the scaffold's own bar is suppressed. It still lays out
+        // the content tree exactly as before, so navigation motion and retention are unaffected.
+        navigationVisible = navigationVisible && !aerisNavigation,
         floatingNavigation = useFloatingNavigation,
         onFloatingNavigationOccupiedHeightChanged = onFloatingNavigationOccupiedHeightChanged,
         floatingSeparateKey = Screen.Search.takeIf { it in screens },
@@ -250,20 +261,26 @@ fun MetrolistNavigationScaffold(
     )
 }
 
+private val AerisNavigationItems: List<Screen> = listOf(Screen.Home, Screen.Library, Screen.Profile)
+
 private fun floatingNavigationItems(): List<Screen> =
     buildList {
         if (Settings.shared.showBottomNavHome) add(Screen.Home)
         if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
-        if (Settings.shared.showBottomNavSearch) add(Screen.Search)
-        if (isEmpty()) add(Screen.EasterEgg)
+        
+        // The fourth Aeris slot is Profile. `Screen.EasterEgg` remains a registered route (it can
+        // still be a saved start tab), but it is no longer a navigation destination.
+        add(Screen.Profile)
     }
 
 private fun visibleNavigationItems(): List<Screen> =
     buildList {
         if (Settings.shared.showBottomNavHome) add(Screen.Home)
-        if (Settings.shared.showBottomNavSearch) add(Screen.Search)
+        
         if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
-        if (isEmpty()) add(Screen.EasterEgg)
+        // See floatingNavigationItems(): Profile replaces the former EasterEgg slot, and is always
+        // present so the bar can never end up without a destination.
+        add(Screen.Profile)
     }
 
 private fun Modifier.navigationLongPress(

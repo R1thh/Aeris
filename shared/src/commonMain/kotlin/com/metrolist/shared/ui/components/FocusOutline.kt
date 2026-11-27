@@ -67,11 +67,16 @@ fun Modifier.focusOutline(
     focused: Boolean? = null,
 ): Modifier {
     val colors = MaterialTheme.colorScheme
+    // contrastRatio() converts both colours to luminance; keying the remember on the two inputs
+    // keeps the result identical while avoiding the pair of conversions per tile per recomposition.
+    // Keyed (not constant) so animated/artwork-derived palettes on other targets still update.
     val contrastColor =
-        if (contrastRatio(color, colors.primary) > contrastRatio(color, colors.onPrimary)) {
-            colors.primary
-        } else {
-            colors.onPrimary
+        remember(color, colors.primary, colors.onPrimary) {
+            if (contrastRatio(color, colors.primary) > contrastRatio(color, colors.onPrimary)) {
+                colors.primary
+            } else {
+                colors.onPrimary
+            }
         }
     val inputModeManager = LocalInputModeManager.current
     var targetFocused by remember { mutableStateOf(false) }

@@ -56,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -74,6 +75,9 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.clear_search
 import com.metrolist.shared.generated.resources.search_songs
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.glass.AerisGlass
+import com.metrolist.shared.ui.components.glass.AerisHazeState
+import com.metrolist.shared.ui.components.glass.aerisLiquidGlass
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -184,6 +188,7 @@ fun ExpandableSearchBar(
     modifier: Modifier = Modifier,
     placeholder: String = stringResource(Res.string.search_songs),
     maxWidth: Dp? = null,
+    glass: AerisHazeState? = null,
 ) {
     val visibility = remember { MutableTransitionState(false) }
     visibility.targetState = visible
@@ -212,6 +217,7 @@ fun ExpandableSearchBar(
             placeholder = placeholder,
             focusRequester = focusRequester,
             onClose = onClose,
+            glass = glass,
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -230,6 +236,7 @@ fun CompactSearchBar(
     focusRequester: FocusRequester? = null,
     onClose: (() -> Unit)? = null,
     onSearch: (() -> Unit)? = null,
+    glass: AerisHazeState? = null,
 ) {
     val textFieldState = rememberTextFieldState(initialText = query)
     val focusManager = LocalFocusManager.current
@@ -246,10 +253,33 @@ fun CompactSearchBar(
         }
     }
 
+    val barShape = RoundedCornerShape(100.dp)
+    val glassModifier =
+        if (glass == null) {
+            Modifier
+        } else {
+            Modifier
+                .clip(barShape)
+                .aerisLiquidGlass(
+                    state = glass,
+                    glassShape = barShape,
+                    blurRadius = AerisGlass.Blur,
+                    // Smoked pane, matching the reference's `backdrop-blur-xl` search field.
+                    surfaceColor = AerisGlass.SmokedTint,
+                    qualityFraction = 0.5f,
+                )
+        }
     Surface(
-        modifier = modifier.height(46.dp),
-        shape = RoundedCornerShape(100.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
+        modifier = modifier.height(46.dp).then(glassModifier),
+        shape = barShape,
+        // The glass modifier paints the material when there is a backdrop to sample; the plain
+        // bar keeps the opaque container everywhere else.
+        color =
+            if (glass == null) {
+                MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f)
+            } else {
+                Color.Transparent
+            },
     ) {
         Row(
             modifier =

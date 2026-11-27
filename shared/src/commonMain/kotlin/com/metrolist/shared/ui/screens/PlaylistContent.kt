@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,8 +20,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -46,6 +49,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
@@ -54,6 +58,7 @@ import com.metrolist.shared.generated.resources.minutes_short
 import com.metrolist.shared.generated.resources.n_hidden_song
 import com.metrolist.shared.generated.resources.partial_song_count
 import com.metrolist.shared.generated.resources.search_no_results
+import com.metrolist.shared.generated.resources.search_songs
 import com.metrolist.shared.generated.resources.seconds_short
 import com.metrolist.shared.generated.resources.song_count_with_hidden
 import com.metrolist.shared.model.PlaylistItem
@@ -64,8 +69,13 @@ import com.metrolist.shared.model.playlistSearchIndices
 import com.metrolist.shared.model.playlistTotalDuration
 import com.metrolist.shared.model.withLocalArtwork
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.AerisPlaylistBackdrop
+import com.metrolist.shared.ui.components.AerisPlaylistHero
+import com.metrolist.shared.ui.components.AerisPlaylistTopBar
+import com.metrolist.shared.ui.components.AerisPlaylistTrackRow
 import com.metrolist.shared.ui.components.CollectionHeaderHorizontalPadding
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
+import com.metrolist.shared.ui.components.CompactSearchBar
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.GroupedListItem
 import com.metrolist.shared.ui.components.InlineSearchRow
@@ -75,6 +85,7 @@ import com.metrolist.shared.ui.components.PlaylistHeaderActions
 import com.metrolist.shared.ui.components.ReorderMenu
 import com.metrolist.shared.ui.components.ScrollingAddButton
 import com.metrolist.shared.ui.components.SongListItem
+import com.metrolist.shared.ui.components.glass.rememberAerisHazeState
 import com.metrolist.shared.ui.components.mediumCollectionArtworkSize
 import com.metrolist.shared.ui.components.rememberItemPlayback
 import com.metrolist.shared.ui.components.rememberScrollingFabState
@@ -155,6 +166,15 @@ fun PlaylistContent(
     onMoreOptions: (() -> Unit)? = null,
     onEdit: (() -> Unit)? = null,
     onAddSong: (() -> Unit)? = null,
+    /**
+     * Renders the playlist with the reference's full-bleed cover hero: art under the status bar,
+     * title bottom-left, a bright play pill with round glass actions, and a bare track list.
+     *
+     * Off by default so the other screens that share this composable keep their existing header.
+     */
+    aerisHero: Boolean = false,
+    /** Sort/reorder control for [aerisHero]; falls back to [orderControls] when absent. */
+    aerisOrderControls: (@Composable () -> Unit)? = null,
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
@@ -260,6 +280,57 @@ fun PlaylistContent(
     val headerIndex = if (header != null) 1 else 0
     val showCollapsedTitle by remember(playlist?.id, activeListState, headerIndex) {
         derivedStateOf { activeListState.firstVisibleItemIndex > headerIndex || titleBottom <= listTop }
+    }
+
+    if (aerisHero && !reorderMode && !selectionActive) {
+        AerisPlaylistHeroContent(
+            playlist = headerPlaylist,
+            cover = cover,
+            previewThumbnail = previewThumbnail,
+            fallbackIcon = fallbackIcon,
+            title = playlist?.title.orEmpty(),
+            metadata = songCountLabel,
+            playLabel = text.play,
+            shuffleLabel = text.shuffle,
+            onPlayAll = onPlayAll,
+            onShuffle = onShuffle,
+            showPlayback = showPlayback,
+            isFavorite = isFavorite,
+            onFavorite = onAddToLibrary,
+            onBackClick = if (isSearchOpen) toggleSearch else onBackClick,
+            onMoreOptions = onMoreOptions,
+            canSearch = searchEnabled && searchOpen == null,
+            isSearchOpen = isSearchOpen,
+            query = effectiveQuery,
+            onQueryChange = updateQuery,
+            onToggleSearch = toggleSearch,
+            orderControls = aerisOrderControls ?: orderControls,
+            listState = activeListState,
+            contentPadding = contentPadding,
+            songs = displayedSongs,
+            songKeys = songKeys,
+            suggestions = effectiveSuggestions,
+            suggestionsLabel = text.suggestions,
+            currentSongId = currentSongIdState,
+            isPlaying = isPlayingState,
+            downloadedSongIds = downloadedSongIds,
+            onTrackClick = onTrackClick,
+            onTrackMenuClick = onTrackMenuClick,
+            onTrackLongClick = onTrackLongClick,
+            onArtistClick = onArtistClick,
+            trackContainer = trackContainer,
+            trackTrailingContent = trackTrailingContent,
+            isTrackSelected = isTrackSelected,
+            paginationContent = paginationContent,
+            emptyContent = emptyContent,
+            isLoading = isLoading,
+            onAddSong = onAddSong,
+            addSongLabel = stringResource(Res.string.add_a_song),
+            showCollapsedTitle = showCollapsedTitle,
+            onTitleBottom = { titleBottom = it },
+            onListTop = { listTop = it },
+        )
+        return
     }
 
     Box(modifier.fillMaxSize()) {
@@ -937,6 +1008,235 @@ private fun PlaylistSuggestionItemRow(
                 onArtistClick = onArtistClick,
                 showThumbnail = true,
                 clickableMetadata = isDesktop,
+            )
+        }
+    }
+}
+
+/**
+ * Hero presentation of a playlist: full-bleed cover, floating chrome, bare track rows.
+ *
+ * This is the layout the reference screenshot shows. It lives in its own function instead of extra
+ * branches inside [PlaylistContent] so the shared collection layout above stays untouched — only the
+ * Android playlist screen opts in, via `aerisHero = true`.
+ */
+@Composable
+private fun AerisPlaylistHeroContent(
+    playlist: PlaylistItem?,
+    cover: DrawableResource?,
+    previewThumbnail: String?,
+    fallbackIcon: ImageVector?,
+    title: String,
+    metadata: String,
+    playLabel: String,
+    shuffleLabel: String,
+    onPlayAll: () -> Unit,
+    onShuffle: () -> Unit,
+    showPlayback: Boolean,
+    isFavorite: Boolean,
+    onFavorite: (() -> Unit)?,
+    onBackClick: (() -> Unit)?,
+    onMoreOptions: (() -> Unit)?,
+    canSearch: Boolean,
+    isSearchOpen: Boolean,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onToggleSearch: () -> Unit,
+    orderControls: (@Composable () -> Unit)?,
+    listState: LazyListState,
+    contentPadding: PaddingValues,
+    songs: List<SongItem>,
+    songKeys: List<String>,
+    suggestions: List<SongItem>,
+    suggestionsLabel: String,
+    currentSongId: State<String?>,
+    isPlaying: State<Boolean>,
+    downloadedSongIds: Set<String>,
+    onTrackClick: (SongItem, Int) -> Unit,
+    onTrackMenuClick: (SongItem, Int) -> Unit,
+    onTrackLongClick: ((SongItem) -> Unit)?,
+    onArtistClick: ((String) -> Unit)?,
+    trackContainer: @Composable (SongItem, Boolean, @Composable () -> Unit) -> Unit,
+    trackTrailingContent: (@Composable (SongItem, Int) -> Unit)?,
+    isTrackSelected: (SongItem) -> Boolean,
+    paginationContent: (@Composable () -> Unit)?,
+    emptyContent: (@Composable () -> Unit)?,
+    isLoading: Boolean,
+    onAddSong: (() -> Unit)?,
+    addSongLabel: String,
+    showCollapsedTitle: Boolean,
+    onTitleBottom: (Float) -> Unit,
+    onListTop: (Float) -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // ~53% of the viewport, which is where the reference ends the sharp cover: the actions sit
+        // on the last band of the artwork and the diffused backdrop takes over immediately below.
+        val heroHeight = (maxHeight * 0.53f).coerceIn(300.dp, 480.dp)
+        // The page cover is its own Haze source. Controls inside the content would otherwise resolve
+        // to the shell's ambience, which is dark, and the glass would read as black discs instead of
+        // refracting this playlist's artwork.
+        val glass = rememberAerisHazeState()
+        AerisPlaylistBackdrop(
+            playlist = playlist,
+            cover = cover,
+            previewThumbnail = previewThumbnail,
+            fallbackIcon = fallbackIcon,
+            hazeState = glass,
+        )
+        DragScrollableColumn(
+            state = listState,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .onGloballyPositioned { onListTop(it.positionInWindow().y) },
+            contentPadding = contentPadding,
+        ) {
+            item(key = "hero") {
+                AerisPlaylistHero(
+                    title = title,
+                    metadata = metadata,
+                    playLabel = playLabel,
+                    shuffleLabel = shuffleLabel,
+                    onPlayAll = onPlayAll,
+                    onShuffle = onShuffle,
+                    showPlayback = showPlayback,
+                    isFavorite = isFavorite,
+                    onFavorite = onFavorite,
+                    onSearch = if (canSearch) onToggleSearch else null,
+                    glass = glass,
+                    height = heroHeight,
+                    titleModifier =
+                        Modifier.onGloballyPositioned {
+                            onTitleBottom(it.positionInWindow().y + it.size.height)
+                        },
+                )
+            }
+
+            if (orderControls != null) {
+                item(key = "order_controls") {
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+                        orderControls()
+                    }
+                }
+            }
+
+            if (songs.isEmpty() && query.isNotBlank()) {
+                item(key = "search_no_results") {
+                    Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = stringResource(Res.string.search_no_results),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            } else if (songs.isEmpty() && emptyContent != null) {
+                item(key = "empty") {
+                    Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
+                        emptyContent()
+                    }
+                }
+            }
+
+            itemsIndexed(
+                songs,
+                key = { index, _ -> songKeys[index] },
+                contentType = { _, _ -> "song" },
+            ) { index, song ->
+                val playback by rememberItemPlayback(song.id, currentSongId, isPlaying)
+                trackContainer(song, false) {
+                    Box(Modifier.padding(horizontal = 8.dp)) {
+                        AerisPlaylistTrackRow(
+                            song = song,
+                            isCurrent = playback.isCurrent,
+                            isDownloaded = song.id in downloadedSongIds,
+                            isSelected = isTrackSelected(song),
+                            onClick = { onTrackClick(song, index) },
+                            onShowMenu = { onTrackMenuClick(song, index) },
+                            onLongClick = onTrackLongClick?.let { { it(song) } },
+                            onArtistClick = onArtistClick,
+                            trailingContent = trackTrailingContent?.let { { it(song, index) } },
+                        )
+                    }
+                }
+            }
+
+            if (paginationContent != null) {
+                item(key = "pagination") { paginationContent() }
+            }
+
+            if (suggestions.isNotEmpty()) {
+                item(key = "suggestions_title") {
+                    Text(
+                        text = suggestionsLabel,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 6.dp),
+                    )
+                }
+                itemsIndexed(
+                    suggestions,
+                    key = { index, song -> "suggestion_${song.id}_$index" },
+                    contentType = { _, _ -> "suggestion" },
+                ) { index, song ->
+                    val playback by rememberItemPlayback(song.id, currentSongId, isPlaying)
+                    Box(Modifier.padding(horizontal = 8.dp)) {
+                        AerisPlaylistTrackRow(
+                            song = song,
+                            isCurrent = playback.isCurrent,
+                            isDownloaded = song.id in downloadedSongIds,
+                            isSelected = false,
+                            onClick = { onTrackClick(song, songs.size + index) },
+                            onShowMenu = { onTrackMenuClick(song, songs.size + index) },
+                            onLongClick = null,
+                            onArtistClick = onArtistClick,
+                        )
+                    }
+                }
+            }
+
+            item(key = "bottom_spacer") {
+                Spacer(Modifier.height(24.dp))
+            }
+        }
+
+        AerisPlaylistTopBar(
+            collapsedTitle = title.takeIf { showCollapsedTitle && !isSearchOpen },
+            onBackClick = onBackClick,
+            onMoreOptions = onMoreOptions,
+            glass = glass,
+            modifier = Modifier.align(Alignment.TopCenter),
+        )
+
+        if (isSearchOpen) {
+            Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(12.dp)) {
+                CompactSearchBar(
+                    query = query,
+                    onQueryChange = onQueryChange,
+                    placeholder = stringResource(Res.string.search_songs),
+                    onClose = onToggleSearch,
+                    glass = glass,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
+        if (onAddSong != null) {
+            ScrollingAddButton(
+                label = addSongLabel,
+                onClick = onAddSong,
+                state = rememberScrollingFabState(listState),
+                visible = !isSearchOpen,
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
+            )
+        }
+        if (isLoading) {
+            ContainedLoadingIndicator(
+                Modifier.align(Alignment.TopCenter).padding(top = contentPadding.calculateTopPadding()),
             )
         }
     }

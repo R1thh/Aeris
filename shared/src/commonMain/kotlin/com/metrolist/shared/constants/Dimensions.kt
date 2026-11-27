@@ -114,7 +114,7 @@ fun speedDialLayout(
     size: GridItemSize,
 ): SpeedDialLayout {
     val target = SpeedDialTargetItemSize * (size.thumbnailHeight / GridThumbnailHeight)
-    val minColumns = if (size == GridItemSize.BIG) 3 else 4
+    val minColumns = if (size == GridItemSize.BIG) 2 else 2
     val columns = (availableWidth / target).toInt().coerceAtLeast(minColumns)
     val rows =
         when {

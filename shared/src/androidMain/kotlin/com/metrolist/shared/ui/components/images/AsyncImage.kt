@@ -50,7 +50,9 @@ actual fun AsyncImage(
                 .error(preview?.second?.image)
                 .size(sizeResolver)
                 .scale(decodeScale)
-                .crossfade(true)
+                // 300ms fades on every thumbnail pile up while scrolling; a short fade keeps the
+                // polish without animating dozens of images at once.
+                .crossfade(100)
                 .build()
         }
     val painter = rememberAsyncImagePainter(model = request, contentScale = contentScale)

@@ -10,7 +10,9 @@ import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,10 +24,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -52,7 +59,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -276,7 +285,10 @@ private suspend fun resolveImportError(throwable: Throwable?): String {
 
 @Composable
 @Suppress("FunctionName")
-fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
+fun BackupRestoreScreen(
+    onNavigateBack: () -> Unit,
+    importSheetOnly: Boolean = false,
+) {
     val importedPlaylistText = stringResource(Res.string.imported_playlist)
     val playlistText = stringResource(Res.string.playlist)
     val unknownText = stringResource(Res.string.unknown)
@@ -383,6 +395,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     var showAmazonProviderDialog by remember { mutableStateOf(false) }
     var amazonInputUrl by remember { mutableStateOf("") }
     var showAmazonLogin by remember { mutableStateOf(false) }
+    var showPlaylistImportPage by remember { mutableStateOf(importSheetOnly) }
     var isAmazonAuthenticating by remember { mutableStateOf(false) }
     var amazonAuthenticationError by remember { mutableStateOf<String?>(null) }
 
@@ -1058,7 +1071,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             AdaptiveModalBottomSheet(
                 onDismissRequest = onBack,
                 sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                containerColor = Color(0xFF242424),
                 dragHandle = null,
                 gesturesEnabled = false,
             ) {
@@ -1811,140 +1824,229 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         )
     }
 
-    SettingsSubScreen(
-        title = stringResource(Res.string.backup_restore_title),
-        onNavigateBack = onNavigateBack,
-    ) {
-        if (isBusy) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
-        SettingsSubScreenGroup(
+    if (!importSheetOnly) {
+        SettingsSubScreen(
             title = stringResource(Res.string.backup_restore_title),
-            items =
-                listOf(
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.action_backup),
-                        description =
-                            if (isBusy) {
-                                stringResource(
-                                    Res.string.backup_restore_busy,
-                                )
-                            } else {
-                                stringResource(Res.string.backup_restore_export_desc)
+            onNavigateBack = onNavigateBack,
+        ) {
+            if (isBusy) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+            SettingsSubScreenGroup(
+                title = stringResource(Res.string.backup_restore_title),
+                items =
+                    listOf(
+                        SettingsSubScreenItem(
+                            title = stringResource(Res.string.action_backup),
+                            description =
+                                if (isBusy) {
+                                    stringResource(
+                                        Res.string.backup_restore_busy,
+                                    )
+                                } else {
+                                    stringResource(Res.string.backup_restore_export_desc)
+                                },
+                            enabled = controlsEnabled,
+                            onClick = { showBackupWarning = true },
+                        ),
+                        SettingsSubScreenItem(
+                            title = stringResource(Res.string.action_restore),
+                            description =
+                                if (isBusy) {
+                                    stringResource(
+                                        Res.string.backup_restore_busy,
+                                    )
+                                } else {
+                                    stringResource(Res.string.backup_restore_import_desc)
+                                },
+                            enabled = controlsEnabled,
+                            onClick = {
+                                runCatching {
+                                    restoreLauncher.launch(
+                                        arrayOf("application/zip", "application/octet-stream", "*/*"),
+                                    )
+                                }
                             },
-                        enabled = controlsEnabled,
-                        onClick = { showBackupWarning = true },
-                    ),
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.action_restore),
-                        description =
-                            if (isBusy) {
-                                stringResource(
-                                    Res.string.backup_restore_busy,
-                                )
-                            } else {
-                                stringResource(Res.string.backup_restore_import_desc)
+                        ),
+                        SettingsSubScreenItem(
+                            title = stringResource(Res.string.foreign_import_title),
+                            description =
+                                if (isBusy) {
+                                    stringResource(Res.string.backup_restore_busy)
+                                } else {
+                                    stringResource(Res.string.foreign_import_desc)
+                                },
+                            enabled = controlsEnabled,
+                            onClick = {
+                                runCatching {
+                                    foreignImportLauncher.launch(
+                                        arrayOf("application/zip", "application/octet-stream", "*/*"),
+                                    )
+                                }
                             },
-                        enabled = controlsEnabled,
-                        onClick = {
-                            runCatching {
-                                restoreLauncher.launch(
-                                    arrayOf("application/zip", "application/octet-stream", "*/*"),
-                                )
-                            }
-                        },
+                        ),
                     ),
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.foreign_import_title),
-                        description =
-                            if (isBusy) {
-                                stringResource(Res.string.backup_restore_busy)
-                            } else {
-                                stringResource(Res.string.foreign_import_desc)
-                            },
-                        enabled = controlsEnabled,
-                        onClick = {
-                            runCatching {
-                                foreignImportLauncher.launch(
-                                    arrayOf("application/zip", "application/octet-stream", "*/*"),
-                                )
-                            }
-                        },
-                    ),
-                ),
+            )
+        }
+    }
+    val playlistImportItems =
+        listOf(
+            SettingsSubScreenItem(
+                title = stringResource(Res.string.import_provider_spotify),
+                description = stringResource(Res.string.import_provider_spotify_desc),
+                enabled = controlsEnabled,
+                onClick = {
+                    spotifyInputUrl = ""
+                    showSpotifyProviderDialog = true
+                },
+            ),
+            SettingsSubScreenItem(
+                title = stringResource(Res.string.import_provider_apple_music),
+                description = stringResource(Res.string.import_provider_apple_music_desc),
+                enabled = controlsEnabled,
+                onClick = {
+                    appleMusicInputUrl = ""
+                    showAppleMusicProviderDialog = true
+                },
+            ),
+            SettingsSubScreenItem(
+                title = stringResource(Res.string.import_provider_youtube),
+                description = stringResource(Res.string.import_provider_youtube_desc),
+                enabled = controlsEnabled,
+                onClick = {
+                    openLinkOrTextInput(
+                        titleRes = Res.string.import_provider_youtube,
+                        promptRes = Res.string.import_paste_youtube_link,
+                        hintRes = Res.string.import_paste_youtube_hint,
+                        isMultiline = false,
+                        onSubmit = ::handleLinkOrTextSubmitted,
+                    )
+                },
+            ),
+            SettingsSubScreenItem(
+                title = stringResource(Res.string.import_provider_file),
+                description = stringResource(Res.string.import_provider_file_desc),
+                enabled = controlsEnabled,
+                onClick = { openPlaylistFile() },
+            ),
         )
 
-        SettingsSubScreenGroup(
-            title = stringResource(Res.string.playlist_imports_title),
-            items =
-                listOf(
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.import_provider_spotify),
-                        description = stringResource(Res.string.import_provider_spotify_desc),
-                        enabled = controlsEnabled,
-                        onClick = {
-                            spotifyInputUrl = ""
-                            showSpotifyProviderDialog = true
-                        },
-                    ),
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.import_provider_apple_music),
-                        description = stringResource(Res.string.import_provider_apple_music_desc),
-                        enabled = controlsEnabled,
-                        onClick = {
-                            appleMusicInputUrl = ""
-                            showAppleMusicProviderDialog = true
-                        },
-                    ),
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.import_provider_youtube),
-                        description = stringResource(Res.string.import_provider_youtube_desc),
-                        enabled = controlsEnabled,
-                        onClick = {
-                            openLinkOrTextInput(
-                                titleRes = Res.string.import_provider_youtube,
-                                promptRes = Res.string.import_paste_youtube_link,
-                                hintRes = Res.string.import_paste_youtube_hint,
-                                isMultiline = false,
-                                onSubmit = ::handleLinkOrTextSubmitted,
-                            )
-                        },
-                    ),
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.import_provider_deezer),
-                        description = stringResource(Res.string.import_provider_deezer_desc),
-                        enabled = controlsEnabled,
-                        onClick = {
-                            deezerInputUrl = ""
-                            showDeezerProviderDialog = true
-                        },
-                    ),
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.import_provider_tidal),
-                        description = stringResource(Res.string.import_provider_tidal_desc),
-                        enabled = controlsEnabled,
-                        onClick = {
-                            tidalInputUrl = ""
-                            showTidalProviderDialog = true
-                        },
-                    ),
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.import_provider_amazon),
-                        description = stringResource(Res.string.import_provider_amazon_desc),
-                        enabled = controlsEnabled,
-                        onClick = {
-                            amazonInputUrl = ""
-                            showAmazonProviderDialog = true
-                        },
-                    ),
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.import_provider_file),
-                        description = stringResource(Res.string.import_provider_file_desc),
-                        enabled = controlsEnabled,
-                        onClick = {
-                            openPlaylistFile()
-                        },
-                    ),
-                ),
-        )
+    if (showPlaylistImportPage) {
+        AdaptiveModalBottomSheet(
+            onDismissRequest = {
+                showPlaylistImportPage = false
+                if (importSheetOnly) onNavigateBack()
+            },
+            containerColor = Color(0xFF141414),
+        ) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = "Select provider",
+                    modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 6.dp),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+                playlistImportItems.forEachIndexed { index, item ->
+                    ImportProviderRow(
+                        title = item.title,
+                        description = item.description,
+                        enabled = item.enabled,
+                        badgeColor = importBadgeColors[index % importBadgeColors.size],
+                        icon = importProviderIcons.getOrNull(index),
+                        onClick = item.onClick ?: {},
+                    )
+                }
+                Surface(
+                    onClick = {
+                        showPlaylistImportPage = false
+                        if (importSheetOnly) onNavigateBack()
+                    },
+                    shape = CircleShape,
+                    color = Color(0xFF3A3A3A),
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(52.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = stringResource(Res.string.back),
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val importBadgeColors =
+    listOf(
+        Color(0xFF1DB954),
+        Color(0xFFFA2D48),
+        Color(0xFFFF0000),
+        Color(0xFF6E6E6E),
+    )
+
+private val importProviderIcons =
+    listOf(
+        R.drawable.ic_provider_spotify,
+        R.drawable.ic_provider_applemusic,
+        R.drawable.ic_provider_youtubemusic,
+    )
+
+@Composable
+private fun ImportProviderRow(
+    title: String,
+    description: String?,
+    enabled: Boolean,
+    badgeColor: Color,
+    icon: Int?,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(16.dp),
+        color = Color(0xFF2C2C2C),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(color = badgeColor, shape = RoundedCornerShape(12.dp), modifier = Modifier.size(48.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    if (icon != null) {
+                        Image(
+                            painter = painterResource(icon),
+                            contentDescription = null,
+                            modifier = Modifier.size(26.dp),
+                        )
+                    } else {
+                        Text(
+                            text = title.take(1).uppercase(),
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                if (description != null) {
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
     }
 }
 

@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.localizedBuiltinPlaylist
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.menu.MediaMenuSheetContent
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
@@ -26,6 +28,8 @@ fun PlaylistMenu(
     onDelete: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
     onExport: (() -> Unit)? = null,
+    onCopyToYouTube: (() -> Unit)? = null,
+    copyToYouTubeLabel: String? = null,
     fallbackIcon: ImageVector? = null,
     loadSongs: suspend () -> List<SongItem> = { loadMediaItemSongs(playlist) },
     showSpeedDialAction: Boolean = true,
@@ -56,6 +60,19 @@ fun PlaylistMenu(
             onExport = onExport,
             onRename = onRename,
             onDelete = onDelete,
+            additionalActions =
+                listOfNotNull(
+                    onCopyToYouTube?.let { copy ->
+                        PlayerMenuAction(
+                            icon = MetrolistIcons.Outlined.CloudUpload,
+                            title = copyToYouTubeLabel.orEmpty(),
+                            onClick = {
+                                onDismiss()
+                                copy()
+                            },
+                        )
+                    },
+                ),
         )
     MediaMenuBottomSheet(model = model, onDismissRequest = onDismiss, canDismiss = { !download.isConfirming() }) {
         MediaMenuSheetContent(model)

@@ -10,11 +10,21 @@ import android.nfc.NfcAdapter
 import android.os.Build
 import android.provider.MediaStore
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -101,6 +111,7 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -129,6 +140,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
@@ -177,6 +189,10 @@ import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.playback.isRunnable
 import com.metrolist.android.playback.resolveIncomingPlaybackSong
 import com.metrolist.android.playback.voiceSearchRequest
+import com.metrolist.android.ui.aeris.components.AerisBottomNav
+import com.metrolist.android.ui.aeris.components.AerisBottomNavDestination
+import com.metrolist.android.ui.aeris.components.AerisMiniPlayer
+import com.metrolist.android.ui.aeris.screens.AerisProfileScreen
 import com.metrolist.android.ui.component.BottomSheetMenu
 import com.metrolist.android.ui.component.FloatingTopAppBar
 import com.metrolist.android.ui.component.LocalMenuState
@@ -229,7 +245,10 @@ import com.metrolist.android.ui.screens.settings.StatsScreen
 import com.metrolist.android.ui.screens.settings.StorageSettingsScreen
 import com.metrolist.android.ui.screens.settings.UpdateDetailsScreen
 import com.metrolist.android.ui.screens.settings.UpdatesScreen
-import com.metrolist.android.ui.theme.MetrolistTheme
+import com.metrolist.android.ui.theme.aeris.AerisDock
+import com.metrolist.android.ui.theme.aeris.AerisFonts
+import com.metrolist.android.ui.theme.aeris.AerisTheme
+import com.metrolist.android.ui.theme.aeris.AerisTypography
 import com.metrolist.android.ui.utils.appBarScrollBehavior
 import com.metrolist.android.ui.utils.resetHeightOffset
 import com.metrolist.android.update.AppUpdateManager
@@ -314,6 +333,9 @@ import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.glass.LocalAerisHaze
+import com.metrolist.shared.ui.components.glass.aerisHazeSource
+import com.metrolist.shared.ui.components.glass.rememberAerisHazeState
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
@@ -339,6 +361,7 @@ import com.metrolist.shared.ui.navigation.LocalFloatingNavBar
 import com.metrolist.shared.ui.navigation.LocalNavVisibilityScope
 import com.metrolist.shared.ui.navigation.LocalNavigationContainerState
 import com.metrolist.shared.ui.navigation.LocalNavigator
+import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.LocalUseDesktopUi
 import com.metrolist.shared.ui.navigation.NavSharedTransitionLayout
 import com.metrolist.shared.ui.navigation.NavigationDestination
@@ -358,9 +381,9 @@ import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.SettingsPageId
-import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
+import com.metrolist.shared.ui.utils.LocalScrollRevealEnabled
 import com.metrolist.shared.utils.BlockScreenshots
 import com.metrolist.shared.utils.extractListenTogetherRoomCode
 import com.metrolist.shared.utils.parseYouTubePodcastId
@@ -399,7 +422,6 @@ fun MetrolistApp(
     onExitApp: () -> Unit = {},
     onIncomingIntentConsumed: (Intent) -> Unit = {},
 ) {
-    val hasDynamicColorSdk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val context = LocalContext.current
     val directionToNavigationRail = if (LocalLayoutDirection.current == LayoutDirection.Ltr) FocusDirection.Left else FocusDirection.Right
     val stopPlaybackLabel = stringResource(Res.string.menu_stop)
@@ -416,7 +438,6 @@ fun MetrolistApp(
 
     Settings.shared.systemInDarkTheme = isSystemInDarkTheme()
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
-    val pureBlack = Settings.shared.isPureBlackTheme(darkTheme)
 
     val coroutineScope = rememberCoroutineScope()
     LaunchedEffect(authManager) {
@@ -453,19 +474,11 @@ fun MetrolistApp(
             .collectAsState()
             .value
             .takeIf { songArtworkColorsEnabled }
-    MetrolistTheme(
-        darkTheme = darkTheme,
-        dynamicColor = materialYouEnabled && hasDynamicColorSdk && artworkSeedColor == null,
-        themeColor =
-            resolveThemeSeedColor(
-                materialYouEnabled = materialYouEnabled,
-                songArtworkColorsEnabled = songArtworkColorsEnabled,
-                selectedThemeColor = Settings.shared.selectedThemeColor,
-                artworkSeedColor = artworkSeedColor,
-            ),
-        pureBlack = pureBlack,
-    ) {
-        val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
+    // Aeris is the app's presentation theme. It is dark-only and takes no seed, dynamic or
+    // artwork colour, so the Metrolist appearance settings above stay recorded for the
+    // onboarding flow and the other platforms but no longer drive this UI.
+    AerisTheme {
+        val appBackground = MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
         val playerBackgroundOpaque = MaterialTheme.colorScheme.surfaceContainer.alpha == 1f
         val deviceConnectState by AndroidDeviceConnect.manager.state.collectAsState()
@@ -475,7 +488,7 @@ fun MetrolistApp(
             onRejectPairing = AndroidDeviceConnect.manager::rejectPairing,
         )
         val initialStartRoute = remember { resolveAndPersistStartupScreen() }
-        val topLevelRoutes = remember { setOf(Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg) }
+        val topLevelRoutes = remember { setOf(Screen.Home, Screen.Search, Screen.Library, Screen.Profile, Screen.EasterEgg) }
         val navigationState =
             key(navigationSaveKey) {
                 rememberNavigationState(
@@ -687,6 +700,7 @@ fun MetrolistApp(
         val downloadRequests by downloadManager.requests.collectAsState()
 
         val currentSong by playerConnection.currentSong.collectAsState(initial = null)
+        // Same palette the Now Playing screen paints with, so the tabs share the room's light.
         val isPlaying by playerConnection.isPlaying.collectAsState()
         val hasMedia = currentSong != null
         LaunchedEffect(Unit) {
@@ -753,6 +767,10 @@ fun MetrolistApp(
                 }
             }
         val useNavigationRail = !navigationSuiteType.isNavigationBar
+        val aerisBottomNavigation =
+            !useDesktopUi &&
+                !usesDirectionalNavigation &&
+                navigationSuiteType.isNavigationBar
         // Hiding navigation must not move the retained lookahead tree between scaffolds.
         val useFloatingNavBar =
             Settings.shared.floatingNavBar && !useDesktopUi && !usesDirectionalNavigation &&
@@ -763,7 +781,7 @@ fun MetrolistApp(
         val immersiveContent = remember { mutableStateOf(false) }
         val shouldRenderMiniPlayer = shouldShowMiniPlayer && !shouldHideMiniPlayerForIme
 
-        val topLevelScreens = remember { setOf(Screen.Home, Screen.Library, Screen.EasterEgg) }
+        val topLevelScreens = remember { setOf(Screen.Home, Screen.Library, Screen.Profile, Screen.EasterEgg) }
         val shouldShowTopBar =
             navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens
 
@@ -811,24 +829,43 @@ fun MetrolistApp(
                 label = "navigationVisibility",
             )
         val hasBottomNavigation = navigationSuiteType.isNavigationBar
-        val isExpressiveMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && !useDesktopMiniPlayer
-        val isModernMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.MODERN && !useDesktopMiniPlayer
+        val isExpressiveMiniPlayer =
+            Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE &&
+                !useDesktopMiniPlayer &&
+                !aerisBottomNavigation
+        val isModernMiniPlayer =
+            Settings.shared.miniPlayerType == MiniPlayerType.MODERN &&
+                !useDesktopMiniPlayer &&
+                !aerisBottomNavigation
         val miniPlayerBottomSpacing =
             when {
+                aerisBottomNavigation -> 0.dp
                 isExpressiveMiniPlayer -> ModernMiniPlayerBottomSpacing
                 isModernMiniPlayer -> ModernMiniPlayerBottomSpacing
                 else -> 0.dp
             }
         val hiddenMiniPlayerBottomOffset = safeBottomPadding + miniPlayerBottomSpacing
+        // Hoisted so scrolling recompositions don't rebuild the brush (and re-rasterise the scrim).
+        val dockScrimColor = MaterialTheme.colorScheme.background
+        val dockScrimBrush =
+            remember(dockScrimColor) {
+                Brush.verticalGradient(listOf(Color.Transparent, dockScrimColor))
+            }
+        val aerisNavigationInset =
+            AerisDock.bottomNavHeight +
+                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val navigationBottomInset =
             when {
                 !hasBottomNavigation -> 0.dp
+                aerisBottomNavigation -> aerisNavigationInset
                 useFloatingNavBar -> floatingNavBarHeight
                 else -> navigationBarContentInset
             }
         val navigationConsumesSpace = hasBottomNavigation && !useFloatingNavBar
         val miniPlayerHeight =
-            if (useDesktopMiniPlayer) {
+            if (aerisBottomNavigation) {
+                AerisDock.bottomNavHeight
+            } else if (useDesktopMiniPlayer) {
                 DesktopMiniPlayerHeight
             } else if (isExpressiveMiniPlayer) {
                 ExpressiveMiniPlayerHeight
@@ -852,15 +889,23 @@ fun MetrolistApp(
                 miniPlayerHeight + miniPlayerInsets.bottomOffset
             }
 
+        // The Aeris pill floats above the nav bar, so its footprint for content and floating
+        // actions is nav + float gap + pill, not just the nav height.
+        val contentPlayerHeight =
+            if (aerisBottomNavigation) {
+                AerisDock.bottomNavHeight + AerisDock.miniPlayerInset + AerisDock.miniPlayerHeight
+            } else {
+                miniPlayerHeight
+            }
         val hiddenMiniPlayerContentInset =
             if (shouldRenderMiniPlayer) {
-                miniPlayerHeight + hiddenMiniPlayerBottomOffset
+                contentPlayerHeight + hiddenMiniPlayerBottomOffset
             } else {
                 navigationBarBottomPadding
             }
         val floatingContentInset = if (useFloatingNavBar && shouldShowNavigationBar) floatingNavBarHeight else 0.dp
         val visibleMiniPlayerContentInset =
-            (if (shouldRenderMiniPlayer) miniPlayerHeight + miniPlayerBottomSpacing else 0.dp) + floatingContentInset
+            (if (shouldRenderMiniPlayer) contentPlayerHeight + miniPlayerBottomSpacing else 0.dp) + floatingContentInset
         val miniPlayerContentInset = {
             val animatedInset =
                 if (hasBottomNavigation) {
@@ -887,6 +932,7 @@ fun MetrolistApp(
         val menuState = remember { MenuState() }
         val menuAnchor = rememberCursorContextMenuState()
         val navigationMotion = rememberNavigationMotion()
+        val pageDirection = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
         // Stretch overscroll re-renders the whole list into an offscreen layer every frame at the edges.
         val overscrollFactory = LocalOverscrollFactory.current
 
@@ -999,7 +1045,7 @@ fun MetrolistApp(
                         if (currentRoute != Screen.Search) {
                             if (maxWidth < 240.dp) {
                                 IconButton(
-                                    onClick = { navigator.navigateToRoot(Screen.Search) },
+                                    onClick = { navigator.navigateToRoot(Screen.Home) },
                                     modifier = Modifier.size(captionSize).systemGestureExclusion(),
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
@@ -1012,7 +1058,7 @@ fun MetrolistApp(
                                             .fillMaxWidth(0.6f)
                                             .height(captionSize)
                                             .systemGestureExclusion()
-                                            .clickable { navigator.navigateToRoot(Screen.Search) }
+                                            .clickable { navigator.navigateToRoot(Screen.Home) }
                                             .padding(horizontal = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1200,7 +1246,7 @@ fun MetrolistApp(
 
                             is IncomingDestination.Search -> {
                                 pendingSearchQuery = destination.query
-                                navigator.navigateToRoot(Screen.Search)
+                                navigator.navigateToRoot(Screen.Home)
                             }
 
                             is IncomingDestination.PlaySearch -> {
@@ -1217,7 +1263,7 @@ fun MetrolistApp(
                                     pendingSearchQuery = destination.query
                                     pendingOpenPlayer = false
                                     if (hasMedia) playerBottomSheetState.collapseSoft()
-                                    navigator.navigateToRoot(Screen.Search)
+                                    navigator.navigateToRoot(Screen.Home)
                                 }
                             }
 
@@ -1331,7 +1377,15 @@ fun MetrolistApp(
                         }
                     }
 
+                    // One Haze state for the whole shell. The artwork ambience is registered as the
+                    // z-index 0 source and the navigation content as z-index 1, so chrome drawn on
+                    // top (the mini player) refracts both, while surfaces that live *inside* the
+                    // content (chips, the speed-dial pills) fall back to the ambience behind them.
+                    val aerisHazeState = rememberAerisHazeState()
                     Box(Modifier.fillMaxSize()) {
+                        AerisAmbientBackground(
+                            modifier = Modifier.aerisHazeSource(aerisHazeState, zIndex = 0f),
+                        )
                         val playerHandlesBack by remember(playerBottomSheetState) {
                             derivedStateOf { playerBottomSheetState.progress > 0.2f && !playerBottomSheetState.isDismissed }
                         }
@@ -1355,6 +1409,7 @@ fun MetrolistApp(
                             LocalPlayerExpanded provides isPlayerExpanded,
                             LocalPlayerExpandedOrExpanding provides isPlayerExpandedOrExpanding,
                             LocalImmersiveContent provides immersiveContent,
+                            LocalAerisHaze provides aerisHazeState,
                         ) {
                             MetrolistNavigationScaffold(
                                 navigator = navigator,
@@ -1362,7 +1417,9 @@ fun MetrolistApp(
                                 adaptiveLayout = adaptiveLayout,
                                 navigationSuiteType = navigationSuiteType,
                                 navigationVisible = shouldShowNavigationBar,
-                                containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface,
+                                // Aeris owns this surface: the artwork ambience painted behind the
+                                // scaffold is the background, so the container itself stays clear.
+                                containerColor = Color.Transparent,
                                 onSearchLongClick = { navigator.navigate(Screen.Recognition) },
                                 floatingNavigation = useFloatingNavBar,
                                 onFloatingNavigationOccupiedHeightChanged = {
@@ -1377,9 +1434,16 @@ fun MetrolistApp(
                                     },
                                 contentFocusRequester = contentFocusRequester,
                                 onScrollToTop = ::requestScrollToTop,
+                                aerisNavigation = aerisBottomNavigation,
                                 modifier =
                                     Modifier
                                         .fillMaxSize()
+                                        // The content is the z-index 1 source, so the mini player —
+                                        // drawn outside this subtree — refracts the cards scrolling
+                                        // behind it as well as the ambience. Surfaces *inside* the
+                                        // content (chips, speed-dial pills) resolve to the z-index 0
+                                        // ambience only, so they never try to sample themselves.
+                                        .aerisHazeSource(aerisHazeState, zIndex = 1f)
                                         .windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
                                         .focusProperties {
                                             onEnter = { if (isPlayerExpandedOrExpanding) cancelFocusChange() }
@@ -1411,147 +1475,6 @@ fun MetrolistApp(
                                     Scaffold(
                                         containerColor = Color.Transparent,
                                         contentWindowInsets = WindowInsets(0),
-                                        topBar = {
-                                            if (shouldShowTopBar) {
-                                                val topBarTitle: @Composable () -> Unit = {
-                                                    AppTitleWithUpdateWarning(
-                                                        title =
-                                                            when (navigationState.topLevelRoute) {
-                                                                Screen.Home -> {
-                                                                    stringResource(Res.string.home)
-                                                                }
-
-                                                                Screen.Library -> {
-                                                                    stringResource(Res.string.filter_library)
-                                                                }
-
-                                                                Screen.EasterEgg -> {
-                                                                    stringResource(Res.string.mysterious_fourth_tab)
-                                                                }
-
-                                                                else -> {
-                                                                    ""
-                                                                }
-                                                            },
-                                                        showWarning = hasPendingUpdate && navigationState.topLevelRoute == Screen.Home,
-                                                    )
-                                                }
-                                                val topBarSubtitle: @Composable () -> Unit = {
-                                                    if (navigationState.topLevelRoute == Screen.Home &&
-                                                        !playbackNetworkState.connected
-                                                    ) {
-                                                        Text(stringResource(Res.string.offline_mode))
-                                                    }
-                                                }
-                                                val topBarActions: @Composable RowScope.() -> Unit = {
-                                                    if (navigationState.topLevelRoute == Screen.Home) {
-                                                        TopBarIconButton(
-                                                            floating = useFloatingTopBar,
-                                                            onClick = { navigator.navigate(Screen.History) },
-                                                            modifier =
-                                                                Modifier.tvFocusHighlight(
-                                                                    CircleShape,
-                                                                    scale = 1.08f,
-                                                                    bringIntoView = false,
-                                                                ),
-                                                        ) {
-                                                            Icon(
-                                                                MetrolistIcons.Outlined.MusicHistory,
-                                                                contentDescription = stringResource(Res.string.menu_history),
-                                                                modifier = Modifier.size(24.dp),
-                                                            )
-                                                        }
-                                                    }
-                                                    if (navigationState.topLevelRoute == Screen.Library &&
-                                                        downloadRequests.any { it.state.isRunnable }
-                                                    ) {
-                                                        TopBarIconButton(
-                                                            floating = useFloatingTopBar,
-                                                            onClick = { navigator.navigate(Screen.Downloads) },
-                                                        ) {
-                                                            Icon(
-                                                                MetrolistIcons.Outlined.Download,
-                                                                contentDescription = stringResource(Res.string.downloads),
-                                                            )
-                                                        }
-                                                    }
-                                                    if (Settings.shared.devtoolsUnlocked) {
-                                                        TopBarIconButton(
-                                                            floating = useFloatingTopBar,
-                                                            onClick = { navigator.navigate(Screen.Devtools) },
-                                                            modifier =
-                                                                Modifier.tvFocusHighlight(
-                                                                    CircleShape,
-                                                                    scale = 1.08f,
-                                                                    bringIntoView = false,
-                                                                ),
-                                                        ) {
-                                                            Icon(
-                                                                MetrolistIcons.Outlined.Settings,
-                                                                contentDescription = stringResource(Res.string.devtools_title),
-                                                                modifier = Modifier.size(24.dp),
-                                                            )
-                                                        }
-                                                    }
-                                                    if (Settings.shared.listenTogetherEnabled) {
-                                                        TopBarIconButton(
-                                                            floating = useFloatingTopBar,
-                                                            onClick = { navigator.navigate(Screen.ListenTogether) },
-                                                            modifier =
-                                                                Modifier.tvFocusHighlight(
-                                                                    CircleShape,
-                                                                    scale = 1.08f,
-                                                                    bringIntoView = false,
-                                                                ),
-                                                        ) {
-                                                            Icon(
-                                                                MetrolistIcons.Outlined.Group,
-                                                                contentDescription = stringResource(Res.string.listen_together),
-                                                                modifier = Modifier.size(24.dp),
-                                                            )
-                                                        }
-                                                    }
-                                                    if (!hasDesktopCaption) {
-                                                        appAccountButton(if (useFloatingTopBar) Modifier.floatingBarCircle() else Modifier)
-                                                    }
-                                                }
-                                                if (useFloatingTopBar) {
-                                                    FloatingTopAppBar(
-                                                        title = topBarTitle,
-                                                        subtitle = topBarSubtitle,
-                                                        actions = topBarActions,
-                                                    )
-                                                } else {
-                                                    TopAppBar(
-                                                        expandedHeight = TabTopBarHeight,
-                                                        navigationIcon = {
-                                                        },
-                                                        title = topBarTitle,
-                                                        subtitle = topBarSubtitle,
-                                                        actions = topBarActions,
-                                                        scrollBehavior = topAppBarScrollBehavior,
-                                                        colors =
-                                                            TopAppBarDefaults.topAppBarColors(
-                                                                containerColor =
-                                                                    if (pureBlack) {
-                                                                        Color.Black
-                                                                    } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
-                                                                    },
-                                                                scrolledContainerColor =
-                                                                    if (pureBlack) {
-                                                                        Color.Black
-                                                                    } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
-                                                                    },
-                                                                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                                                actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                            ),
-                                                    )
-                                                }
-                                            }
-                                        },
                                         modifier =
                                             Modifier
                                                 .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
@@ -1628,7 +1551,10 @@ fun MetrolistApp(
                                                                 onSearchResultsVisible = { searchResultsVisible = it },
                                                             )
                                                         }
-                                                    CompositionLocalProvider(LocalHostDefaultProvider provides routeHostDefaults) {
+                                                    CompositionLocalProvider(
+                                                        LocalHostDefaultProvider provides routeHostDefaults,
+                                                        LocalScrollRevealEnabled provides aerisBottomNavigation,
+                                                    ) {
                                                         RootExitBackHandler(
                                                             enabled = !navigator.canGoBack && !playerHandlesBack,
                                                             onExit = onExitApp,
@@ -1690,7 +1616,13 @@ fun MetrolistApp(
                                                                         targetState.entries.lastOrNull()?.metadata?.get(
                                                                             NAVIGATION_ROUTE_METADATA_KEY,
                                                                         ) as? Screen
-                                                                    navigationMotion.transition(
+                                                                    aerisPageTransition(
+                                                                        source,
+                                                                        destination,
+                                                                        animated = aerisBottomNavigation && navigationMotion.enabled,
+                                                                        direction = pageDirection,
+                                                                        isPop = false,
+                                                                    ) ?: navigationMotion.transition(
                                                                         navigationState.containers.pagePattern(source, destination),
                                                                         origin = navigationState.containers.pageOrigin(destination),
                                                                     )
@@ -1704,7 +1636,13 @@ fun MetrolistApp(
                                                                         initialState.entries.lastOrNull()?.metadata?.get(
                                                                             NAVIGATION_ROUTE_METADATA_KEY,
                                                                         ) as? Screen
-                                                                    navigationMotion.transition(
+                                                                    aerisPageTransition(
+                                                                        source,
+                                                                        destination,
+                                                                        animated = aerisBottomNavigation && navigationMotion.enabled,
+                                                                        direction = pageDirection,
+                                                                        isPop = true,
+                                                                    ) ?: navigationMotion.transition(
                                                                         navigationState.containers.pagePattern(source, destination),
                                                                         isPop = true,
                                                                         origin = navigationState.containers.pageOrigin(destination),
@@ -1742,6 +1680,40 @@ fun MetrolistApp(
                                         }
                                     }
                                 }
+                            }
+                        }
+
+                        if (aerisBottomNavigation) {
+                            // Floating dock: fade the content out underneath it so cards don't peek
+                            // through the gutters around the player pill and the nav panel.
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .fillMaxWidth()
+                                        .height(AerisDock.bottomNavHeight + 96.dp)
+                                        .background(dockScrimBrush),
+                            )
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .fillMaxWidth()
+                                        // The dock paints its own navigation-bar surface, so only the
+                                        // keyboard inset moves it.
+                                        .windowInsetsPadding(WindowInsets.ime.only(WindowInsetsSides.Bottom)),
+                            ) {
+                                AerisBottomNav(
+                                    selected = navigationState.topLevelRoute.toAerisBottomNavDestination(),
+                                    onSelect = { destination ->
+                                        val target = destination.toScreen()
+                                        if (navigationState.topLevelRoute != target) {
+                                            navigator.navigate(target)
+                                        } else {
+                                            requestScrollToTop(target)
+                                        }
+                                    },
+                                )
                             }
                         }
 
@@ -1803,48 +1775,81 @@ fun MetrolistApp(
                             isDraggableWhenCollapsed = true,
                             preserveContentWhenCollapsed = true,
                             morphCollapsedContainer = true,
+                            // Painted so the morph from the pill to the full player has a surface to
+                            // grow; the clip keeps it inside the mini player's bounds when collapsed.
+                            drawCollapsedContainer = true,
+                            // The Aeris pill paints its own liquid glass at rest, so the morph
+                            // surface only fades in as the sheet grows instead of washing it out.
+                            morphSurfaceCollapsedAlpha = 0f,
                             collapsedContent = {
                                 if (shouldRenderMiniPlayer) {
-                                    MiniPlayer(
-                                        useDesktopLayout = useDesktopMiniPlayer,
-                                        onExpand = {
-                                            focusManager.clearFocus(force = true)
-                                            keyboardController?.hide()
-                                            focusPlayPauseOnPlayerExpand = false
-                                            playerBottomSheetState.expandSoft()
-                                        },
-                                        onDpadExpand = {
-                                            focusManager.clearFocus(force = true)
-                                            keyboardController?.hide()
-                                            focusPlayPauseOnPlayerExpand = true
-                                            playerBottomSheetState.expandSoft()
-                                        },
-                                        bottomSheetState = playerBottomSheetState,
-                                        cardFocusRequester = miniPlayerFocusRequester,
-                                        modifier =
-                                            Modifier
-                                                .windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
-                                                .semantics {
-                                                    customActions =
-                                                        listOf(
-                                                            CustomAccessibilityAction(stopPlaybackLabel) {
-                                                                playerBottomSheetState.dismiss(playerConnection.prepareDismissal())
-                                                                true
-                                                            },
-                                                        )
-                                                }.onPreviewKeyEvent { event ->
-                                                    if (isAndroidTv && event.key == Key.DirectionUp) {
-                                                        event.type == KeyEventType.KeyUp ||
-                                                            contentFocusRequester.requestFocus(FocusDirection.Up)
-                                                    } else {
-                                                        false
-                                                    }
-                                                }.layout { measurable, constraints ->
-                                                    val start = miniPlayerRailPadding().roundToPx()
-                                                    val child = measurable.measure(constraints.offset(horizontal = -start))
-                                                    layout(child.width + start, child.height) { child.placeRelative(start, 0) }
-                                                },
-                                    )
+                                    if (aerisBottomNavigation) {
+                                        AerisMiniPlayer(
+                                            modifier =
+                                                Modifier
+                                                    .windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
+                                                    .layout { measurable, constraints ->
+                                                        val start = miniPlayerRailPadding().roundToPx()
+                                                        val child = measurable.measure(constraints.offset(horizontal = -start))
+                                                        layout(child.width + start, child.height) {
+                                                            child.placeRelative(start, 0)
+                                                        }
+                                                    },
+                                            glass = aerisHazeState,
+                                            onExpand = {
+                                                focusManager.clearFocus(force = true)
+                                                keyboardController?.hide()
+                                                focusPlayPauseOnPlayerExpand = false
+                                                // Softer and a touch slower than the default spatial
+                                                // spring: the pill glides into the full player instead
+                                                // of snapping, and the content crossfade can breathe.
+                                                playerBottomSheetState.expand(
+                                                    spring(dampingRatio = 1f, stiffness = 120f),
+                                                )
+                                            },
+                                        )
+                                    } else {
+                                        MiniPlayer(
+                                            useDesktopLayout = useDesktopMiniPlayer,
+                                            onExpand = {
+                                                focusManager.clearFocus(force = true)
+                                                keyboardController?.hide()
+                                                focusPlayPauseOnPlayerExpand = false
+                                                playerBottomSheetState.expandSoft()
+                                            },
+                                            onDpadExpand = {
+                                                focusManager.clearFocus(force = true)
+                                                keyboardController?.hide()
+                                                focusPlayPauseOnPlayerExpand = true
+                                                playerBottomSheetState.expandSoft()
+                                            },
+                                            bottomSheetState = playerBottomSheetState,
+                                            cardFocusRequester = miniPlayerFocusRequester,
+                                            modifier =
+                                                Modifier
+                                                    .windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
+                                                    .semantics {
+                                                        customActions =
+                                                            listOf(
+                                                                CustomAccessibilityAction(stopPlaybackLabel) {
+                                                                    playerBottomSheetState.dismiss(playerConnection.prepareDismissal())
+                                                                    true
+                                                                },
+                                                            )
+                                                    }.onPreviewKeyEvent { event ->
+                                                        if (isAndroidTv && event.key == Key.DirectionUp) {
+                                                            event.type == KeyEventType.KeyUp ||
+                                                                contentFocusRequester.requestFocus(FocusDirection.Up)
+                                                        } else {
+                                                            false
+                                                        }
+                                                    }.layout { measurable, constraints ->
+                                                        val start = miniPlayerRailPadding().roundToPx()
+                                                        val child = measurable.measure(constraints.offset(horizontal = -start))
+                                                        layout(child.width + start, child.height) { child.placeRelative(start, 0) }
+                                                    },
+                                        )
+                                    }
                                 }
                             },
                         ) {
@@ -2373,10 +2378,56 @@ fun resolveAndPersistStartupScreen(): Screen {
     return default
 }
 
+private fun aerisPageTransition(
+    source: Screen?,
+    destination: Screen?,
+    animated: Boolean,
+    direction: Int,
+    isPop: Boolean,
+): ContentTransform? {
+    if (!animated || source == null || destination == null || destination is Screen.Album ||
+        (source is Screen.Artist && destination is Screen.AboutArtist)
+    ) {
+        return null
+    }
+
+    // Keep top-level changes to one cheap alpha pass. Sliding two full screens together caused
+    // frame drops on mid-range phones because Library/Home both contain artwork and glass.
+    val fadeDuration = 100
+    if (source.isVisibleNavigationScreen() && destination.isVisibleNavigationScreen()) {
+        return (fadeIn(tween(fadeDuration, easing = LinearEasing)) togetherWith
+            fadeOut(tween(fadeDuration, easing = LinearEasing)))
+    }
+
+    // Fade-only keeps page changes cheap when the destination contains artwork or glass.
+    val enter = fadeIn(tween(fadeDuration, easing = LinearEasing))
+    val exit = fadeOut(tween(fadeDuration, easing = LinearEasing))
+    return (enter togetherWith exit).apply {
+        targetContentZIndex = if (isPop) -1f else 1f
+    }
+}
+
 fun NavKey.isVisibleNavigationScreen(): Boolean =
     when (this) {
-        Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg -> true
+        Screen.Home, Screen.Search, Screen.Library, Screen.Profile, Screen.EasterEgg -> true
         else -> false
+    }
+
+fun Screen.toAerisBottomNavDestination(): AerisBottomNavDestination =
+    when (this) {
+        Screen.Home -> AerisBottomNavDestination.Home
+        Screen.Search -> AerisBottomNavDestination.Search
+        Screen.Library -> AerisBottomNavDestination.Library
+        Screen.Profile -> AerisBottomNavDestination.Profile
+        else -> AerisBottomNavDestination.Home
+    }
+
+fun AerisBottomNavDestination.toScreen(): Screen =
+    when (this) {
+        AerisBottomNavDestination.Home -> Screen.Home
+        AerisBottomNavDestination.Search -> Screen.Search
+        AerisBottomNavDestination.Library -> Screen.Library
+        AerisBottomNavDestination.Profile -> Screen.Profile
     }
 
 fun getEntryProvider(
@@ -2401,6 +2452,7 @@ fun getEntryProvider(
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToRecognition = { navigator.navigate(Screen.Recognition) },
+                onNavigateToSettings = { navigator.navigate(Screen.Settings) },
                 onNavigateToLibrary = { filter ->
                     filter?.let { Settings.shared.libraryFilter = it }
                     navigator.navigate(Screen.Library)
@@ -2415,6 +2467,21 @@ fun getEntryProvider(
                     navigator.navigate(Screen.HomeSection(shelf.pageKey, shelf.title, shelf.toHomeSection()))
                 },
                 scrollToTopEvents = homeScrollToTopEvents,
+            )
+        }
+
+        entry<Screen.Profile>(metadata = navTabMetadata) {
+            AerisProfileScreen(
+                onSignIn = { navigator.navigate(Screen.Login) },
+                onNavigateToSearch = { navigator.navigateToRoot(Screen.Home) },
+                onNavigateToSettings = { navigator.navigate(Screen.Settings) },
+                onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
+                onNavigateToHistory = { navigator.navigate(Screen.History) },
+                onNavigateToBackup = { navigator.navigate(Screen.SettingsPage(SettingsPageId.BACKUP_RESTORE)) },
+                onNavigateToAbout = { navigator.navigate(Screen.SettingsPage(SettingsPageId.ABOUT)) },
+                // Logout stays disabled: the verified flow in this app also relaunches the
+                // process (MetrolistApp.kt:952-964), which this screen must not do itself.
+                onLogout = null,
             )
         }
 
@@ -2467,6 +2534,7 @@ fun getEntryProvider(
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToPlaylistImport = { navigator.navigate(Screen.PlaylistImport) },
+                onNavigateToSettings = { navigator.navigate(Screen.Settings) },
                 onNavigateToAutoPlaylist = { type ->
                     // Keep podcast auto playlists on the Library stack so Back returns to the podcast library.
                     navigator.navigate(Screen.Library)
@@ -2795,7 +2863,14 @@ fun getEntryProvider(
                     requestInitialFocus = !route.isVisibleNavigationScreen(),
                     hasFocusableContent = route != Screen.EasterEgg,
                 ) {
-                    NavigationDestination(route as Screen, LocalNavAnimatedContentScope.current) { entry.Content() }
+                    val active = navigator.state.backStacks[navigator.state.topLevelRoute]?.lastOrNull() == route
+                    if (active) {
+                        // Only the visible route composes. Keeping inactive tabs alive during a
+                        // transition makes Library artwork/glass render alongside the destination.
+                        CompositionLocalProvider(LocalRootContentActive provides true) {
+                            NavigationDestination(route as Screen, LocalNavAnimatedContentScope.current) { entry.Content() }
+                        }
+                    }
                 }
             }
         }
@@ -2814,3 +2889,15 @@ private fun NavigationContentProvider(
 }
 
 val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mutableStateOf(false) }
+
+/**
+ * The playing song's palette painted behind every tab, matching the Now Playing room.
+ * The gradient is the artwork's light; the scrim over it keeps text readable top and bottom.
+ */
+@Composable
+private fun AerisAmbientBackground(
+    modifier: Modifier = Modifier,
+) {
+    // Opaque monochrome shell. Liquid glass remains isolated to the mini-player.
+    Box(modifier.fillMaxSize().background(Color.Black))
+}

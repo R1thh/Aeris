@@ -516,7 +516,11 @@ fun SettingsScreen(
                                             openDevtools = false
                                         }
                                     }
-                                    AndroidAboutScreen(onBack, onDevtoolsUnlocked = { openDevtools = true })
+                                    AndroidAboutScreen(
+                                        onNavigateBack = onBack,
+                                        onDevtoolsUnlocked = { openDevtools = true },
+                                        onCheckUpdates = { onNavigate(SettingsPageId.UPDATES) },
+                                    )
                                 }
 
                                 SettingsPageId.DEVTOOLS -> {

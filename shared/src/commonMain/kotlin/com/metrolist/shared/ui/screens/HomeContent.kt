@@ -11,6 +11,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,12 +24,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -37,7 +41,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,6 +58,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -60,6 +68,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -69,6 +79,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -85,7 +97,10 @@ import com.metrolist.shared.constants.currentGridThumbnailHeight
 import com.metrolist.shared.constants.gridCaptionHeight
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.artist_play_all
+import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.refreshing
+import com.metrolist.shared.generated.resources.song_count
+import com.metrolist.shared.generated.resources.statistics_plays
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.BrowseItem
@@ -96,6 +111,7 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
+import com.metrolist.shared.model.displayThumbnailUrl
 import com.metrolist.shared.model.isVideoShelf
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings
@@ -104,20 +120,26 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.DesktopHorizontalScrollControls
 import com.metrolist.shared.ui.components.GenreCard
+import com.metrolist.shared.ui.components.PlaylistCoverImage
 import com.metrolist.shared.ui.components.SectionTitle
-import com.metrolist.shared.ui.components.SpeedDialGrid
 import com.metrolist.shared.ui.components.VideoShelf
+import com.metrolist.shared.ui.components.libraryArtwork
 import com.metrolist.shared.ui.components.YTGridItem
 import com.metrolist.shared.ui.components.YTListItem
 import com.metrolist.shared.ui.components.carouselArtworkShape
+import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.rememberItemPlayback
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.ui.utils.rememberScrollReveal
+import com.metrolist.shared.ui.utils.scrollReveal
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.viewmodels.HomePaginationTrigger
 import com.metrolist.shared.viewmodels.HomeViewModel.HomeUiState
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 enum class HomeShelfStyle {
@@ -128,7 +150,14 @@ enum class HomeShelfStyle {
     SONG_LIST,
     ALBUM_CAROUSEL,
     SIMILAR_TO,
+    TOP_MUSIC,
 }
+
+/**
+ * The Home page renders only these shelves: they are the ones rebuilt from the user's own library
+ * and listening history. Order here is the order they appear in.
+ */
+private val HOME_SHELF_KEYS = listOf("speed_dial", "top_music", "new_releases")
 
 enum class HomeShelfHeaderAction {
     NONE,
@@ -180,6 +209,11 @@ data class HomeContentText(
     val loading: String,
     val tryAgain: String,
     val homeUnavailable: String,
+    val topMusic: String = "Top Musikmu",
+    val thisWeek: String = "This week",
+    val seeAll: String = "See all",
+    val jumpBackIn: String = "Jump Back In",
+    val recentlyAdded: String = "Baru Ditambahkan & Teratas",
 )
 
 @Composable
@@ -219,10 +253,15 @@ fun HomeContent(
         }
     val localShelfCache = remember { HomeShelfCache() }
     val paginationScrollConnection = rememberHomePagination(uiState, listState, onLoadMore)
+    val scrollReveal = rememberScrollReveal(listState)
     BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val isWide = maxWidth > 840.dp
         val effectiveShelves =
-            shelves ?: (shelfCache ?: localShelfCache).build(uiState, text, maxWidth)
+            if (shelves != null) {
+                shelves
+            } else {
+                (shelfCache ?: localShelfCache).build(uiState, text, maxWidth)
+            }
 
         DragScrollableColumn(
             state = listState,
@@ -233,7 +272,9 @@ fun HomeContent(
             header?.invoke(this)
 
             renderHomeShelves(
-                shelves = effectiveShelves,
+                // Keep only the explicitly rebuilt Home shelves; never fall through to API shelves.
+                shelves = effectiveShelves.filter { it.key in HOME_SHELF_KEYS }.distinctBy(HomeShelf::key),
+                scrollReveal = scrollReveal,
                 shuffleLabel = text.shuffle,
                 onItemClick = onItemClick,
                 onVideoItemClick = onVideoItemClick,
@@ -255,8 +296,8 @@ fun HomeContent(
                 isLandscape = isLandscape,
                 speedDialSurpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
                 isWide = isWide,
+                text = text,
             )
-
             if (uiState.isContentLoading || uiState.isLoadingMore) {
                 item(key = "home_content_loading") {
                     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
@@ -407,12 +448,14 @@ fun LazyListScope.renderHomeShelves(
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     isWide: Boolean = false,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
+    scrollReveal: State<Map<Any, Float>>? = null,
+    text: HomeContentText,
 ) {
     shelves.forEach { shelf ->
         shelf.chipTitle?.let { title ->
             item(key = "${shelf.key}_chip_header", contentType = "home_chip_header") {
                 Box(
-                    Modifier.fillMaxWidth().animateItem(
+                    Modifier.fillMaxWidth().scrollReveal(scrollReveal, "${shelf.key}_chip_header").animateItem(
                         fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                         placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
                         fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
@@ -440,7 +483,7 @@ fun LazyListScope.renderHomeShelves(
         if (shelf.style == HomeShelfStyle.SONG_LIST && !shelf.items.isVideoShelf()) {
             item(key = shelf.key, contentType = "home_list_header") {
                 Box(
-                    Modifier.fillMaxWidth().animateItem(
+                    Modifier.fillMaxWidth().scrollReveal(scrollReveal, shelf.key).animateItem(
                         fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                         placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
                         fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
@@ -458,6 +501,7 @@ fun LazyListScope.renderHomeShelves(
                             isItemEnabled,
                             isWide,
                             onPlaySongs,
+                            text,
                         )
                     }
                 }
@@ -470,6 +514,7 @@ fun LazyListScope.renderHomeShelves(
                 Box(
                     Modifier
                         .fillMaxWidth()
+                        .scrollReveal(scrollReveal, "${shelf.key}_${canonicalHomeItemId(item)}")
                         .animateItem(
                             fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                             placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
@@ -477,19 +522,27 @@ fun LazyListScope.renderHomeShelves(
                         ).padding(bottom = if (index == shelf.items.lastIndex) 16.dp else 0.dp),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Box(Modifier.widthIn(max = 1400.dp).fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 16.dp)) {
-                        HomeListItem(
-                            item,
-                            onItemClick,
-                            onItemLongClick,
-                            onArtistClick,
-                            onAlbumClick,
-                            onPlayAlbum,
-                            currentSongId,
-                            isPlaying,
-                            isItemEnabled,
-                            isWide,
-                        )
+                    Row(
+                        Modifier
+                            .widthIn(max = 1400.dp)
+                            .fillMaxWidth()
+                            .padding(horizontal = if (isWide) 24.dp else 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f)) {
+                            HomeListItem(
+                                item,
+                                onItemClick,
+                                onItemLongClick,
+                                onArtistClick,
+                                onAlbumClick,
+                                onPlayAlbum,
+                                currentSongId,
+                                isPlaying,
+                                isItemEnabled,
+                                isWide,
+                            )
+                        }
                     }
                 }
             }
@@ -499,6 +552,7 @@ fun LazyListScope.renderHomeShelves(
             Box(
                 modifier =
                     Modifier
+                        .scrollReveal(scrollReveal, shelf.key)
                         .animateItem(
                             fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                             placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
@@ -532,6 +586,7 @@ fun LazyListScope.renderHomeShelves(
                             isLandscape = isLandscape,
                             speedDialSurpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
                             isWide = isWide,
+                            text = text,
                         )
                     }
                 }
@@ -564,20 +619,26 @@ internal fun DefaultHomeShelf(
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     isWide: Boolean = false,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
+    text: HomeContentText,
 ) {
     val isVideoShelf = shelf.style != HomeShelfStyle.SPEED_DIAL && !shelf.compactRows && shelf.items.isVideoShelf()
     Column(Modifier.fillMaxWidth()) {
-        HomeShelfHeader(
-            shelf,
-            shuffleLabel,
-            if (isVideoShelf) onVideoItemClick else onItemClick,
-            onShuffleSongs,
-            onLibraryClick,
-            onLocalShelfClick,
-            isItemEnabled,
-            isWide,
-            onPlaySongs,
-        )
+        // The ranked shelf renders its own header so it can pair the title with the time-window
+        // pill and the play-all action in a single row.
+        if (shelf.style != HomeShelfStyle.TOP_MUSIC) {
+            HomeShelfHeader(
+                shelf,
+                shuffleLabel,
+                if (isVideoShelf) onVideoItemClick else onItemClick,
+                onShuffleSongs,
+                onLibraryClick,
+                onLocalShelfClick,
+                isItemEnabled,
+                isWide,
+                onPlaySongs,
+                text,
+            )
+        }
 
         if (isVideoShelf) {
             val state = rememberCarouselState { shelf.items.size }
@@ -619,14 +680,7 @@ internal fun DefaultHomeShelf(
                     shelf,
                     onItemClick,
                     onSpeedDialItemLongClick,
-                    onSpeedDialItemSecondaryClick,
-                    onShowSurpriseMenu,
-                    onShowSurpriseSecondaryMenu,
-                    currentSongId,
-                    isPlaying,
                     isItemEnabled,
-                    isLandscape,
-                    speedDialSurpriseAtEndOfFirstPage,
                     isWide,
                 )
             }
@@ -664,6 +718,19 @@ internal fun DefaultHomeShelf(
                     isWide,
                 )
             }
+
+            HomeShelfStyle.TOP_MUSIC -> {
+                HomeTopMusicShelf(
+                    shelf,
+                    onItemClick,
+                    onItemLongClick,
+                    currentSongId,
+                    isPlaying,
+                    isItemEnabled,
+                    isWide,
+                    onPlaySongs,
+                )
+            }
         }
     }
 }
@@ -679,6 +746,7 @@ private fun HomeShelfHeader(
     isItemEnabled: (YTItem) -> Boolean,
     isWide: Boolean,
     onPlaySongs: ((List<SongItem>) -> Unit)?,
+    text: HomeContentText,
 ) {
     val songs = shelf.items.filterIsInstance<SongItem>().filter(isItemEnabled)
     val isLibraryAlbums = shelf.headerAction == HomeShelfHeaderAction.LIBRARY && shelf.browseId?.startsWith("FEmusic_library") == true
@@ -689,8 +757,11 @@ private fun HomeShelfHeader(
         isArtistEndpoint = shelf.headerArtistId != null,
         artworkSeed = shelf.headerArtistId.orEmpty(),
         modifier = Modifier.padding(horizontal = if (isWide) 24.dp else 16.dp),
+        seeAllLabel = text.seeAll,
         onClick =
-            if (shelf.items.isNotEmpty() || shelf.headerAction == HomeShelfHeaderAction.BROWSE || isLibraryAlbums) {
+            if (shelf.key != "speed_dial" &&
+                (shelf.items.isNotEmpty() || shelf.headerAction == HomeShelfHeaderAction.BROWSE || isLibraryAlbums)
+            ) {
                 when (shelf.headerNavigationAction(onLocalShelfClick != null)) {
                     HomeShelfHeaderAction.BROWSE -> {
                         shelf.browseId?.takeIf(String::isNotBlank)?.let { id ->
@@ -741,8 +812,11 @@ private fun HomeCarouselShelf(
     isItemEnabled: (YTItem) -> Boolean,
     isWide: Boolean = false,
 ) {
-    val imageSize = CarouselItemSize
-    val state = rememberCarouselState { shelf.items.size }
+    val displayShelf = if (shelf.key == "speed_dial") shelf.copy(items = shelf.items.take(4)) else shelf
+    val imageSize = if (displayShelf.key == "keep_listening") 176.dp else CarouselItemSize
+    // Home stays opaque for frame-time stability; liquid glass remains reserved for the mini-player.
+    val glass = false
+    val state = rememberCarouselState { displayShelf.items.size }
     DesktopHorizontalScrollControls(state) {
         // Material 3 1.13 defaults to one item per fling; keep momentum with snapping.
         val carouselFling = CarouselDefaults.multiBrowseFlingBehavior(state)
@@ -759,7 +833,7 @@ private fun HomeCarouselShelf(
                     .clip(RoundedCornerShape(CarouselItemCornerRadius))
                     .carouselScroll(state, carouselFling),
         ) { index ->
-            val item = shelf.items[index]
+            val item = displayShelf.items[index]
             CarouselItem(
                 item,
                 imageSize,
@@ -775,6 +849,7 @@ private fun HomeCarouselShelf(
                 isPlaying,
                 carouselItemDrawInfo,
                 Modifier.maskClip(carouselArtworkShape(item)),
+                glass = glass,
             )
         }
     }
@@ -796,13 +871,32 @@ private fun CarouselItem(
     isPlaying: State<Boolean>,
     carouselItemDrawInfo: CarouselItemDrawInfo? = null,
     artworkModifier: Modifier = Modifier,
+    glass: Boolean = false,
 ) {
     val playback by rememberItemPlayback(item.id, currentSongId, isPlaying)
-    Box((if (carouselItemDrawInfo == null) Modifier.width(itemWidth) else Modifier.fillMaxWidth()).clipToBounds()) {
+    val glassShape = RoundedCornerShape(16.dp)
+    Box(
+        (if (carouselItemDrawInfo == null) Modifier.width(itemWidth) else Modifier.fillMaxWidth())
+            .clipToBounds()
+            .then(
+                if (glass) {
+                    Modifier
+                        .clip(glassShape)
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.55f))
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                            glassShape,
+                        )
+                } else {
+                    Modifier
+                },
+            ),
+    ) {
         val enabled = !item.isUnavailable && isItemEnabled(item)
         YTGridItem(
             item = item,
-            subtitleOverride = homeCardSubtitle(item),
+            subtitleOverride = homeCardSubtitleLocalized(item),
             showDurationBadge = item is EpisodeItem,
             onClick = { onItemClick(item) },
             onLongClick = onItemLongClick?.let { handler -> { handler(item) } },
@@ -818,7 +912,7 @@ private fun CarouselItem(
             squareArtwork = carouselItemDrawInfo != null,
             artworkModifier = artworkModifier,
             carouselItemDrawInfo = carouselItemDrawInfo,
-            contentPadding = 0.dp,
+            contentPadding = if (glass) 10.dp else 0.dp,
             largeText = isWide,
             clickableMetadata = isWide && !LocalIsTv.current,
         )
@@ -952,38 +1046,106 @@ private fun HomeSpeedDialShelf(
     shelf: HomeShelf,
     onItemClick: (YTItem) -> Unit,
     onShowSpeedDialMenu: ((YTItem) -> Unit)?,
-    onShowSpeedDialSecondaryMenu: ((YTItem) -> Unit)?,
-    onShowSurpriseMenu: (() -> Unit)? = null,
-    onShowSurpriseSecondaryMenu: (() -> Unit)? = null,
-    currentSongId: State<String?>,
-    isPlaying: State<Boolean>,
     isItemEnabled: (YTItem) -> Boolean,
-    isLandscape: Boolean = false,
-    speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     isWide: Boolean = false,
 ) {
     val horizontalPadding = if (isWide) 24.dp else 16.dp
-    val gridState = rememberLazyGridState()
-    DesktopHorizontalScrollControls(gridState) {
-        SpeedDialGrid(
-            items = shelf.items,
-            pinnedIds = shelf.speedDialPinnedIds ?: emptyList(),
-            surprisePinned = shelf.speedDialSurprisePinned ?: false,
-            onItemClick = onItemClick,
-            onShowSpeedDialMenu = onShowSpeedDialMenu,
-            onShowSpeedDialSecondaryMenu = onShowSpeedDialSecondaryMenu,
-            onShowSurpriseMenu = onShowSurpriseMenu,
-            onShowSurpriseSecondaryMenu = onShowSurpriseSecondaryMenu,
-            currentSongId = currentSongId,
-            isPlaying = isPlaying,
-            isItemEnabled = isItemEnabled,
-            isLandscape = isLandscape,
-            surpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
-            modifier = if (isLandscape) Modifier else Modifier.padding(horizontal = horizontalPadding),
-            contentPadding = if (isLandscape) PaddingValues(horizontal = horizontalPadding) else PaddingValues(0.dp),
-            landscapeMaxItemSize = if (isWide) 170.dp else 136.dp,
-            gridState = gridState,
-        )
+    val columnSpacing = if (isWide) 12.dp else 10.dp
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = horizontalPadding),
+        verticalArrangement = Arrangement.spacedBy(columnSpacing),
+    ) {
+        shelf.items.take(4).chunked(2).forEach { rowItems ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(columnSpacing),
+            ) {
+                rowItems.forEach { item ->
+                    JumpBackInCard(
+                        item = item,
+                        onItemClick = onItemClick,
+                        onItemLongClick = onShowSpeedDialMenu,
+                        isItemEnabled = isItemEnabled,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                // A half-filled row keeps the two columns aligned with the rows above it.
+                if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/**
+ * One "Jump Back In" shortcut: artwork on the left, playlist name and track count on the right,
+ * inside a tonal container. It is a plain navigation shortcut, so it carries no play controls.
+ */
+@Composable
+private fun JumpBackInCard(
+    item: YTItem,
+    onItemClick: (YTItem) -> Unit,
+    onItemLongClick: ((YTItem) -> Unit)?,
+    isItemEnabled: (YTItem) -> Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val enabled = !item.isUnavailable && isItemEnabled(item)
+    val trackCount = (item as? PlaylistItem)?.songCount?.toIntOrNull()
+    Row(
+        modifier =
+            modifier
+                .height(60.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .combinedClickable(
+                    enabled = enabled,
+                    onClick = { onItemClick(item) },
+                    onLongClick = onItemLongClick?.let { handler -> { handler(item) } },
+                ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(60.dp).clipToBounds()) {
+            PlaylistCoverImage(
+                url = libraryArtwork(
+                    id = item.id,
+                    thumbnail = item.thumbnail,
+                    customThumbnail = (item as? PlaylistItem)?.customThumbnail,
+                ),
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(horizontal = 10.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val subtitle =
+                when {
+                    trackCount != null -> pluralStringResource(Res.plurals.song_count, trackCount, trackCount)
+                    else -> homeCardSubtitle(item)
+                }
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
 }
 
@@ -1106,21 +1268,231 @@ private fun HomeListShelf(
     isWide: Boolean = false,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 16.dp),
-        verticalArrangement = Arrangement.spacedBy(if (isWide) 8.dp else 4.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = if (isWide) 24.dp else 16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (isWide) 8.dp else 6.dp),
     ) {
-        shelf.items.forEach { item ->
-            HomeListItem(
-                item,
-                onItemClick,
-                onItemLongClick,
-                onArtistClick,
-                onAlbumClick,
-                onPlayAlbum,
-                currentSongId,
-                isPlaying,
-                isItemEnabled,
-                isWide,
+        shelf.items.forEachIndexed { _, item ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f)) {
+                    HomeListItem(
+                        item,
+                        onItemClick,
+                        onItemLongClick,
+                        onArtistClick,
+                        onAlbumClick,
+                        onPlayAlbum,
+                        currentSongId,
+                        isPlaying,
+                        isItemEnabled,
+                        isWide,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeTopMusicShelf(
+    shelf: HomeShelf,
+    onItemClick: (YTItem) -> Unit,
+    onItemLongClick: ((YTItem) -> Unit)?,
+    currentSongId: State<String?>,
+    isPlaying: State<Boolean>,
+    isItemEnabled: (YTItem) -> Boolean,
+    isWide: Boolean,
+    onPlaySongs: ((List<SongItem>) -> Unit)?,
+) {
+    val horizontalPadding = if (isWide) 24.dp else 16.dp
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = horizontalPadding),
+    ) {
+        TopMusicHeader(shelf, isItemEnabled, isWide, onPlaySongs)
+        Spacer(Modifier.height(10.dp))
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            shelf.items.forEachIndexed { index, item ->
+                TopMusicRow(
+                    index = index,
+                    item = item,
+                    onItemClick = onItemClick,
+                    onItemLongClick = onItemLongClick,
+                    currentSongId = currentSongId,
+                    isPlaying = isPlaying,
+                    isItemEnabled = isItemEnabled,
+                    isWide = isWide,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Header for the ranked weekly list. The pill states the time window the ranking covers, which is
+ * the only claim this shelf makes about the data; it is not a statistics badge.
+ */
+@Composable
+private fun TopMusicHeader(
+    shelf: HomeShelf,
+    isItemEnabled: (YTItem) -> Boolean,
+    isWide: Boolean,
+    onPlaySongs: ((List<SongItem>) -> Unit)?,
+) {
+    val songs = shelf.items.filterIsInstance<SongItem>().filter(isItemEnabled)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = shelf.title,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.headlineSmallEmphasized,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        shelf.label?.let { window ->
+            Box(
+                modifier =
+                    Modifier
+                        .clip(RoundedCornerShape(percent = 50))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    text = window,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        }
+        if (onPlaySongs != null && songs.isNotEmpty()) {
+            Spacer(Modifier.width(8.dp))
+            FilledTonalButton(
+                onClick = { onPlaySongs(songs) },
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                shapes = ButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    imageVector = MetrolistIcons.Default.PlayArrow,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = stringResource(Res.string.artist_play_all),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopMusicRow(
+    index: Int,
+    item: YTItem,
+    onItemClick: (YTItem) -> Unit,
+    onItemLongClick: ((YTItem) -> Unit)?,
+    currentSongId: State<String?>,
+    isPlaying: State<Boolean>,
+    isItemEnabled: (YTItem) -> Boolean,
+    isWide: Boolean,
+) {
+    val playback by rememberItemPlayback(item.id, currentSongId, isPlaying)
+    val enabled = !item.isUnavailable && isItemEnabled(item)
+    val song = item as? SongItem
+    val plays = song?.playCountText?.toIntOrNull()
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .combinedClickable(
+                    enabled = enabled,
+                    onClick = { onItemClick(item) },
+                    onLongClick = onItemLongClick?.let { handler -> { handler(item) } },
+                ).padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = (index + 1).toString(),
+            modifier = Modifier.width(20.dp),
+            color = if (playback.isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelLarge,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.width(8.dp))
+        Box(
+            Modifier
+                .size(44.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        ) {
+            AsyncImage(
+                url = item.displayThumbnailUrl,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = if (playback.isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val subtitle =
+                buildList {
+                    song?.artists?.joinToString { it.displayName }?.takeIf(String::isNotBlank)?.let(::add)
+                    plays?.takeIf { it > 0 }?.let { count -> add(pluralStringResource(Res.plurals.statistics_plays, count, count)) }
+                }.joinToString(" • ")
+            if (subtitle.isNotBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        IconButton(
+            onClick = { onItemClick(item) },
+            enabled = enabled,
+            modifier =
+                Modifier
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(percent = 50))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        ) {
+            Icon(
+                imageVector = MetrolistIcons.Default.PlayArrow,
+                contentDescription = stringResource(Res.string.play),
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(17.dp),
             )
         }
     }
@@ -1153,7 +1525,18 @@ private fun HomeListItem(
         isPlaying = playback.isPlaying,
         enabled = enabled,
         clickableMetadata = isWide && !LocalIsTv.current,
+        compactSongSubtitle = !isWide,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
     )
+}
+
+@Composable
+internal fun homeCardSubtitleLocalized(item: YTItem): String? {
+    val songCount = (item as? PlaylistItem)?.songCount?.toIntOrNull()
+    return when {
+        songCount != null -> pluralStringResource(Res.plurals.song_count, songCount, songCount)
+        else -> homeCardSubtitle(item)
+    }
 }
 
 internal fun homeCardSubtitle(item: YTItem): String? =

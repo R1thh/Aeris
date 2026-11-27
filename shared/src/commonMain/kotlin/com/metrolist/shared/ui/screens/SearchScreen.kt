@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -41,7 +43,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarValue
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
@@ -54,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -76,6 +78,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.remove_recent_search_action
+import com.metrolist.shared.generated.resources.search_exploration_badge
+import com.metrolist.shared.generated.resources.search_title
+import com.metrolist.shared.generated.resources.search_clear_all
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
@@ -84,6 +89,9 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.viewmodels.SearchViewModel
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import org.jetbrains.compose.resources.stringResource
 
 data class SearchScreenText(
@@ -140,6 +148,11 @@ fun SearchScreen(
         focusManager.clearFocus()
     }
 
+    // The bar floats over the content so the glass has something to refract. A Haze source is
+    // placed on the content column and the bar samples it, which is what makes the blur show the
+    // rows scrolling underneath instead of a flat scrim.
+    val hazeState = rememberHazeState()
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = Color.Transparent,
@@ -151,8 +164,126 @@ fun SearchScreen(
         ) {
             val isWide = maxWidth > 600.dp
 
-            Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (showSearchBar) {
+            // The lists reserve the bar's height as *content* padding rather than as a layout
+            // offset: the first row starts below the bar, but as you scroll the rows travel up
+            // underneath it, which is what the glass is sampling.
+            val barInset = if (showSearchBar && isQuerySubmitted) SearchBarReservedHeight else 0.dp
+            val contentPaddingWithBar =
+                PaddingValues(
+                    top = contentPadding.calculateTopPadding() + barInset,
+                    bottom = contentPadding.calculateBottomPadding(),
+                )
+
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .hazeSource(hazeState),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (!isQuerySubmitted) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().widthIn(max = 1400.dp).padding(horizontal = 20.dp, vertical = 18.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.search_exploration_badge),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                letterSpacing = 1.4.sp,
+                            )
+                            Text(
+                                text = stringResource(Res.string.search_title),
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            SearchBar(
+                                query = query,
+                                onQueryChange = onQueryChange,
+                                onSearch = onSearch,
+                                onClear = { onQueryChange("") },
+                                onBack = onBack,
+                                onMicrophoneClick = onMicrophoneClick,
+                                microphoneContentDescription = text.microphoneContentDescription,
+                                isQuerySubmitted = false,
+                                focusRequester = focusRequester,
+                                placeholder = text.searchPlaceholder,
+                                backLabel = text.back,
+                                clearLabel = text.clear,
+                                hazeState = null,
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                listOf(
+                                    null to text.contentText.filterAll,
+                                    SearchFilter.SONG to text.contentText.filterSongs,
+                                    SearchFilter.ARTIST to text.contentText.filterArtists,
+                                    SearchFilter.ALBUM to text.contentText.filterAlbums,
+                                    SearchFilter.FEATURED_PLAYLIST to text.contentText.filterPlaylists,
+                                ).forEach { (filter, label) ->
+                                    val selected = uiState.selectedFilter == filter
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(CircleShape)
+                                            .background(if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceContainerHigh)
+                                            .clickable { onFilterSelected(filter) }
+                                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            color = if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    SearchContent(
+                        uiState = uiState,
+                        text = text.contentText,
+                        onItemClick = {
+                            dismissKeyboard()
+                            onItemClick(it)
+                        },
+                        onVideoItemClick = {
+                            dismissKeyboard()
+                            onVideoItemClick(it)
+                        },
+                        onItemLongClick = onItemLongClick,
+                        onSongSave = onSongSave,
+                        onHistoryItemClick = {
+                            dismissKeyboard()
+                            onHistoryItemClick(it)
+                        },
+                        onHistoryItemInsert = onHistoryItemInsert,
+                        onClearHistory = onClearHistory,
+                        onFilterSelected = onFilterSelected,
+                        onLoadMore = onLoadMore,
+                        onRetryLoadMore = onRetryLoadMore,
+                        onRemoveHistoryItem = onRemoveHistoryItem,
+                        onRemoveRecentItem = onRemoveRecentItem,
+                        onClearRecentItems = onClearRecentItems,
+                        currentSongId = currentSongId,
+                        isPlaying = isPlaying,
+                        onArtistClick = onArtistClick,
+                        onAlbumClick = onAlbumClick,
+                        onShuffleClick = onShuffleClick,
+                        onMixClick = onMixClick,
+                        itemContainer = itemContainer,
+                        contentPadding = contentPaddingWithBar,
+                        modifier = Modifier.weight(1f),
+                        onAlbumPlay = onAlbumPlay,
+                    )
+                }
+
+                if (showSearchBar && isQuerySubmitted) {
                     Box(
                         modifier = Modifier.fillMaxWidth().padding(end = searchBarEndPadding),
                         contentAlignment = Alignment.TopCenter,
@@ -171,51 +302,23 @@ fun SearchScreen(
                                 placeholder = text.searchPlaceholder,
                                 backLabel = text.back,
                                 clearLabel = text.clear,
+                                hazeState = hazeState,
                             )
                         }
                     }
                 }
-
-                SearchContent(
-                    uiState = uiState,
-                    text = text.contentText,
-                    onItemClick = {
-                        dismissKeyboard()
-                        onItemClick(it)
-                    },
-                    onVideoItemClick = {
-                        dismissKeyboard()
-                        onVideoItemClick(it)
-                    },
-                    onItemLongClick = onItemLongClick,
-                    onSongSave = onSongSave,
-                    onHistoryItemClick = {
-                        dismissKeyboard()
-                        onHistoryItemClick(it)
-                    },
-                    onHistoryItemInsert = onHistoryItemInsert,
-                    onClearHistory = onClearHistory,
-                    onFilterSelected = onFilterSelected,
-                    onLoadMore = onLoadMore,
-                    onRetryLoadMore = onRetryLoadMore,
-                    onRemoveHistoryItem = onRemoveHistoryItem,
-                    onRemoveRecentItem = onRemoveRecentItem,
-                    onClearRecentItems = onClearRecentItems,
-                    currentSongId = currentSongId,
-                    isPlaying = isPlaying,
-                    onArtistClick = onArtistClick,
-                    onAlbumClick = onAlbumClick,
-                    onShuffleClick = onShuffleClick,
-                    onMixClick = onMixClick,
-                    itemContainer = itemContainer,
-                    contentPadding = contentPadding,
-                    modifier = Modifier.weight(1f),
-                    onAlbumPlay = onAlbumPlay,
-                )
             }
         }
     }
 }
+
+/**
+ * Height the content reserves at the top for the floating search bar.
+ *
+ * The bar is 56dp tall with 2dp of vertical padding, so content starts just below it while
+ * still scrolling underneath the glass.
+ */
+private val SearchBarReservedHeight: Dp = 60.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -236,6 +339,7 @@ fun SearchBar(
     history: List<String> = emptyList(),
     onHistoryItemClick: (String) -> Unit = {},
     onRemoveHistoryItem: (String) -> Unit = {},
+    hazeState: HazeState? = null,
 ) {
     val isTv = LocalIsTv.current
     val textFieldState = rememberTextFieldState(initialText = query)
@@ -266,71 +370,54 @@ fun SearchBar(
     BoxWithConstraints(
         modifier =
             modifier
-                .padding(horizontal = 16.dp, vertical = 2.dp),
+                .padding(horizontal = 8.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
         val isWide = maxWidth > 480.dp
 
         if (!isWide && !isTv) {
-            val searchBarColors =
+            // Flat grey pill: the haze glass sampled an empty backdrop on device and rendered the
+            // bar invisible, so the fill is painted directly instead.
+            val glassShape = RoundedCornerShape(percent = 50)
+            val searchSurface = Color(0xFF333333)
+            val inputFieldColors =
                 SearchBarDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = searchSurface,
                 )
-            Surface(
-                shape = SearchBarDefaults.inputFieldShape,
-                content = {
-                    SearchBarDefaults.InputField(
-                        textFieldState = textFieldState,
-                        searchBarState = searchBarState,
-                        onSearch = submitSearch,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequester),
-                        placeholder = { Text(text = placeholder, maxLines = 1, overflow = TextOverflow.Clip) },
-                        leadingIcon = {
-                            if (isQuerySubmitted) {
-                                IconButton(onClick = onBack, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
-                                    Icon(
-                                        imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = backLabel,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                }
-                            } else {
+
+            SearchBarDefaults.InputField(
+                textFieldState = textFieldState,
+                searchBarState = searchBarState,
+                onSearch = submitSearch,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(glassShape)
+                        .background(searchSurface, glassShape)
+                        .focusRequester(focusRequester),
+                placeholder = { Text(text = placeholder, maxLines = 1, overflow = TextOverflow.Clip) },
+                leadingIcon =
+                    if (isQuerySubmitted) {
+                        {
+                            IconButton(onClick = onBack, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Default.Search,
-                                    contentDescription = null,
+                                    imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = backLabel,
                                     modifier = Modifier.size(24.dp),
                                 )
                             }
-                        },
-                        trailingIcon = {
-                            if (query.isNotEmpty()) {
-                                IconButton(onClick = onClear, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
-                                    Icon(imageVector = MetrolistIcons.Default.Clear, contentDescription = clearLabel)
-                                }
-                            } else if (onMicrophoneClick != null) {
-                                IconButton(
-                                    onClick = onMicrophoneClick,
-                                    modifier = Modifier.size(48.dp),
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    Icon(
-                                        imageVector = MetrolistIcons.Rounded.Mic,
-                                        contentDescription = microphoneContentDescription,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                }
-                            }
-                        },
-                        colors = searchBarColors.inputFieldColors,
-                    )
+                        }
+                    } else {
+                        null
+                    },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = onClear, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
+                            Icon(imageVector = MetrolistIcons.Default.Clear, contentDescription = clearLabel)
+                        }
+                    }
                 },
-                modifier = Modifier.fillMaxWidth(),
-                color = searchBarColors.containerColor,
-                tonalElevation = 0.dp,
-                shadowElevation = 0.dp,
+                colors = inputFieldColors.inputFieldColors,
             )
         } else {
             val barHeight = if (isTv) 48.dp else 40.dp

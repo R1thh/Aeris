@@ -110,6 +110,30 @@ fun PlayerSheetSurface(
     }
 }
 
+/**
+ * Marks this node as the collapsed container the sheet morphs out of: reports its bounds and the
+ * pill styling, so [BottomSheet] can clip the expanding player to it instead of sliding a plain
+ * full-width sheet up. A plain surface (not [PlayerSheetSurface]) is fine - this only measures.
+ */
+@Composable
+fun Modifier.playerSheetMorphTarget(
+    color: Color,
+    cornerRadius: Dp,
+): Modifier {
+    val container = LocalPlayerSheetContainer.current ?: return this
+    SideEffect {
+        container.style = PlayerSheetContainerStyle(color, cornerRadius, expressive = false, elevation = 0.dp, border = null)
+    }
+    return onGloballyPositioned { child ->
+        val parent = container.coordinates?.takeIf { it.isAttached } ?: return@onGloballyPositioned
+        container.bounds =
+            Rect(
+                parent.localPositionOf(child, Offset.Zero),
+                parent.localPositionOf(child, Offset(child.size.width.toFloat(), child.size.height.toFloat())),
+            )
+    }
+}
+
 internal fun playerSheetBounds(
     collapsed: Rect,
     expanded: Size,

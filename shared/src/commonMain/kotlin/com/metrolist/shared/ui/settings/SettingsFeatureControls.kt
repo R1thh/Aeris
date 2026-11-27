@@ -360,8 +360,8 @@ internal fun ThemeModePreview(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(8.dp)
-    val light = Color(0xFFF4F1EC)
-    val dark = Color(0xFF292725)
+    val light = Color(0xFFF4F4F4)
+    val dark = Color(0xFF292929)
     Row(modifier.width(72.dp).height(32.dp).clip(shape)) {
         when (mode) {
             ThemeMode.AUTO -> {
@@ -589,8 +589,8 @@ fun SettingsMainSwitch(
             modifier
                 .fillMaxWidth()
                 .height(height)
-                .clip(CircleShape)
-                .background(if (checked) colors.primaryContainer else colors.settingsRowContainerColor())
+                .clip(RoundedCornerShape(24.dp))
+                .background(if (checked) colors.primaryContainer else Color(0xFF1B1B1B))
                 .focusOutline(CircleShape)
                 .toggleable(
                     value = checked,

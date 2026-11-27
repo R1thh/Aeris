@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-tertiary-fixed-variant": "#5e4029", "on-tertiary": "#452a15", "surface-variant": "#30353b", "tertiary": "#eabe9f", "surface-container": "#1b2026", "on-error-container": "#ffdad6", "outline-variant": "#42484b", "surface-bright": "#353a40", "inverse-surface": "#dee3eb", "on-surface-variant": "#c2c7cb", "primary-fixed-dim": "#aecbda", "secondary-fixed": "#d4e6ea", "on-secondary": "#233336", "secondary": "#b8cace", "on-primary-fixed-variant": "#2f4a57", "on-background": "#dee3eb", "on-tertiary-container": "#51351e", "on-secondary-fixed-variant": "#3a494d", "primary-fixed": "#cae7f7", "primary-container": "#8da9b8", "tertiary-fixed-dim": "#eabe9f", "surface-container-highest": "#30353b", "on-secondary-container": "#aabbbf", "surface-container-high": "#252a31", "on-primary-container": "#233e4b", "on-primary-fixed": "#001f2a", "outline": "#8c9195", "surface-container-low": "#171c22", "error-container": "#93000a", "on-tertiary-fixed": "#2d1604", "inverse-on-surface": "#2c3137", "inverse-primary": "#476270", "on-primary": "#183440", "on-surface": "#dee3eb", "tertiary-fixed": "#ffdcc4", "on-secondary-fixed": "#0e1e21", "surface-dim": "#0f1419", "secondary-container": "#3c4c4f", "on-error": "#690005", "tertiary-container": "#c69d80", "surface-container-lowest": "#0a0f14", "error": "#ffb4ab", "secondary-fixed-dim": "#b8cace", "background": "#0f1419", "primary": "#aecbda", "surface": "#0f1419", "surface-tint": "#aecbda" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "space-2xl": "3rem", "margin-tablet": "2rem", "margin-desktop": "3rem", "space-lg": "1.5rem", "gutter": "1rem", "space-xl": "2rem", "gutter-tablet": "1.5rem", "margin": "1.25rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "gutter-desktop": "2rem", "space-md": "1rem" }, fontFamily: { "title-md": ["Inter"], "body-sm": ["Inter"], "headline-md": ["Plus Jakarta Sans"], "label-md": ["Inter"], "headline-lg": ["Plus Jakarta Sans"], "body-md": ["Inter"], "label-sm": ["Inter"], "headline-xl": ["Plus Jakarta Sans"], "headline-xl-mobile": ["Plus Jakarta Sans"], "body-lg": ["Inter"] }, fontSize: { "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "500" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "500" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-xl-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#0f1419;color:#dee3eb;}body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-40 bg-surface-container-low/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.25)]"><div class="pt-safe"><div class="h-6 px-margin flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm"><span class="font-medium tracking-tight text-on-surface">9:41</span><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span><span class="material-symbols-outlined text-[16px]">wifi</span><span class="material-symbols-outlined text-[18px]">battery_full</span></div></div><div class="h-14 px-margin flex items-center justify-between"><div class="flex items-center gap-space-md min-w-0"><img alt="AERIS Logo" class="h-8 w-auto object-contain shrink-0 cursor-pointer" id="header-logo" src="https://lh3.googleusercontent.com/aida/ALJJyrByQfQz7x21706Ute3t1ThBARPKhGsuVQ2voZThb0a6R2Bsc-kNb-lMbjV65i2HWpIjRZQASy7Qf_VUjOuW1AM1N1T4hwD5y-9en4cbCs3iuez0y9VS9GkbepBdGfhE8zS3X6Ox7M_Kb8DXs5vzPOHvVu3HJqfpzUrBsg_sZSPAhdxGZOP2Vc6495jn5M3YnHExXn2eqkGnvo0XauxQ8MzqpGYeQfTtOMrLvNQMLv4"/><div class="flex flex-col truncate"><span class="font-label-sm text-label-sm text-primary tracking-widest uppercase">AERIS</span><h1 class="font-headline-md text-headline-md text-on-surface truncate leading-none">Search</h1></div></div><div class="flex items-center gap-space-sm shrink-0"><button aria-label="Notifications" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[22px]">notifications</span></button><a class="w-11 h-11 flex items-center justify-center shrink-0 cursor-pointer" data-path="profile" id="header-profile-btn" role="button"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-outline-variant hover:ring-primary transition-all" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJcYOOAoSfYvkVHKA_ny4SC_c_wWbgo-5HZlMS9HRkSCKcizuBEmu63s56QEiBjVpDZIIWZp9N2Ndbgqvrc-1siR4TFZb9ozW0pT4kqemo4T64eq8PvR8Qucn6orwpUhfz2_IrnpXlYOV1Vb3Z0n1EPkrM-mYgR6Dc6smWQJ7UViOenvAEElVDrF_f-ccduASWXyjH-XR24GtgwwQMwz1C4115oGa_PVfzekkxTSA"/></a></div></div></div></header><main class="flex-1 flex flex-col relative w-full px-margin pt-20 pb-36 bg-surface"><div class="flex flex-col w-full gap-space-lg animate-aeris-fade">
+<!-- Interactive Search Input Dock -->
+<div class="relative w-full">
+<div class="flex items-center w-full h-14 bg-surface-container rounded-full px-space-md shadow-sm transition-all focus-within:bg-surface-container-high focus-within:shadow-[0_4px_20px_rgba(0,0,0,0.35)]">
+<span class="material-symbols-outlined text-primary text-[24px] shrink-0 mr-space-sm select-none">search</span>
+<input aria-label="Search audio library" class="w-full bg-transparent border-0 outline-none text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md" id="aeris-search-input" placeholder="Artists, songs, albums, or podcasts..." type="text"/>
+<button aria-label="Clear query" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-all opacity-0 pointer-events-none" id="aeris-clear-btn">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+<button aria-label="Voice Search" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary active:scale-95 transition-all ml-space-xs" id="aeris-voice-btn">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+</button>
+</div>
+</div>
+<!-- Recent Searches Module -->
+<section class="flex flex-col gap-space-sm" id="recent-searches-section">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">history</span>
+<h2 class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Recent Searches</h2>
+</div>
+<button class="font-label-sm text-label-sm text-primary hover:text-primary-fixed transition-colors py-1 px-2 rounded-full cursor-pointer" id="clear-all-recents">
+        Clear all
+      </button>
+</div>
+<!-- Scrollable Pills -->
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar py-1 -mx-margin px-margin">
+<div class="recent-pill group shrink-0 flex items-center gap-space-xs bg-surface-container rounded-full pl-3 pr-2 py-1.5 transition-all hover:bg-surface-container-high active:scale-95 cursor-pointer">
+<span class="font-body-sm text-body-sm text-on-surface">Cilvaringz</span>
+<button aria-label="Remove search" class="pill-remove text-on-surface-variant hover:text-on-surface flex items-center justify-center w-5 h-5 rounded-full">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+<div class="recent-pill group shrink-0 flex items-center gap-space-xs bg-surface-container rounded-full pl-3 pr-2 py-1.5 transition-all hover:bg-surface-container-high active:scale-95 cursor-pointer">
+<span class="font-body-sm text-body-sm text-on-surface">Ambient Techno</span>
+<button aria-label="Remove search" class="pill-remove text-on-surface-variant hover:text-on-surface flex items-center justify-center w-5 h-5 rounded-full">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+<div class="recent-pill group shrink-0 flex items-center gap-space-xs bg-surface-container rounded-full pl-3 pr-2 py-1.5 transition-all hover:bg-surface-container-high active:scale-95 cursor-pointer">
+<span class="font-body-sm text-body-sm text-on-surface">Nils Frahm</span>
+<button aria-label="Remove search" class="pill-remove text-on-surface-variant hover:text-on-surface flex items-center justify-center w-5 h-5 rounded-full">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+<div class="recent-pill group shrink-0 flex items-center gap-space-xs bg-surface-container rounded-full pl-3 pr-2 py-1.5 transition-all hover:bg-surface-container-high active:scale-95 cursor-pointer">
+<span class="font-body-sm text-body-sm text-on-surface">Ólafur Arnalds</span>
+<button aria-label="Remove search" class="pill-remove text-on-surface-variant hover:text-on-surface flex items-center justify-center w-5 h-5 rounded-full">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Trending Tags Horizon -->
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">trending_up</span>
+<h2 class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Trending In The Vault</h2>
+</div>
+<div class="flex flex-wrap gap-space-xs">
+<button class="trending-tag-btn flex items-center gap-1.5 bg-surface-container-low hover:bg-surface-container px-3 py-1.5 rounded-full transition-colors active:scale-95 cursor-pointer" data-tag="Spatial Lo-Fi">
+<span class="font-label-sm text-label-sm text-primary">#1</span>
+<span class="font-body-sm text-body-sm text-on-surface">Spatial Lo-Fi</span>
+<span class="material-symbols-outlined text-[14px] text-primary">north_east</span>
+</button>
+<button class="trending-tag-btn flex items-center gap-1.5 bg-surface-container-low hover:bg-surface-container px-3 py-1.5 rounded-full transition-colors active:scale-95 cursor-pointer" data-tag="Neo-Acoustic Strings">
+<span class="font-label-sm text-label-sm text-primary">#2</span>
+<span class="font-body-sm text-body-sm text-on-surface">Neo-Acoustic Strings</span>
+<span class="material-symbols-outlined text-[14px] text-primary">north_east</span>
+</button>
+<button class="trending-tag-btn flex items-center gap-1.5 bg-surface-container-low hover:bg-surface-container px-3 py-1.5 rounded-full transition-colors active:scale-95 cursor-pointer" data-tag="Modular Synthesis">
+<span class="font-label-sm text-label-sm text-primary">#3</span>
+<span class="font-body-sm text-body-sm text-on-surface">Modular Synthesis</span>
+<span class="material-symbols-outlined text-[14px] text-primary">north_east</span>
+</button>
+<button class="trending-tag-btn flex items-center gap-1.5 bg-surface-container-low hover:bg-surface-container px-3 py-1.5 rounded-full transition-colors active:scale-95 cursor-pointer" data-tag="Nordic Noir">
+<span class="font-label-sm text-label-sm text-primary">#4</span>
+<span class="font-body-sm text-body-sm text-on-surface">Nordic Noir</span>
+<span class="material-symbols-outlined text-[14px] text-primary">north_east</span>
+</button>
+</div>
+</section>
+<!-- Top Hits / Curated Preview -->
+<section class="flex flex-col gap-space-sm pt-space-xs" id="top-hits-section">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-on-surface" id="top-hits-heading">Top Audio Hits</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="top-hits-sub">FLAC 96kHz/24-bit</span>
+</div>
+<div class="flex flex-col gap-space-xs" id="song-rows-container">
+<!-- Song Row 1 (Reverie) -->
+<div class="song-card-row group relative flex items-center justify-between p-2 rounded-DEFAULT bg-surface-container hover:bg-surface-container-high transition-all active:scale-[0.99] cursor-pointer" data-artist="Kiasmos • Blurred" data-duration="4:12" data-img="https://lh3.googleusercontent.com/aida-public/AB6AXuCUk4zI8MWDEen1Z4G_nOCofTm9DvkVx5biPbVCXGHnIRnMDpG2agHMF3h7AR6BmYoqv9ZNdrZ_Yfjcbvx0Hc02UNWO2ith27UnJf6pHRBXprbwAiSykQ-prQMb8oAdlvSSqTbk5fo3Gp-3LR5vPiQlfClFSSV5udco5VGfjiaCRqxflroJUzri59Mz2rL4HVsj8irR_0H2dit1gFNbmYxSrepIZHHqPtR5eiGZDzg" data-quality="HI-RES" data-title="Reverie">
+<div class="flex items-center gap-space-sm min-w-0 flex-1">
+<div class="relative w-12 h-12 rounded-DEFAULT overflow-hidden shrink-0 shadow-md">
+<img class="w-full h-full object-cover song-row-cover" data-alt="Minimalist architectural album cover with deep indigo and muted slate geometry, atmospheric low lighting, tactile acoustic foam texture, contemporary neo-classical music album aesthetics." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUk4zI8MWDEen1Z4G_nOCofTm9DvkVx5biPbVCXGHnIRnMDpG2agHMF3h7AR6BmYoqv9ZNdrZ_Yfjcbvx0Hc02UNWO2ith27UnJf6pHRBXprbwAiSykQ-prQMb8oAdlvSSqTbk5fo3Gp-3LR5vPiQlfClFSSV5udco5VGfjiaCRqxflroJUzri59Mz2rL4HVsj8irR_0H2dit1gFNbmYxSrepIZHHqPtR5eiGZDzg"/>
+<div class="song-eq-badge absolute inset-0 bg-surface-container-lowest/40 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[20px] song-eq-icon">graphic_eq</span>
+</div>
+</div>
+<div class="flex flex-col min-w-0 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="song-title font-title-md text-title-md text-primary truncate">Reverie</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-variant font-label-sm text-[10px] leading-tight text-primary font-medium tracking-wider">HI-RES</span>
+</div>
+<span class="song-artist font-body-sm text-body-sm text-on-surface-variant truncate">Kiasmos • Blurred</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums mr-1">4:12</span>
+<button aria-label="More options" class="song-more-btn w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Song Row 2 (Says) -->
+<div class="song-card-row group relative flex items-center justify-between p-2 rounded-DEFAULT bg-surface-container hover:bg-surface-container-high transition-all active:scale-[0.99] cursor-pointer" data-artist="Nils Frahm • Spaces" data-duration="8:18" data-img="https://lh3.googleusercontent.com/aida-public/AB6AXuB4wPvBRSX6OUwiz5HU1kmSWLFMwvXVhftAjBdRMgpp6-2r5ux2_jSKDaxkbrquIKTjYCvwvahI88Rp0WnilEma0yOUemuP6WeFMKf0EglE6GrCS-3eI7TrEScf8P96dKw2xry7mPre_A49zH1rjIDiiMZRAvlyaoo0tZVReyjNOyfC5sK5sD-LFr1SMUkh6kIvpDt_-tdSJroEQ-rOA5YcPUK756SmXWBfyKAHKJ0" data-quality="MASTER" data-title="Says">
+<div class="flex items-center gap-space-sm min-w-0 flex-1">
+<div class="relative w-12 h-12 rounded-DEFAULT overflow-hidden shrink-0 shadow-md">
+<img class="w-full h-full object-cover song-row-cover" data-alt="Abstract organic soundwave visualization printed on brushed slate metal with subtle gold and ice-blue reflections, high fidelity audiophile presentation." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4wPvBRSX6OUwiz5HU1kmSWLFMwvXVhftAjBdRMgpp6-2r5ux2_jSKDaxkbrquIKTjYCvwvahI88Rp0WnilEma0yOUemuP6WeFMKf0EglE6GrCS-3eI7TrEScf8P96dKw2xry7mPre_A49zH1rjIDiiMZRAvlyaoo0tZVReyjNOyfC5sK5sD-LFr1SMUkh6kIvpDt_-tdSJroEQ-rOA5YcPUK756SmXWBfyKAHKJ0"/>
+<div class="song-eq-badge absolute inset-0 bg-surface-container-lowest/40 flex items-center justify-center hidden">
+<span class="material-symbols-outlined text-primary text-[20px] song-eq-icon">graphic_eq</span>
+</div>
+</div>
+<div class="flex flex-col min-w-0 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="song-title font-title-md text-title-md text-on-surface truncate">Says</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-variant font-label-sm text-[10px] leading-tight text-secondary font-medium tracking-wider">MASTER</span>
+</div>
+<span class="song-artist font-body-sm text-body-sm text-on-surface-variant truncate">Nils Frahm • Spaces</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums mr-1">8:18</span>
+<button aria-label="More options" class="song-more-btn w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Song Row 3 (Particles) -->
+<div class="song-card-row group relative flex items-center justify-between p-2 rounded-DEFAULT bg-surface-container hover:bg-surface-container-high transition-all active:scale-[0.99] cursor-pointer" data-artist="Ólafur Arnalds • Island Songs" data-duration="3:58" data-img="https://lh3.googleusercontent.com/aida-public/AB6AXuC0PkVbGkanpU1ecmFyapAl7mJ1NYVKqgALmG_HrPqXrlO8XipIOQQPhRcQk5ezQ-2-wRA-f9hWu9g1xbcqXyvtmcTfEakiwwOGJNpY9JSPdjrwGmg9tzdhFKXHcYfFS4V9mAyBOJ9xxIwoTmcEmpp-wHheA7hjg-sv_dXmwRMsvh28jKt5n6oAbMED1DV-oNQNhpF87d8WFyQ4y3iAOlvONs8SU9OSW7pBWFQaFdM" data-quality="HI-RES" data-title="Particles">
+<div class="flex items-center gap-space-sm min-w-0 flex-1">
+<div class="relative w-12 h-12 rounded-DEFAULT overflow-hidden shrink-0 shadow-md">
+<img class="w-full h-full object-cover song-row-cover" data-alt="Muted Icelandic misty fjords viewed through dark architectural glass, damp moody atmosphere with dark basalt stone textures and gentle morning fog." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0PkVbGkanpU1ecmFyapAl7mJ1NYVKqgALmG_HrPqXrlO8XipIOQQPhRcQk5ezQ-2-wRA-f9hWu9g1xbcqXyvtmcTfEakiwwOGJNpY9JSPdjrwGmg9tzdhFKXHcYfFS4V9mAyBOJ9xxIwoTmcEmpp-wHheA7hjg-sv_dXmwRMsvh28jKt5n6oAbMED1DV-oNQNhpF87d8WFyQ4y3iAOlvONs8SU9OSW7pBWFQaFdM"/>
+<div class="song-eq-badge absolute inset-0 bg-surface-container-lowest/40 flex items-center justify-center hidden">
+<span class="material-symbols-outlined text-primary text-[20px] song-eq-icon">graphic_eq</span>
+</div>
+</div>
+<div class="flex flex-col min-w-0 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="song-title font-title-md text-title-md text-on-surface truncate">Particles</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-variant font-label-sm text-[10px] leading-tight text-primary font-medium tracking-wider">HI-RES</span>
+</div>
+<span class="song-artist font-body-sm text-body-sm text-on-surface-variant truncate">Ólafur Arnalds • Island Songs</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums mr-1">3:58</span>
+<button aria-label="More options" class="song-more-btn w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface active:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Browse Sonic Categories (Bento 2-Col Grid) -->
+<section class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-on-surface">Browse Soundscapes</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">8 Moods</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm"><!-- Card 1: Ambient & Chill -->
+<div class="soundscape-card group relative overflow-hidden rounded-DEFAULT bg-surface-container h-28 p-3 flex flex-col justify-between shadow-sm cursor-pointer" data-category="Ambient &amp; Chill">
+<div class="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent pointer-events-none"></div>
+<div class="flex justify-between items-start z-10">
+<span class="font-title-md text-title-md text-on-surface leading-tight font-semibold">Ambient<br/>&amp; Chill</span>
+<span class="material-symbols-outlined text-primary text-[22px] opacity-80 group-hover:scale-110 transition-transform duration-200">water_drop</span>
+</div>
+<div class="flex items-center justify-between z-10">
+<span class="font-label-sm text-label-sm text-on-surface-variant">340 Tracks</span>
+<span class="w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant group-hover:text-primary group-hover:translate-x-0.5 transition-all duration-200">
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</span>
+</div>
+</div>
+<!-- Card 2: Modern Classical -->
+<div class="soundscape-card group relative overflow-hidden rounded-DEFAULT bg-surface-container h-28 p-3 flex flex-col justify-between shadow-sm cursor-pointer" data-category="Modern Classical">
+<div class="absolute inset-0 bg-gradient-to-br from-tertiary/10 via-transparent to-transparent pointer-events-none"></div>
+<div class="flex justify-between items-start z-10">
+<span class="font-title-md text-title-md text-on-surface leading-tight font-semibold">Modern<br/>Classical</span>
+<span class="material-symbols-outlined text-tertiary text-[22px] opacity-80 group-hover:scale-110 transition-transform duration-200">piano</span>
+</div>
+<div class="flex items-center justify-between z-10">
+<span class="font-label-sm text-label-sm text-on-surface-variant">192 Tracks</span>
+<span class="w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant group-hover:text-tertiary group-hover:translate-x-0.5 transition-all duration-200">
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</span>
+</div>
+</div>
+<!-- Card 3: Deep Electronic -->
+<div class="soundscape-card group relative overflow-hidden rounded-DEFAULT bg-surface-container h-28 p-3 flex flex-col justify-between shadow-sm cursor-pointer" data-category="Deep Electronic">
+<div class="absolute inset-0 bg-gradient-to-br from-secondary/15 via-transparent to-transparent pointer-events-none"></div>
+<div class="flex justify-between items-start z-10">
+<span class="font-title-md text-title-md text-on-surface leading-tight font-semibold">Deep<br/>Electronic</span>
+<span class="material-symbols-outlined text-secondary text-[22px] opacity-80 group-hover:scale-110 transition-transform duration-200">tune</span>
+</div>
+<div class="flex items-center justify-between z-10">
+<span class="font-label-sm text-label-sm text-on-surface-variant">428 Tracks</span>
+<span class="w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant group-hover:text-secondary group-hover:translate-x-0.5 transition-all duration-200">
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</span>
+</div>
+</div>
+<!-- Card 4: Nordic Noir -->
+<div class="soundscape-card group relative overflow-hidden rounded-DEFAULT bg-surface-container h-28 p-3 flex flex-col justify-between shadow-sm cursor-pointer" data-category="Nordic Noir">
+<div class="absolute inset-0 bg-gradient-to-br from-primary-fixed-dim/15 via-transparent to-transparent pointer-events-none"></div>
+<div class="flex justify-between items-start z-10">
+<span class="font-title-md text-title-md text-on-surface leading-tight font-semibold">Nordic<br/>Noir</span>
+<span class="material-symbols-outlined text-primary-fixed-dim text-[22px] opacity-80 group-hover:scale-110 transition-transform duration-200">cloud</span>
+</div>
+<div class="flex items-center justify-between z-10">
+<span class="font-label-sm text-label-sm text-on-surface-variant">115 Tracks</span>
+<span class="w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant group-hover:text-primary group-hover:translate-x-0.5 transition-all duration-200">
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</span>
+</div>
+</div>
+<!-- Card 5: Lo-Fi Beats -->
+<div class="soundscape-card group relative overflow-hidden rounded-DEFAULT bg-surface-container h-28 p-3 flex flex-col justify-between shadow-sm cursor-pointer" data-category="Lo-Fi Beats">
+<div class="absolute inset-0 bg-gradient-to-br from-tertiary-container/20 via-transparent to-transparent pointer-events-none"></div>
+<div class="flex justify-between items-start z-10">
+<span class="font-title-md text-title-md text-on-surface leading-tight font-semibold">Lo-Fi<br/>Beats</span>
+<span class="material-symbols-outlined text-tertiary text-[22px] opacity-80 group-hover:scale-110 transition-transform duration-200">radio</span>
+</div>
+<div class="flex items-center justify-between z-10">
+<span class="font-label-sm text-label-sm text-on-surface-variant">510 Tracks</span>
+<span class="w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant group-hover:text-tertiary group-hover:translate-x-0.5 transition-all duration-200">
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</span>
+</div>
+</div>
+<!-- Card 6: Acoustic Sessions -->
+<div class="soundscape-card group relative overflow-hidden rounded-DEFAULT bg-surface-container h-28 p-3 flex flex-col justify-between shadow-sm cursor-pointer" data-category="Acoustic Sessions">
+<div class="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent pointer-events-none"></div>
+<div class="flex justify-between items-start z-10">
+<span class="font-title-md text-title-md text-on-surface leading-tight font-semibold">Acoustic<br/>Sessions</span>
+<span class="material-symbols-outlined text-primary text-[22px] opacity-80 group-hover:scale-110 transition-transform duration-200">graphic_eq</span>
+</div>
+<div class="flex items-center justify-between z-10">
+<span class="font-label-sm text-label-sm text-on-surface-variant">208 Tracks</span>
+<span class="w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant group-hover:text-primary group-hover:translate-x-0.5 transition-all duration-200">
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</span>
+</div>
+</div>
+<!-- Card 7: Focus & Flow -->
+<div class="soundscape-card group relative overflow-hidden rounded-DEFAULT bg-surface-container h-28 p-3 flex flex-col justify-between shadow-sm cursor-pointer" data-category="Focus &amp; Flow">
+<div class="absolute inset-0 bg-gradient-to-br from-secondary/15 via-transparent to-transparent pointer-events-none"></div>
+<div class="flex justify-between items-start z-10">
+<span class="font-title-md text-title-md text-on-surface leading-tight font-semibold">Focus &amp;<br/>Flow</span>
+<span class="material-symbols-outlined text-secondary text-[22px] opacity-80 group-hover:scale-110 transition-transform duration-200">all_inclusive</span>
+</div>
+<div class="flex items-center justify-between z-10">
+<span class="font-label-sm text-label-sm text-on-surface-variant">164 Tracks</span>
+<span class="w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant group-hover:text-secondary group-hover:translate-x-0.5 transition-all duration-200">
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</span>
+</div>
+</div>
+<!-- Card 8: Soundtracks -->
+<div class="soundscape-card group relative overflow-hidden rounded-DEFAULT bg-surface-container h-28 p-3 flex flex-col justify-between shadow-sm cursor-pointer" data-category="Cinematic Scores">
+<div class="absolute inset-0 bg-gradient-to-br from-primary-fixed-dim/20 via-transparent to-transparent pointer-events-none"></div>
+<div class="flex justify-between items-start z-10">
+<span class="font-title-md text-title-md text-on-surface leading-tight font-semibold">Cinematic<br/>Scores</span>
+<span class="material-symbols-outlined text-primary text-[22px] opacity-80 group-hover:scale-110 transition-transform duration-200">movie</span>
+</div>
+<div class="flex items-center justify-between z-10">
+<span class="font-label-sm text-label-sm text-on-surface-variant">275 Tracks</span>
+<span class="w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant group-hover:text-primary group-hover:translate-x-0.5 transition-all duration-200">
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</span>
+</div>
+</div></div>
+</section>
+</div>
+</main><!-- Synced Mini Player & Bottom Navigation Area -->
+<div class="fixed bottom-[74px] left-3.5 right-3.5 z-40 rounded-[22px] bg-[#292F36]/95 backdrop-blur-md border border-[#3A4249]/50 shadow-xl overflow-hidden p-2.5 flex items-center gap-3 cursor-pointer group" id="mini-player-bar">
+<!-- Album Art with subtle visualizer overlay -->
+<div class="w-11 h-11 rounded-xl overflow-hidden flex-shrink-0 relative border border-white/5 shadow-sm" id="mini-player-content">
+<img alt="Current Track Album Art" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" id="mini-player-artwork" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUk4zI8MWDEen1Z4G_nOCofTm9DvkVx5biPbVCXGHnIRnMDpG2agHMF3h7AR6BmYoqv9ZNdrZ_Yfjcbvx0Hc02UNWO2ith27UnJf6pHRBXprbwAiSykQ-prQMb8oAdlvSSqTbk5fo3Gp-3LR5vPiQlfClFSSV5udco5VGfjiaCRqxflroJUzri59Mz2rL4HVsj8irR_0H2dit1gFNbmYxSrepIZHHqPtR5eiGZDzg"/>
+<div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[18px]" id="mini-waveform-icon">graphic_eq</span>
+</div>
+</div>
+<!-- Track Details -->
+<div class="flex-1 min-w-0 pr-1">
+<h4 class="text-sm font-semibold text-[#E2E5E5] truncate leading-tight" id="mini-track-title">Echoes in the Mist</h4>
+<p class="text-xs text-[#A0AAAF] truncate leading-tight mt-0.5" id="mini-track-artist">Komorebi Duo • Lossless 24-bit</p>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-1.5 flex-shrink-0">
+<button aria-label="Favorite" class="p-1.5 text-[#A0AAAF] hover:text-[#8DA9B8] active:scale-90 transition-all flex items-center justify-center cursor-pointer" id="mini-favorite-btn">
+<span class="material-symbols-outlined text-[20px]" id="mini-favorite-icon">favorite_border</span>
+</button>
+<button aria-label="Play or Pause" class="w-9 h-9 rounded-full bg-[#8DA9B8] text-[#20252B] flex items-center justify-center shadow-md active:scale-90 transition-transform cursor-pointer" id="mini-play-btn">
+<span class="material-symbols-outlined text-[22px]" id="mini-play-icon">play_arrow</span>
+</button>
+<button aria-label="Next track" class="p-1.5 text-[#A0AAAF] hover:text-[#E2E5E5] active:scale-90 transition-all flex items-center justify-center cursor-pointer" id="mini-next-btn">
+<span class="material-symbols-outlined text-[20px]">skip_next</span>
+</button>
+</div>
+<!-- Progress Scrubber Line -->
+<div class="absolute bottom-0 left-0 right-0 h-[2px] bg-[#3A4249]">
+<div class="h-full bg-[#8DA9B8] w-[42%] rounded-full transition-all duration-500 ease-linear" id="mini-progress-bar"></div>
+</div>
+</div>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#20252B]/95 backdrop-blur-lg border-t border-[#3A4249]/40 pt-2 pb-5 px-6 flex justify-between items-center rounded-t-2xl shadow-lg" data-active-classes="text-[#8DA9B8] font-semibold">
+<a class="flex-1 flex flex-col items-center gap-1 text-[#A0AAAF] hover:text-[#E2E5E5] transition-colors cursor-pointer" data-path="home" href="#" id="nav-item-home">
+<span class="material-symbols-outlined text-[22px]">home</span>
+<span class="text-[11px] font-medium tracking-tight">Home</span>
+</a>
+<a aria-current="page" class="flex-1 flex flex-col items-center gap-1 text-[#8DA9B8] font-semibold transition-colors relative cursor-pointer" data-path="search" href="#" id="nav-item-search">
+<span class="material-symbols-outlined text-[22px]">search</span>
+<span class="text-[11px] font-semibold tracking-tight">Search</span>
+<span class="w-1 h-1 rounded-full bg-[#8DA9B8] absolute -bottom-1.5"></span>
+</a>
+<a class="flex-1 flex flex-col items-center gap-1 text-[#A0AAAF] hover:text-[#E2E5E5] transition-colors cursor-pointer" data-path="library" href="#" id="nav-item-library">
+<span class="material-symbols-outlined text-[22px]">library_music</span>
+<span class="text-[11px] font-medium tracking-tight">Library</span>
+</a>
+<a class="flex-1 flex flex-col items-center gap-1 text-[#A0AAAF] hover:text-[#E2E5E5] transition-colors cursor-pointer" data-path="profile" href="#" id="nav-item-profile">
+<span class="material-symbols-outlined text-[22px]">person</span>
+<span class="text-[11px] font-medium tracking-tight">Profile</span>
+</a>
+</nav>
+<!-- Now Playing Modal Overlay -->
+<div class="fixed inset-0 z-50 pointer-events-none opacity-0 bg-surface/90 backdrop-blur-2xl transition-all duration-300 flex flex-col justify-end p-margin" id="now-playing-modal">
+<div class="w-full max-w-md mx-auto bg-surface-container rounded-lg p-space-lg flex flex-col gap-space-md shadow-[0_12px_40px_rgba(0,0,0,0.6)] transform translate-y-full transition-transform duration-300 ease-out" id="now-playing-sheet">
+<div class="w-12 h-1 bg-surface-variant rounded-full mx-auto cursor-pointer" id="close-modal-handle"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary">Now Playing</span>
+<button aria-label="Close modal" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-90 transition-all cursor-pointer" id="close-modal-btn">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</button>
+</div>
+<div class="w-full aspect-square rounded-DEFAULT bg-surface-container-high overflow-hidden shadow-lg flex items-center justify-center relative">
+<img alt="Echoes in the Mist Album Cover" class="w-full h-full object-cover" id="modal-artwork" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUk4zI8MWDEen1Z4G_nOCofTm9DvkVx5biPbVCXGHnIRnMDpG2agHMF3h7AR6BmYoqv9ZNdrZ_Yfjcbvx0Hc02UNWO2ith27UnJf6pHRBXprbwAiSykQ-prQMb8oAdlvSSqTbk5fo3Gp-3LR5vPiQlfClFSSV5udco5VGfjiaCRqxflroJUzri59Mz2rL4HVsj8irR_0H2dit1gFNbmYxSrepIZHHqPtR5eiGZDzg"/>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex flex-col truncate pr-2">
+<h3 class="font-headline-md text-headline-md text-on-surface truncate" id="modal-track-title">Echoes in the Mist</h3>
+<p class="font-body-md text-body-md text-on-surface-variant truncate" id="modal-track-artist">Komorebi Duo • Ambient Reflections</p>
+</div>
+<button class="w-11 h-11 flex items-center justify-center text-on-surface-variant hover:text-primary active:scale-90 transition-all cursor-pointer" id="modal-favorite-btn">
+<span class="material-symbols-outlined text-[24px]" id="modal-favorite-icon">favorite_border</span>
+</button>
+</div>
+<div class="flex flex-col gap-1.5">
+<div class="w-full h-1.5 bg-surface-variant rounded-full overflow-hidden cursor-pointer" id="modal-progress-container">
+<div class="w-2/5 h-full bg-primary rounded-full transition-all duration-300" id="modal-progress-bar"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span id="modal-time-current">1:34</span>
+<span id="modal-time-duration">3:55</span>
+</div>
+</div>
+<div class="flex items-center justify-around py-space-sm">
+<button aria-label="Shuffle" class="text-on-surface-variant hover:text-primary transition-colors active:scale-95 cursor-pointer"><span class="material-symbols-outlined text-[24px]">shuffle</span></button>
+<button aria-label="Previous" class="text-on-surface-variant hover:text-on-surface transition-colors active:scale-90 cursor-pointer" id="modal-prev-btn"><span class="material-symbols-outlined text-[30px]">skip_previous</span></button>
+<button aria-label="Play or Pause" class="w-16 h-16 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg active:scale-95 transition-all cursor-pointer" id="modal-play-btn"><span class="material-symbols-outlined text-[34px]" id="modal-play-icon">play_arrow</span></button>
+<button aria-label="Next" class="text-on-surface-variant hover:text-on-surface transition-colors active:scale-90 cursor-pointer" id="modal-next-btn"><span class="material-symbols-outlined text-[30px]">skip_next</span></button>
+<button aria-label="Repeat" class="text-on-surface-variant hover:text-primary transition-colors active:scale-95 cursor-pointer"><span class="material-symbols-outlined text-[24px]">repeat</span></button>
+</div>
+</div>
+</div>
+<!-- Profile Modal Dialog -->
+<div class="fixed inset-0 z-50 pointer-events-none opacity-0 bg-surface/85 backdrop-blur-md transition-all duration-300 flex items-center justify-center p-4" id="profile-modal">
+<div class="w-full max-w-sm bg-surface-container rounded-lg p-space-lg shadow-2xl border border-surface-variant flex flex-col gap-space-md transform scale-95 transition-transform duration-300" id="profile-card">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-on-surface">Listener Profile</h3>
+<button aria-label="Close profile" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer" id="close-profile-btn">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex items-center gap-space-md pt-2">
+<img alt="User avatar" class="w-14 h-14 rounded-full object-cover ring-2 ring-primary" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJcYOOAoSfYvkVHKA_ny4SC_c_wWbgo-5HZlMS9HRkSCKcizuBEmu63s56QEiBjVpDZIIWZp9N2Ndbgqvrc-1siR4TFZb9ozW0pT4kqemo4T64eq8PvR8Qucn6orwpUhfz2_IrnpXlYOV1Vb3Z0n1EPkrM-mYgR6Dc6smWQJ7UViOenvAEElVDrF_f-ccduASWXyjH-XR24GtgwwQMwz1C4115oGa_PVfzekkxTSA"/>
+<div class="flex flex-col">
+<span class="font-headline-md text-base font-semibold text-on-surface">Soren Vance</span>
+<span class="font-body-sm text-body-sm text-primary">AERIS Studio Audiophile Tier</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2 py-1">
+<div class="p-2.5 rounded-DEFAULT bg-surface-container-high flex flex-col">
+<span class="text-xs text-on-surface-variant">FLAC Stream</span>
+<span class="font-semibold text-on-surface text-sm">24-bit / 96kHz</span>
+</div>
+<div class="p-2.5 rounded-DEFAULT bg-surface-container-high flex flex-col">
+<span class="text-xs text-on-surface-variant">Vault Offline</span>
+<span class="font-semibold text-on-surface text-sm">34.8 GB Saved</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5 pt-1">
+<button class="w-full py-2.5 px-4 rounded-full bg-surface-variant hover:bg-surface-container-highest text-on-surface text-sm font-medium transition-colors text-left flex items-center justify-between cursor-pointer">
+<span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-primary">equalizer</span> Acoustic Calibration</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+<button class="w-full py-2.5 px-4 rounded-full bg-surface-variant hover:bg-surface-container-highest text-on-surface text-sm font-medium transition-colors text-left flex items-center justify-between cursor-pointer">
+<span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-secondary">devices</span> Connected DAC / Gear</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+<button class="mt-1 w-full py-2.5 rounded-full bg-primary text-on-primary font-medium text-sm hover:opacity-90 active:scale-98 transition-all cursor-pointer" id="profile-done-btn">
+      Done
+    </button>
+</div>
+</div>
+<script>
+  // ==========================================
+  // Core State Management
+  // ==========================================
+  const state = {
+    isPlaying: false,
+    isFavorite: false,
+    currentTrack: {
+      title: 'Echoes in the Mist',
+      artist: 'Komorebi Duo • Lossless 24-bit',
+      duration: '3:55',
+      artwork: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCUk4zI8MWDEen1Z4G_nOCofTm9DvkVx5biPbVCXGHnIRnMDpG2agHMF3h7AR6BmYoqv9ZNdrZ_Yfjcbvx0Hc02UNWO2ith27UnJf6pHRBXprbwAiSykQ-prQMb8oAdlvSSqTbk5fo3Gp-3LR5vPiQlfClFSSV5udco5VGfjiaCRqxflroJUzri59Mz2rL4HVsj8irR_0H2dit1gFNbmYxSrepIZHHqPtR5eiGZDzg'
+    }
+  };
+
+  // Cache interactive elements
+  const miniBar = document.getElementById('mini-player-bar');
+  const miniPlayBtn = document.getElementById('mini-play-btn');
+  const miniPlayIcon = document.getElementById('mini-play-icon');
+  const miniWaveformIcon = document.getElementById('mini-waveform-icon');
+  const miniFavBtn = document.getElementById('mini-favorite-btn');
+  const miniFavIcon = document.getElementById('mini-favorite-icon');
+  const miniTitle = document.getElementById('mini-track-title');
+  const miniArtist = document.getElementById('mini-track-artist');
+  const miniArtwork = document.getElementById('mini-player-artwork');
+
+  // Modal elements
+  const nowPlayingModal = document.getElementById('now-playing-modal');
+  const nowPlayingSheet = document.getElementById('now-playing-sheet');
+  const closeModalBtn = document.getElementById('close-modal-btn');
+  const closeModalHandle = document.getElementById('close-modal-handle');
+  const modalPlayBtn = document.getElementById('modal-play-btn');
+  const modalPlayIcon = document.getElementById('modal-play-icon');
+  const modalFavBtn = document.getElementById('modal-favorite-btn');
+  const modalFavIcon = document.getElementById('modal-favorite-icon');
+  const modalTitle = document.getElementById('modal-track-title');
+  const modalArtist = document.getElementById('modal-track-artist');
+  const modalArtwork = document.getElementById('modal-artwork');
+  const modalDuration = document.getElementById('modal-time-duration');
+
+  // Profile modal elements
+  const profileModal = document.getElementById('profile-modal');
+  const profileCard = document.getElementById('profile-card');
+  const closeProfileBtn = document.getElementById('close-profile-btn');
+  const profileDoneBtn = document.getElementById('profile-done-btn');
+  const headerProfileBtn = document.getElementById('header-profile-btn');
+  const navProfileBtn = document.getElementById('nav-item-profile');
+
+  // Search input & recents elements
+  const searchInput = document.getElementById('aeris-search-input');
+  const clearBtn = document.getElementById('aeris-clear-btn');
+  const recentsSection = document.getElementById('recent-searches-section');
+  const clearAllRecentsBtn = document.getElementById('clear-all-recents');
+  const songRows = document.querySelectorAll('.song-card-row');
+  const trendingTags = document.querySelectorAll('.trending-tag-btn');
+  const soundscapeCards = document.querySelectorAll('.soundscape-card');
+
+  // ==========================================
+  // Playback & Track UI Synchronization
+  // ==========================================
+  function updatePlayerUI() {
+    // Play/Pause icon states
+    const iconName = state.isPlaying ? 'pause' : 'play_arrow';
+    if (miniPlayIcon) miniPlayIcon.textContent = iconName;
+    if (modalPlayIcon) modalPlayIcon.textContent = iconName;
+
+    if (miniWaveformIcon) {
+      if (state.isPlaying) {
+        miniWaveformIcon.classList.add('animate-pulse');
+      } else {
+        miniWaveformIcon.classList.remove('animate-pulse');
+      }
+    }
+
+    // Favorite states
+    const favIconName = state.isFavorite ? 'favorite' : 'favorite_border';
+    if (miniFavIcon) {
+      miniFavIcon.textContent = favIconName;
+      miniFavIcon.className = state.isFavorite 
+        ? 'material-symbols-outlined text-[20px] text-primary' 
+        : 'material-symbols-outlined text-[20px]';
+    }
+    if (modalFavIcon) {
+      modalFavIcon.textContent = favIconName;
+      modalFavIcon.className = state.isFavorite 
+        ? 'material-symbols-outlined text-[24px] text-primary' 
+        : 'material-symbols-outlined text-[24px]';
+    }
+
+    // Metadata
+    if (miniTitle) miniTitle.textContent = state.currentTrack.title;
+    if (miniArtist) miniArtist.textContent = state.currentTrack.artist;
+    if (miniArtwork && state.currentTrack.artwork) miniArtwork.src = state.currentTrack.artwork;
+
+    if (modalTitle) modalTitle.textContent = state.currentTrack.title;
+    if (modalArtist) modalArtist.textContent = state.currentTrack.artist;
+    if (modalArtwork && state.currentTrack.artwork) modalArtwork.src = state.currentTrack.artwork;
+    if (modalDuration) modalDuration.textContent = state.currentTrack.duration || '3:55';
+
+    // Highlight playing song row in search list
+    songRows.forEach((row) => {
+      const rowTitle = row.getAttribute('data-title');
+      const eqBadge = row.querySelector('.song-eq-badge');
+      const titleSpan = row.querySelector('.song-title');
+      if (rowTitle === state.currentTrack.title) {
+        if (eqBadge) eqBadge.classList.remove('hidden');
+        if (titleSpan) {
+          titleSpan.classList.add('text-primary');
+          titleSpan.classList.remove('text-on-surface');
+        }
+      } else {
+        if (eqBadge) eqBadge.classList.add('hidden');
+        if (titleSpan) {
+          titleSpan.classList.remove('text-primary');
+          titleSpan.classList.add('text-on-surface');
+        }
+      }
+    });
+  }
+
+  function togglePlayState() {
+    state.isPlaying = !state.isPlaying;
+    updatePlayerUI();
+  }
+
+  function toggleFavorite() {
+    state.isFavorite = !state.isFavorite;
+    updatePlayerUI();
+  }
+
+  function playTrack(data) {
+    state.currentTrack = {
+      title: data.title,
+      artist: data.artist,
+      duration: data.duration || '3:45',
+      artwork: data.img || state.currentTrack.artwork
+    };
+    state.isPlaying = true;
+    updatePlayerUI();
+  }
+
+  // ==========================================
+  // Modal Handlers (Now Playing & Profile)
+  // ==========================================
+  function openNowPlaying() {
+    if (!nowPlayingModal || !nowPlayingSheet) return;
+    nowPlayingModal.classList.remove('pointer-events-none', 'opacity-0');
+    nowPlayingModal.classList.add('opacity-100');
+    nowPlayingSheet.classList.remove('translate-y-full');
+    nowPlayingSheet.classList.add('translate-y-0');
+  }
+
+  function closeNowPlaying() {
+    if (!nowPlayingModal || !nowPlayingSheet) return;
+    nowPlayingSheet.classList.remove('translate-y-0');
+    nowPlayingSheet.classList.add('translate-y-full');
+    nowPlayingModal.classList.remove('opacity-100');
+    nowPlayingModal.classList.add('opacity-0');
+    setTimeout(() => {
+      nowPlayingModal.classList.add('pointer-events-none');
+    }, 300);
+  }
+
+  function openProfileModal() {
+    if (!profileModal || !profileCard) return;
+    profileModal.classList.remove('pointer-events-none', 'opacity-0');
+    profileModal.classList.add('opacity-100');
+    profileCard.classList.remove('scale-95');
+    profileCard.classList.add('scale-100');
+  }
+
+  function closeProfileModal() {
+    if (!profileModal || !profileCard) return;
+    profileCard.classList.remove('scale-100');
+    profileCard.classList.add('scale-95');
+    profileModal.classList.remove('opacity-100');
+    profileModal.classList.add('opacity-0');
+    setTimeout(() => {
+      profileModal.classList.add('pointer-events-none');
+    }, 300);
+  }
+
+  // Mini player click (outside buttons opens modal)
+  if (miniBar) {
+    miniBar.addEventListener('click', (e) => {
+      if (e.target.closest('#mini-play-btn') || e.target.closest('#mini-favorite-btn') || e.target.closest('#mini-next-btn')) {
+        return;
+      }
+      openNowPlaying();
+    });
+  }
+
+  if (miniPlayBtn) {
+    miniPlayBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      togglePlayState();
+    });
+  }
+
+  if (miniFavBtn) {
+    miniFavBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFavorite();
+    });
+  }
+
+  // Next track quick cycle
+  const miniNextBtn = document.getElementById('mini-next-btn');
+  const modalNextBtn = document.getElementById('modal-next-btn');
+  const modalPrevBtn = document.getElementById('modal-prev-btn');
+  const trackCatalog = [
+    { title: 'Reverie', artist: 'Kiasmos • Blurred', duration: '4:12', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCUk4zI8MWDEen1Z4G_nOCofTm9DvkVx5biPbVCXGHnIRnMDpG2agHMF3h7AR6BmYoqv9ZNdrZ_Yfjcbvx0Hc02UNWO2ith27UnJf6pHRBXprbwAiSykQ-prQMb8oAdlvSSqTbk5fo3Gp-3LR5vPiQlfClFSSV5udco5VGfjiaCRqxflroJUzri59Mz2rL4HVsj8irR_0H2dit1gFNbmYxSrepIZHHqPtR5eiGZDzg' },
+    { title: 'Says', artist: 'Nils Frahm • Spaces', duration: '8:18', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB4wPvBRSX6OUwiz5HU1kmSWLFMwvXVhftAjBdRMgpp6-2r5ux2_jSKDaxkbrquIKTjYCvwvahI88Rp0WnilEma0yOUemuP6WeFMKf0EglE6GrCS-3eI7TrEScf8P96dKw2xry7mPre_A49zH1rjIDiiMZRAvlyaoo0tZVReyjNOyfC5sK5sD-LFr1SMUkh6kIvpDt_-tdSJroEQ-rOA5YcPUK756SmXWBfyKAHKJ0' },
+    { title: 'Particles', artist: 'Ólafur Arnalds • Island Songs', duration: '3:58', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuC0PkVbGkanpU1ecmFyapAl7mJ1NYVKqgALmG_HrPqXrlO8XipIOQQPhRcQk5ezQ-2-wRA-f9hWu9g1xbcqXyvtmcTfEakiwwOGJNpY9JSPdjrwGmg9tzdhFKXHcYfFS4V9mAyBOJ9xxIwoTmcEmpp-wHheA7hjg-sv_dXmwRMsvh28jKt5n6oAbMED1DV-oNQNhpF87d8WFyQ4y3iAOlvONs8SU9OSW7pBWFQaFdM' }
+  ];
+
+  function cycleNextTrack() {
+    let nextIdx = 0;
+    const curIdx = trackCatalog.findIndex(t => t.title === state.currentTrack.title);
+    if (curIdx >= 0) {
+      nextIdx = (curIdx + 1) % trackCatalog.length;
+    }
+    playTrack(trackCatalog[nextIdx]);
+  }
+
+  function cyclePrevTrack() {
+    let prevIdx = 0;
+    const curIdx = trackCatalog.findIndex(t => t.title === state.currentTrack.title);
+    if (curIdx > 0) {
+      prevIdx = curIdx - 1;
+    } else {
+      prevIdx = trackCatalog.length - 1;
+    }
+    playTrack(trackCatalog[prevIdx]);
+  }
+
+  if (miniNextBtn) miniNextBtn.addEventListener('click', (e) => { e.stopPropagation(); cycleNextTrack(); });
+  if (modalNextBtn) modalNextBtn.addEventListener('click', cycleNextTrack);
+  if (modalPrevBtn) modalPrevBtn.addEventListener('click', cyclePrevTrack);
+
+  if (modalPlayBtn) modalPlayBtn.addEventListener('click', togglePlayState);
+  if (modalFavBtn) modalFavBtn.addEventListener('click', toggleFavorite);
+
+  if (closeModalBtn) closeModalBtn.addEventListener('click', closeNowPlaying);
+  if (closeModalHandle) closeModalHandle.addEventListener('click', closeNowPlaying);
+  if (nowPlayingModal) {
+    nowPlayingModal.addEventListener('click', (e) => {
+      if (e.target === nowPlayingModal) closeNowPlaying();
+    });
+  }
+
+  // Profile modal triggers
+  if (headerProfileBtn) {
+    headerProfileBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openProfileModal();
+    });
+  }
+  if (navProfileBtn) {
+    navProfileBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openProfileModal();
+    });
+  }
+  if (closeProfileBtn) closeProfileBtn.addEventListener('click', closeProfileModal);
+  if (profileDoneBtn) profileDoneBtn.addEventListener('click', closeProfileModal);
+  if (profileModal) {
+    profileModal.addEventListener('click', (e) => {
+      if (e.target === profileModal) closeProfileModal();
+    });
+  }
+
+  // ==========================================
+  // Seamless Navigation Handlers (Prototype routing)
+  // ==========================================
+  function navigateTo(targetPath) {
+    if (targetPath === 'search') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (targetPath === 'profile') {
+      openProfileModal();
+      return;
+    }
+    // Prototype screen dispatch event for parent containers / frame handlers
+    window.dispatchEvent(new CustomEvent('screenNavigate', { detail: { path: targetPath } }));
+
+    // In multi-screen prototype shells, check for screen anchors or hash
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'NAVIGATE', destination: targetPath }, '*');
+    }
+    window.location.hash = `#${targetPath}`;
+  }
+
+  const navHome = document.getElementById('nav-item-home');
+  const navSearch = document.getElementById('nav-item-search');
+  const navLibrary = document.getElementById('nav-item-library');
+
+  if (navHome) {
+    navHome.addEventListener('click', (e) => {
+      e.preventDefault();
+      navigateTo('home');
+    });
+  }
+  if (navSearch) {
+    navSearch.addEventListener('click', (e) => {
+      e.preventDefault();
+      navigateTo('search');
+    });
+  }
+  if (navLibrary) {
+    navLibrary.addEventListener('click', (e) => {
+      e.preventDefault();
+      navigateTo('library');
+    });
+  }
+
+  // ==========================================
+  // Song Rows Selection & Playback Triggers
+  // ==========================================
+  songRows.forEach((row) => {
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('.song-more-btn')) {
+        e.stopPropagation();
+        return;
+      }
+      const title = row.getAttribute('data-title');
+      const artist = row.getAttribute('data-artist');
+      const duration = row.getAttribute('data-duration');
+      const img = row.getAttribute('data-img');
+      playTrack({ title, artist, duration, img });
+    });
+  });
+
+  // ==========================================
+  // Interactive Search & Filter Feedback
+  // ==========================================
+  function filterSongsByQuery(query) {
+    const q = query.toLowerCase().trim();
+    songRows.forEach((row) => {
+      const title = (row.getAttribute('data-title') || '').toLowerCase();
+      const artist = (row.getAttribute('data-artist') || '').toLowerCase();
+      if (!q || title.includes(q) || artist.includes(q)) {
+        row.style.display = 'flex';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  }
+
+  if (searchInput && clearBtn) {
+    searchInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      if (val.trim().length > 0) {
+        clearBtn.classList.remove('opacity-0', 'pointer-events-none');
+        clearBtn.classList.add('opacity-100', 'pointer-events-auto');
+      } else {
+        clearBtn.classList.add('opacity-0', 'pointer-events-none');
+        clearBtn.classList.remove('opacity-100', 'pointer-events-auto');
+      }
+      filterSongsByQuery(val);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchInput.focus();
+      clearBtn.classList.add('opacity-0', 'pointer-events-none');
+      clearBtn.classList.remove('opacity-100', 'pointer-events-auto');
+      filterSongsByQuery('');
+    });
+  }
+
+  // Trending tag chips fill search
+  trendingTags.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tag = btn.getAttribute('data-tag');
+      if (searchInput && tag) {
+        searchInput.value = tag;
+        searchInput.dispatchEvent(new Event('input'));
+        window.scrollTo({ top: 120, behavior: 'smooth' });
+      }
+    });
+  });
+
+  // Soundscape category cards
+  soundscapeCards.forEach((card) => {
+    card.addEventListener('click', () => {
+      const cat = card.getAttribute('data-category');
+      if (searchInput && cat) {
+        searchInput.value = cat;
+        searchInput.dispatchEvent(new Event('input'));
+        window.scrollTo({ top: 120, behavior: 'smooth' });
+      }
+    });
+  });
+
+  // Dismiss individual pill chips
+  document.querySelectorAll('.pill-remove').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const pill = btn.closest('.recent-pill');
+      if (pill) {
+        pill.style.opacity = '0';
+        pill.style.transform = 'scale(0.85)';
+        setTimeout(() => pill.remove(), 180);
+      }
+    });
+  });
+
+  // Clicking a pill fills search
+  document.querySelectorAll('.recent-pill').forEach((pill) => {
+    pill.addEventListener('click', (e) => {
+      if (e.target.closest('.pill-remove')) return;
+      const text = pill.querySelector('span')?.textContent.trim();
+      if (text && searchInput) {
+        searchInput.value = text;
+        searchInput.dispatchEvent(new Event('input'));
+      }
+    });
+  });
+
+  // Clear all recents animation
+  if (clearAllRecentsBtn && recentsSection) {
+    clearAllRecentsBtn.addEventListener('click', () => {
+      recentsSection.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+      recentsSection.style.opacity = '0';
+      recentsSection.style.transform = 'translateY(-6px)';
+      setTimeout(() => {
+        recentsSection.remove();
+      }, 220);
+    });
+  }
+
+  // Initialize UI with initial state
+  updatePlayerUI();
+</script></body></html>

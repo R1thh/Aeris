@@ -116,6 +116,7 @@ internal fun PlayerBottomControls(
     controlHeight: Dp = QueuePeekHeight,
     touchTarget: Dp = 40.dp,
     showQueueHandle: Boolean = true,
+    showShuffleRepeat: Boolean = true,
 ) {
     val hapticManager = rememberMetrolistHaptics()
     val playerConnection = LocalPlayerSession.current
@@ -181,7 +182,7 @@ internal fun PlayerBottomControls(
                 volume = volume,
                 onVolumeChange = { newVolume -> playerConnection?.setVolume(newVolume) },
                 onShuffleClick =
-                    onToggleShuffle?.takeUnless { isListenTogetherGuest }?.let { toggleShuffle ->
+                    onToggleShuffle?.takeUnless { isListenTogetherGuest || !showShuffleRepeat }?.let { toggleShuffle ->
                         {
                             Logger.d("Haptics", "Trigger PlayerScreen shuffle button click")
                             hapticManager.toggle(!isShuffleOn)
@@ -190,7 +191,7 @@ internal fun PlayerBottomControls(
                     },
                 isShuffled = isShuffleOn,
                 onRepeatClick =
-                    if (!isListenTogetherGuest) {
+                    if (!isListenTogetherGuest && showShuffleRepeat) {
                         {
                             Logger.d("Haptics", "Trigger PlayerScreen repeat button click")
                             hapticManager.perform(HapticEvent.PRESS)

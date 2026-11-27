@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.auth.AuthManager
@@ -125,6 +126,7 @@ internal fun MobilePlaylistActions(
                     confirmValueChange = { !workflow.busy || it != SheetValue.Hidden },
                 ),
             shape = ComponentShapes.BottomSheetShape,
+            containerColor = Color(0xFF141414),
             dragHandle = {
                 Box(
                     Modifier

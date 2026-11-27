@@ -32,6 +32,7 @@ import org.jetbrains.compose.resources.stringResource
 fun AndroidAboutScreen(
     onNavigateBack: () -> Unit,
     onDevtoolsUnlocked: () -> Unit = {},
+    onCheckUpdates: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
@@ -56,6 +57,7 @@ fun AndroidAboutScreen(
             }
         },
         onDevtoolsUnlocked = onDevtoolsUnlocked,
+        onCheckUpdates = onCheckUpdates,
         onPlayFavoriteSong =
             playerConnection?.let { connection ->
                 { videoId ->

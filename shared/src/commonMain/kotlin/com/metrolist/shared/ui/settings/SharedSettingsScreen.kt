@@ -102,6 +102,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ExpressiveSwitch
@@ -365,7 +366,7 @@ private fun CompactSettingsHome(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = Color.Black,
         topBar = {
             LargeFlexibleTopAppBar(
                 title = {
@@ -407,8 +408,8 @@ private fun CompactSettingsHome(
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        containerColor = Color.Black,
+                        scrolledContainerColor = Color.Black,
                     ),
                 scrollBehavior = scrollBehavior,
             )
@@ -466,7 +467,7 @@ private fun CompactSettingsDetail(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = Color.Black,
         topBar = {
             LargeFlexibleTopAppBar(
                 title = { Text(page.title, fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight) },
@@ -484,8 +485,8 @@ private fun CompactSettingsDetail(
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        containerColor = Color.Black,
+                        scrolledContainerColor = Color.Black,
                     ),
                 scrollBehavior = scrollBehavior,
             )
@@ -755,11 +756,7 @@ private fun SettingsPageList(
                             enter = expandVertically() + fadeIn(),
                             exit = shrinkVertically() + fadeOut(),
                         ) {
-                            Box(
-                                Modifier
-                                    .padding(horizontal = 16.dp)
-                                    .padding(bottom = if (index == group.items.lastIndex) 0.dp else 4.dp),
-                            ) {
+                            Box(Modifier.padding(horizontal = 14.dp)) {
                                 SettingsItemRow(
                                     item =
                                         if (group.enabled &&
@@ -772,6 +769,7 @@ private fun SettingsPageList(
                                     first = index == 0,
                                     last = index == group.items.lastIndex,
                                     highlighted = item.id == highlightedItemId,
+                                    inCard = true,
                                     onSettingValueChanged = onSettingValueChanged,
                                     onClick = {
                                         when (item.control) {
@@ -890,14 +888,19 @@ private fun SettingsRootGroup(
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = group.title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(start = 16.dp, end = 32.dp, top = 8.dp, bottom = 12.dp),
+            style = MaterialTheme.typography.labelLarge,
+            fontSize = 15.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 20.dp, end = 32.dp, top = 18.dp, bottom = 12.dp),
         )
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color(0xFF1B1B1B)),
         ) {
             group.pages.forEachIndexed { index, pageId ->
                 registry[pageId]?.let { page ->
@@ -908,6 +911,7 @@ private fun SettingsRootGroup(
                         customIcon = customPageIcons[pageId],
                         first = index == 0,
                         last = index == group.pages.lastIndex,
+                        inCard = true,
                         onClick = { onPageSelected(pageId) },
                     )
                 }
@@ -928,41 +932,62 @@ internal fun SettingsNavigationRow(
     customIcon: (@Composable (Color) -> Unit)? = null,
     iconSize: Dp = 24.dp,
     iconTint: Color? = null,
+    inCard: Boolean = false,
     titleFontSize: TextUnit = TextUnit.Unspecified,
     trailingContent: (@Composable () -> Unit)? = {
-        Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(
+            MetrolistIcons.Outlined.ChevronRight,
+            null,
+            tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
     },
     focusModifier: @Composable (Shape) -> Modifier = { Modifier },
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val shape = segmentedGroupShape(first, last, pressed)
+    val shape = if (inCard) cardSegmentShape(first, last) else segmentedGroupShape(first, last, pressed)
     val containerColor by animateColorAsState(
-        if (pressed) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainer,
+        when {
+            inCard && pressed -> Color(0xFF232323)
+            inCard -> Color.Transparent
+            pressed -> MaterialTheme.colorScheme.surfaceContainerHighest
+            else -> MaterialTheme.colorScheme.surfaceContainer
+        },
         label = "settingsRootRow",
     )
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = 72.dp)
+                .heightIn(min = if (inCard) 86.dp else 72.dp)
                 .then(focusModifier(shape))
                 .clip(shape)
                 .background(containerColor)
                 .focusOutline(shape)
                 .clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = if (inCard) 17.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val resolvedIconTint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant
+        val resolvedIconTint =
+            if (inCard) {
+                MaterialTheme.colorScheme.onSurface
+            } else {
+                iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant
+            }
         Box(
-            modifier = Modifier.size(iconSize + 8.dp),
+            modifier =
+                if (inCard) {
+                    Modifier.size(50.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF2A2A2A))
+                } else {
+                    Modifier.size(iconSize + 8.dp)
+                },
             contentAlignment = Alignment.Center,
         ) {
             if (customIcon != null) {
                 customIcon(resolvedIconTint)
             } else {
-                Icon(icon, null, tint = resolvedIconTint, modifier = Modifier.size(iconSize))
+                Icon(icon, null, tint = resolvedIconTint, modifier = Modifier.size(if (inCard) 25.dp else iconSize))
             }
         }
         Spacer(Modifier.width(16.dp))
@@ -970,7 +995,8 @@ internal fun SettingsNavigationRow(
             Text(
                 title,
                 style = MaterialTheme.typography.bodyLarge,
-                fontSize = titleFontSize,
+                fontSize = if (inCard) 17.sp else titleFontSize,
+                fontWeight = if (inCard) FontWeight.SemiBold else null,
             )
             subtitle?.let {
                 Text(
@@ -999,14 +1025,15 @@ internal fun SettingsItemGroup(
     Column(modifier = Modifier.fillMaxWidth().alpha(if (group.enabled) 1f else 0.6f)) {
         if (showHeading && group.title.isNotBlank()) {
             Column(
-                modifier = Modifier.padding(start = horizontalPadding, end = horizontalPadding * 2, bottom = 12.dp),
+                modifier = Modifier.padding(start = horizontalPadding + 4.dp, end = horizontalPadding * 2, top = 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
                     text = group.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontSize = 15.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.semantics { heading() },
                 )
                 group.description?.let {
@@ -1019,8 +1046,7 @@ internal fun SettingsItemGroup(
             }
         }
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = (horizontalPadding - 2.dp).coerceAtLeast(0.dp)),
         ) {
             group.items.forEachIndexed { index, item ->
                 SettingsItemRow(
@@ -1028,6 +1054,7 @@ internal fun SettingsItemGroup(
                     first = index == 0,
                     last = index == group.items.lastIndex,
                     highlighted = item.id == highlightedItemId,
+                    inCard = true,
                     onSettingValueChanged = onSettingValueChanged,
                     onClick = { onItemClick(item) },
                 )
@@ -1044,12 +1071,24 @@ internal fun SettingsItemGroup(
     }
 }
 
+private fun cardSegmentShape(
+    first: Boolean,
+    last: Boolean,
+): RoundedCornerShape =
+    RoundedCornerShape(
+        topStart = if (first) 24.dp else 0.dp,
+        topEnd = if (first) 24.dp else 0.dp,
+        bottomStart = if (last) 24.dp else 0.dp,
+        bottomEnd = if (last) 24.dp else 0.dp,
+    )
+
 @Composable
 private fun SettingsItemRow(
     item: SettingsItemRegistration,
     first: Boolean,
     last: Boolean,
     highlighted: Boolean,
+    inCard: Boolean = false,
     onSettingValueChanged: () -> Unit,
     onClick: () -> Unit,
 ) {
@@ -1069,8 +1108,8 @@ private fun SettingsItemRow(
     if (item.control == SettingsControl.CUSTOM) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = connectedShape(first, last, outer = 20.dp, inner = 5.dp),
-            color = MaterialTheme.colorScheme.settingsRowContainerColor(),
+            shape = if (inCard) cardSegmentShape(first, last) else connectedShape(first, last, outer = 20.dp, inner = 5.dp),
+            color = if (inCard) Color(0xFF1B1B1B) else MaterialTheme.colorScheme.settingsRowContainerColor(),
         ) {
             Box(Modifier.alpha(if (item.enabled) 1f else 0.38f)) {
                 item.customContent?.invoke(onSettingValueChanged)
@@ -1080,10 +1119,15 @@ private fun SettingsItemRow(
     }
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val shape = segmentedGroupShape(first, last, pressed)
+    val shape = if (inCard) cardSegmentShape(first, last) else segmentedGroupShape(first, last, pressed)
     val background by animateColorAsState(
         targetValue =
-            if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.settingsRowContainerColor(pressed),
+            when {
+                highlighted -> MaterialTheme.colorScheme.primaryContainer
+                inCard && pressed -> Color(0xFF232323)
+                inCard -> Color(0xFF1B1B1B)
+                else -> MaterialTheme.colorScheme.settingsRowContainerColor(pressed)
+            },
         label = "settingsItemRow",
     )
     val titleColor by animateColorAsState(
@@ -1114,7 +1158,7 @@ private fun SettingsItemRow(
                 Modifier
                     .bringIntoViewRequester(bringIntoViewRequester)
                     .fillMaxWidth()
-                    .heightIn(min = 72.dp)
+                    .heightIn(min = if (inCard) 86.dp else 72.dp)
                     .clip(shape)
                     .background(background)
                     .focusOutline(shape)
@@ -1145,7 +1189,7 @@ private fun SettingsItemRow(
                                     },
                             )
                         },
-                    ).padding(horizontal = 16.dp, vertical = 16.dp),
+                    ).padding(horizontal = 16.dp, vertical = if (inCard) 17.dp else 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1153,6 +1197,7 @@ private fun SettingsItemRow(
                     Text(
                         item.title,
                         style = MaterialTheme.typography.bodyLarge,
+                        fontSize = if (inCard) 17.sp else TextUnit.Unspecified,
                         color =
                             if (item.enabled) {
                                 titleColor
@@ -1193,6 +1238,7 @@ private fun SettingsItemRow(
                         Spacer(Modifier.width(8.dp))
                     }
                     Icon(
+                        modifier = if (inCard) Modifier.size(20.dp) else Modifier,
                         imageVector =
                             if (item.control == SettingsControl.CHOICE) {
                                 if (choiceMenuExpanded) {
@@ -1219,7 +1265,12 @@ private fun SettingsItemRow(
                         )
                         Spacer(Modifier.width(8.dp))
                     }
-                    Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = descriptionColor)
+                    Icon(
+                        MetrolistIcons.Outlined.ChevronRight,
+                        null,
+                        tint = descriptionColor,
+                        modifier = if (inCard) Modifier.size(20.dp) else Modifier,
+                    )
                 }
 
                 SettingsControl.ACTION -> {

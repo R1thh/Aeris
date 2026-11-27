@@ -135,29 +135,10 @@ object AppUpdateManager {
         context: Context,
         networkEnabled: Boolean,
     ): GitHubRelease? {
-        if (Settings.shared.updateCacheSource != CACHE_SOURCE) {
-            Settings.shared.updateCacheSource = CACHE_SOURCE
-            Settings.shared.lastUpdateCheckAttemptTimestamp = 0L
-            Settings.shared.lastUpdateCheckTimestamp = 0L
-            Settings.shared.cachedAvailableUpdateJson = ""
-            Settings.shared.cachedUpdateReleasesJson = ""
-            Settings.shared.pendingUpdateReleaseJson = ""
-        }
-        val now = System.currentTimeMillis()
-        val lastAttempt = Settings.shared.lastUpdateCheckAttemptTimestamp
-        val checkIsDue = lastAttempt !in 1..now || now - lastAttempt >= CHECK_INTERVAL_MILLIS
-        if (networkEnabled && checkIsDue) {
-            return check(context, notify = Settings.shared.updateNotifications)
-        }
-
-        val cached = withContext(Dispatchers.IO) { cachedAvailableRelease() }
-        mutableState.value =
-            if (cached == null) {
-                AppUpdateState.UpToDate(Settings.shared.lastUpdateCheckTimestamp)
-            } else {
-                AppUpdateState.Available(cached)
-            }
-        return cached
+        // AERIS is a fork: Metrolist's release feed would only ever offer an APK that overwrites
+        // this app, so the startup check is disabled outright.
+        mutableState.value = AppUpdateState.UpToDate(Settings.shared.lastUpdateCheckTimestamp)
+        return null
     }
 
     suspend fun loadReleaseHistory() =
@@ -171,61 +152,11 @@ object AppUpdateManager {
         context: Context,
         notify: Boolean = false,
         crashRecovery: Boolean = false,
-    ): GitHubRelease? =
-        withContext(Dispatchers.IO) {
-            operationMutex.withLock {
-                when (val active = mutableState.value) {
-                    is AppUpdateState.Downloading -> {
-                        return@withLock active.release
-                    }
-
-                    is AppUpdateState.Downloaded -> {
-                        if (!active.file.isFile) mutableState.value = AppUpdateState.Available(active.release)
-                        return@withLock active.release
-                    }
-
-                    else -> {
-                    }
-                }
-                mutableState.value = AppUpdateState.Checking
-                if (!crashRecovery) Settings.shared.lastUpdateCheckAttemptTimestamp = System.currentTimeMillis()
-                runCatching {
-                    val request =
-                        Request
-                            .Builder()
-                            .url(RELEASES_URL)
-                            .header("Accept", "application/vnd.github+json")
-                            .header("X-GitHub-Api-Version", "2022-11-28")
-                            .header("User-Agent", "Metrolist/${BuildConfig.VERSION_NAME}")
-                            .build()
-                    val publicReleases =
-                        client.newCall(request).execute().use { response ->
-                            check(response.isSuccessful) { "GitHub returned ${response.code}" }
-                            json
-                                .decodeFromString<List<GitHubRelease>>(checkNotNull(response.body).string())
-                                .filter { release -> !release.draft && ReleaseVersion.parse(release.tagName) != null }
-                                .sortedWith { left, right -> compareVersions(right.version, left.version) }
-                        }
-                    mutableReleases.value = publicReleases
-                    if (!crashRecovery) Settings.shared.cachedUpdateReleasesJson = json.encodeToString(publicReleases)
-                    val now = System.currentTimeMillis()
-                    if (!crashRecovery) Settings.shared.lastUpdateCheckTimestamp = now
-                    val update =
-                        publicReleases.firstOrNull { release ->
-                            (crashRecovery || release.isPublishedStable) &&
-                                compareVersions(release.version, currentVersion) > 0
-                        }
-                    if (!crashRecovery) Settings.shared.cachedAvailableUpdateJson = update?.let { json.encodeToString(it) }.orEmpty()
-                    mutableState.value = if (update == null) AppUpdateState.UpToDate(now) else AppUpdateState.Available(update)
-                    if (update != null && notify && !crashRecovery) notifyAvailable(context, update)
-                    update
-                }.getOrElse {
-                    val cached = if (crashRecovery) null else cachedAvailableRelease()
-                    mutableState.value = cached?.let(AppUpdateState::Available) ?: AppUpdateState.Error(UpdateFailure.CHECK)
-                    cached
-                }
-            }
-        }
+    ): GitHubRelease? {
+        // AERIS: a manual "check for updates" must not reach Metrolist's feed either.
+        mutableState.value = AppUpdateState.UpToDate(Settings.shared.lastUpdateCheckTimestamp)
+        return null
+    }
 
     @SuppressLint("UsableSpace")
     suspend fun download(

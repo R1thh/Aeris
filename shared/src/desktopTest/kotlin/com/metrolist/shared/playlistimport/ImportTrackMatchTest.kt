@@ -13,6 +13,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.HttpHeaders
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -75,6 +76,7 @@ class ImportTrackMatchTest {
                     assertTrue(manager.resolveImportTracks(listOf(track), existing, ImportSourceType.DEEZER).isEmpty())
                     val other = PlaylistEntity(name = "Other", isLocal = true)
                     db.dao().upsert(other)
+                    assertEquals(listOf(playlistId), db.importTrackMatchDao().observeImportedPlaylistIds().first())
                     assertTrue(
                         manager
                             .resolveImportTracks(
@@ -105,6 +107,7 @@ class ImportTrackMatchTest {
                         manager.resolveImportTracks(updated, existing, ImportSourceType.SPOTIFY).map { it.second.id },
                     )
                     db.dao().playlistSongMaps(playlistId, 0).forEach { db.dao().delete(it) }
+                    assertTrue(db.importTrackMatchDao().observeImportedPlaylistIds().first().isEmpty())
                     assertTrue(db.importTrackMatchDao().importTrackMatches(playlistId, ImportSourceType.SPOTIFY.name).isEmpty())
                     assertTrue(manager.resolveImportTracks(listOf(track), existing, ImportSourceType.SPOTIFY).isEmpty())
                 } finally {

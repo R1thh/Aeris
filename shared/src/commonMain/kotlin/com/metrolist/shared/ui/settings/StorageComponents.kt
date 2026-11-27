@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -49,7 +50,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.calculating
 import com.metrolist.shared.generated.resources.cancel
@@ -158,7 +161,11 @@ fun StorageSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (title != null) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Text(
+                title,
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp), content = content)
     }
@@ -177,10 +184,10 @@ private fun StorageTile(
     val haptics = rememberMetrolistHaptics()
     val shape =
         RoundedCornerShape(
-            topStart = if (isFirst) 24.dp else 4.dp,
-            topEnd = if (isFirst) 24.dp else 4.dp,
-            bottomStart = if (isLast) 24.dp else 4.dp,
-            bottomEnd = if (isLast) 24.dp else 4.dp,
+            topStart = if (isFirst) 24.dp else 0.dp,
+            topEnd = if (isFirst) 24.dp else 0.dp,
+            bottomStart = if (isLast) 24.dp else 0.dp,
+            bottomEnd = if (isLast) 24.dp else 0.dp,
         )
     Surface(
         modifier =
@@ -203,9 +210,9 @@ private fun StorageTile(
                 },
             ),
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = Color(0xFF1B1B1B),
     ) {
-        Box(Modifier.heightIn(min = 56.dp).padding(16.dp)) { content() }
+        Box(Modifier.heightIn(min = 86.dp).padding(horizontal = 16.dp, vertical = 17.dp)) { content() }
     }
 }
 
@@ -221,11 +228,16 @@ fun StorageUsageRow(
     onClickLabel: String? = null,
 ) {
     StorageTile(isFirst, isLast, onClick, onClickLabel = onClickLabel) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(
+                modifier = Modifier.size(50.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF2A2A2A)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(25.dp))
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(label, style = MaterialTheme.typography.titleMedium)
-                Text(sizeText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(label, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
+                Text(sizeText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 LinearProgressIndicator(
                     progress = { progress.coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(4.dp),
@@ -260,9 +272,9 @@ fun StorageSettingRow(
     StorageTile(isFirst, isLast, onClick, enabled, checked) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
                 if (subtitle != null) {
-                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             trailingContent?.invoke()
@@ -284,8 +296,8 @@ fun StorageSliderRow(
 ) {
     StorageTile(isFirst, isLast) {
         Column {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             key(value, revision) {
                 var draft by remember { mutableStateOf(value) }
                 val sliderState = remember(steps) { SliderState(value = draft, trackRange = 0f..steps.toFloat(), steps = steps - 1) }

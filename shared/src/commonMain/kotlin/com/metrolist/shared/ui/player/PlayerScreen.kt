@@ -37,6 +37,8 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -127,6 +129,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -182,6 +186,7 @@ import com.metrolist.shared.generated.resources.song
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.generated.resources.video
+import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.PlayerBackgroundStyle
@@ -484,7 +489,9 @@ fun PlayerScreen(
     val isImmersive = Settings.shared.immersivePlayer
     val allowArtworkExpansion = !isImmersive || !isLandscape || uiState.isVideoModeActive
     val isFullscreen = uiState.isFullscreen && allowArtworkExpansion
-    val playerThumbnailStyle = Settings.shared.playerThumbnailStyle
+    // Aeris: phones always play as a full-bleed poster; the thumbnail-style setting is ignored there.
+    val playerThumbnailStyle =
+        if (isLandscape) Settings.shared.playerThumbnailStyle else PlayerThumbnailStyle.FULLSCREEN
     val artworkRequestSize = playerArtworkRequestSize(windowSize, playerThumbnailStyle, isFullscreen)
     val onToggleFullscreen = viewModel::toggleFullscreen.takeIf { allowArtworkExpansion }
     LaunchedEffect(allowArtworkExpansion, uiState.isFullscreen) {
@@ -806,7 +813,7 @@ fun PlayerScreen(
             PlayerBackgroundStyle.ANIMATED_GRADIENT,
             PlayerBackgroundStyle.SOLID,
             PlayerBackgroundStyle.LIQUID,
-            -> MaterialTheme.colorScheme.surfaceContainer
+            -> MaterialTheme.colorScheme.surface
         }
 
     val (sideButtonContainerColor, sideButtonContentColor) =
@@ -1122,7 +1129,16 @@ fun PlayerScreen(
                                         Modifier
                                             .fillMaxSize()
                                             .drawBehind { drawRect(Brush.verticalGradient(colorStops = stops())) }
-                                            .background(Color.Black.copy(alpha = 0.2f)),
+                                            // Aeris: the artwork gradient is the room's light, so it gets dimmed
+                                            // top and bottom instead of washed flat — a late-night listening room,
+                                            // not a saturated poster.
+                                            .background(
+                                                Brush.verticalGradient(
+                                                    0f to Color.Black.copy(alpha = 0.55f),
+                                                    0.45f to Color.Black.copy(alpha = 0.32f),
+                                                    1f to Color.Black.copy(alpha = 0.62f),
+                                                ),
+                                            ),
                                     )
                                 }
 
@@ -1308,10 +1324,35 @@ fun PlayerScreen(
                                     portraitScroll.scrollTo(snapshotFlow { portraitScroll.maxValue }.first { it > 0 })
                                 }
                             }
+                            // Swiping up over the poster reveals the lyrics page underneath it. The gesture only
+                            // observes pointers (never consumes them) so the seek bar and buttons keep working.
+                            val lyricsPullThreshold = with(LocalDensity.current) { 96.dp.toPx() }
+                            val lyricsSwipe =
+                                Modifier.pointerInput(lyricsPullThreshold) {
+                                    awaitPointerEventScope {
+                                        while (true) {
+                                            val down = awaitFirstDown(requireUnconsumed = false)
+                                            if (down.position.y > size.height * 0.62f) continue
+                                            var pulled = 0f
+                                            var pointer = down.id
+                                            while (true) {
+                                                val event = awaitPointerEvent()
+                                                val change = event.changes.firstOrNull { it.id == pointer } ?: break
+                                                if (!change.pressed) break
+                                                pulled += change.position.y - change.previousPosition.y
+                                                if (pulled < -lyricsPullThreshold) {
+                                                    viewModel.setLyricsVisible(true)
+                                                    break
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             Column(
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
+                                        .then(lyricsSwipe)
                                         .then(
                                             if (scrollsPortrait) {
                                                 // Pulling down past the top still collapses the player.
@@ -1910,9 +1951,9 @@ fun PlayerScreen(
                                                             if (usesCanvasThumbnail) {
                                                                 MaterialTheme.typography.titleMedium
                                                             } else {
-                                                                MaterialTheme.typography.titleLarge
+                                                                MaterialTheme.typography.headlineMedium
                                                             },
-                                                        fontWeight = FontWeight.Bold,
+                                                        fontWeight = FontWeight.SemiBold,
                                                         color = textBackgroundColor,
                                                         maxLines = 1,
                                                         softWrap = false,
@@ -1937,9 +1978,9 @@ fun PlayerScreen(
                                                         iterations = if (LocalPlayerContentActive.current) 1 else 0,
                                                         style =
                                                             if (usesCanvasThumbnail) {
-                                                                MaterialTheme.typography.bodyMedium
+                                                                MaterialTheme.typography.bodySmall
                                                             } else {
-                                                                MaterialTheme.typography.titleMedium
+                                                                MaterialTheme.typography.bodyMedium
                                                             },
                                                         color = textBackgroundColor.copy(alpha = 0.7f),
                                                         modifier =
@@ -2153,12 +2194,10 @@ fun PlayerScreen(
                                                 }
 
                                                 PlayerType.MODERN -> {
-                                                    PlayerPrimaryControls(
+                                                    AerisTransportControls(
                                                         isPlaying = isPlaying,
                                                         isLoading = isPlaybackLoading && contentActive,
                                                         showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
-                                                        playText = stringResource(Res.string.play),
-                                                        pauseText = stringResource(Res.string.pause),
                                                         onSkipPrevious = {
                                                             Logger.d("Haptics", "Trigger PlayerScreen previous click")
                                                             hapticManager.perform(HapticEvent.PRESS)
@@ -2176,12 +2215,32 @@ fun PlayerScreen(
                                                             hapticManager.perform(HapticEvent.PRESS)
                                                             viewModel.next()
                                                         },
-                                                        showLabels = true,
-                                                        sideButtonContainerColor = sideButtonContainerColor,
-                                                        sideButtonContentColor = sideButtonContentColor,
-                                                        useRoundedRect = Settings.shared.useRoundedRectPlayButton,
+                                                        isShuffled = isShuffleOn,
+                                                        onToggleShuffle =
+                                                            if (isListenTogetherGuest) {
+                                                                null
+                                                            } else {
+                                                                {
+                                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                                    viewModel.toggleShuffle()
+                                                                }
+                                                            },
+                                                        repeatMode =
+                                                            when (repeatMode) {
+                                                                1 -> RepeatMode.ONE
+                                                                2 -> RepeatMode.ALL
+                                                                else -> RepeatMode.OFF
+                                                            },
+                                                        onToggleRepeat =
+                                                            if (isListenTogetherGuest) {
+                                                                null
+                                                            } else {
+                                                                {
+                                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                                    viewModel.toggleRepeat()
+                                                                }
+                                                            },
                                                         modifier = Modifier.fillMaxWidth(),
-                                                        buttonHeight = primaryControlSize,
                                                         playPauseFocusRequester = playPauseFocusRequester,
                                                     )
                                                 }
@@ -2189,6 +2248,15 @@ fun PlayerScreen(
                                         }
                                     }
                                 }
+
+                                // Two pages: the poster and the lyrics underneath it.
+                                AerisPlayerPageDots(
+                                    pageCount = 2,
+                                    currentPage = if (uiState.isLyricsVisible) 1 else 0,
+                                    onSelect = { page -> viewModel.setLyricsVisible(page == 1) },
+                                    color = textBackgroundColor,
+                                    modifier = Modifier.padding(top = 4.dp),
+                                )
 
                                 playerControlsTransition.AnimatedVisibility(
                                     visible = { (expanded, minimalUi) -> !expanded && !minimalUi },
@@ -2296,6 +2364,7 @@ fun PlayerScreen(
                                             onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
                                             isVideoAvailable = uiState.isVideoAvailable,
                                             isListenTogetherGuest = isListenTogetherGuest,
+                                            showShuffleRepeat = playerType != PlayerType.MODERN,
                                         )
                                     }
                                 },
@@ -2487,6 +2556,33 @@ fun PlayerScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AerisPlayerPageDots(
+    pageCount: Int,
+    currentPage: Int,
+    onSelect: (Int) -> Unit,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(pageCount) { page ->
+            val selected = page == currentPage
+            Box(
+                modifier =
+                    Modifier
+                        .size(width = if (selected) 18.dp else 6.dp, height = 6.dp)
+                        .clip(CircleShape)
+                        .background(color.copy(alpha = if (selected) 0.95f else 0.35f))
+                        .clickable { onSelect(page) },
+            )
         }
     }
 }

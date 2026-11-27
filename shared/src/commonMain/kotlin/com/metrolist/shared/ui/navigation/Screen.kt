@@ -34,6 +34,9 @@ sealed class Screen : NavKey {
     data object Settings : Screen()
 
     @Serializable
+    data object Profile : Screen()
+
+    @Serializable
     data class SettingsPage(
         val page: SettingsPageId,
     ) : Screen()

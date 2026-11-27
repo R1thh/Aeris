@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Original icon follows the wallpaper's primary container, like the About screen logo. -->
-    <color name="ic_launcher_background">@color/widget_primary_container</color>
-    <color name="ic_launcher_glyph">@color/widget_on_primary_container</color>
+    <!--
+      The launcher icon is monochrome, on every Android version.
+
+      This file used to override both colours with `@color/widget_primary_container` and
+      `@color/widget_on_primary_container`. On Android 12+ those aliases resolve to
+      `system_accent1_100` / `system_accent1_900`, i.e. the wallpaper's accent pair, so the
+      Aeris mark was rendered in the user's accent colour instead of black and white. On a
+      warm wallpaper that came out cream `#F1E1C8` behind a brown `#504534` spiral.
+
+      The override is gone: both values now fall through to `values/colors.xml`, which pins
+      the icon to black background + white glyph. Those two are the app's own palette and do
+      not depend on the device theme.
+
+      The `widget_*` aliases are untouched — the home-screen widget still follows the system
+      accent, which is what a widget should do.
+    -->
 </resources>

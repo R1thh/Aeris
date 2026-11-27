@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="account_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;min-height:100%;margin:0;padding:0;background-color:#0f1419;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "inverse-primary": "#476270", "surface-variant": "#30353b", "primary-fixed": "#cae7f7", "inverse-surface": "#dee3eb", "secondary-container": "#3c4c4f", "on-background": "#dee3eb", "on-secondary": "#233336", "surface": "#0f1419", "outline": "#8c9195", "on-tertiary-fixed-variant": "#5e4029", "secondary": "#b8cace", "secondary-fixed-dim": "#b8cace", "on-error-container": "#ffdad6", "outline-variant": "#42484b", "on-error": "#690005", "on-secondary-fixed": "#0e1e21", "on-primary": "#183440", "on-primary-fixed-variant": "#2f4a57", "primary-fixed-dim": "#aecbda", "on-tertiary": "#452a15", "on-surface": "#dee3eb", "on-primary-fixed": "#001f2a", "tertiary": "#eabe9f", "primary": "#aecbda", "tertiary-fixed": "#ffdcc4", "on-secondary-container": "#aabbbf", "secondary-fixed": "#d4e6ea", "surface-tint": "#aecbda", "surface-bright": "#353a40", "surface-dim": "#0f1419", "error-container": "#93000a", "tertiary-container": "#c69d80", "on-tertiary-container": "#51351e", "surface-container-lowest": "#0a0f14", "surface-container": "#1b2026", "surface-container-high": "#252a31", "surface-container-low": "#171c22", "error": "#ffb4ab", "on-tertiary-fixed": "#2d1604", "on-surface-variant": "#c2c7cb", "on-secondary-fixed-variant": "#3a494d", "inverse-on-surface": "#2c3137", "primary-container": "#8da9b8", "on-primary-container": "#233e4b", "background": "#0f1419", "tertiary-fixed-dim": "#eabe9f", "surface-container-highest": "#30353b" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "space-xs": "0.25rem", "gutter-desktop": "2rem", "gutter": "1rem", "space-xl": "2rem", "gutter-tablet": "1.5rem", "space-md": "1rem", "space-sm": "0.5rem", "margin-desktop": "3rem", "space-2xl": "3rem", "margin-tablet": "2rem", "margin": "1.25rem", "space-lg": "1.5rem" }, fontFamily: { "label-md": ["Inter"], "headline-xl": ["Plus Jakarta Sans"], "body-sm": ["Inter"], "body-lg": ["Inter"], "title-md": ["Inter"], "label-sm": ["Inter"], "body-md": ["Inter"], "headline-md": ["Plus Jakarta Sans"], "headline-xl-mobile": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"] }, fontSize: { "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "500" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "500" }], "headline-xl-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface flex flex-col min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Navigate back" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface active:bg-surface-container transition-colors -ml-space-xs" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><h1 class="font-title-md text-title-md font-semibold text-on-surface tracking-tight leading-none">Device Management</h1></div><div class="flex items-center gap-space-sm"><span class="font-headline-md text-headline-md tracking-[0.2em] font-semibold text-primary uppercase hidden xs:inline-block">AERIS</span><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface"><div class="flex flex-col w-full px-margin pb-space-2xl space-y-space-lg">
+<!-- Screen Header Subtitle & Status Meter -->
+<div class="flex flex-col gap-space-xs mt-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Session Cluster</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold tracking-wider uppercase">Tier: Master Studio</span>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<h2 class="font-headline-xl-mobile text-headline-xl-mobile font-semibold text-on-surface tracking-tight">Active Seats</h2>
+<span class="font-title-md text-title-md text-primary font-semibold">3 <span class="text-on-surface-variant font-normal">/ 5</span></span>
+</div>
+<!-- Linear Seat Consumption Track -->
+<div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden flex gap-1 mt-1">
+<div class="h-full w-1/5 bg-primary rounded-full"></div>
+<div class="h-full w-1/5 bg-primary rounded-full"></div>
+<div class="h-full w-1/5 bg-primary-container rounded-full"></div>
+<div class="h-full w-1/5 bg-surface-variant rounded-full opacity-40"></div>
+<div class="h-full w-1/5 bg-surface-variant rounded-full opacity-40"></div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">3 of 5 authorized Android streaming seats active on this account</p>
+</div>
+<!-- Universal Device Sync Banner -->
+<div class="relative overflow-hidden rounded-lg bg-surface-container p-space-lg flex flex-col gap-space-md shadow-sm">
+<div class="absolute -right-12 -top-12 w-40 h-40 bg-primary/10 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex items-start gap-space-md relative z-10">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">sync_saved_locally</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<h3 class="font-title-md text-title-md text-on-surface font-semibold tracking-tight">Universal Device Synchronization</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+          AERIS continuously synchronizes bit-perfect parametric EQ curves, custom PEQ profiles, and external USB-DAC staging profiles directly across your hardware cluster without third-party cloud bridges.
+        </p>
+</div>
+</div>
+<!-- Cluster Highlights Bento -->
+<div class="grid grid-cols-3 gap-space-xs pt-space-xs relative z-10">
+<div class="bg-surface-container-high/60 rounded-DEFAULT p-space-sm flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary text-[20px] mb-1">tune</span>
+<span class="font-label-sm text-label-sm text-on-surface font-medium">PEQ Curves</span>
+<span class="font-label-sm text-[10px] text-on-surface-variant">Live Mirrored</span>
+</div>
+<div class="bg-surface-container-high/60 rounded-DEFAULT p-space-sm flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary text-[20px] mb-1">memory</span>
+<span class="font-label-sm text-label-sm text-on-surface font-medium">DAC Presets</span>
+<span class="font-label-sm text-[10px] text-on-surface-variant">Chord &amp; Sony</span>
+</div>
+<div class="bg-surface-container-high/60 rounded-DEFAULT p-space-sm flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary text-[20px] mb-1">queue_music</span>
+<span class="font-label-sm text-label-sm text-on-surface font-medium">Queues</span>
+<span class="font-label-sm text-[10px] text-on-surface-variant">Lossless State</span>
+</div>
+</div>
+<!-- Global Revoke Action Button -->
+<button class="w-full relative z-10 mt-space-xs py-space-sm px-space-md rounded-full bg-error-container/20 hover:bg-error-container/30 active:scale-[0.98] transition-all flex items-center justify-center gap-space-sm text-error" id="revoke-all-btn" onclick="handleRevokeAll()" type="button">
+<span class="material-symbols-outlined text-[20px]">power_settings_new</span>
+<span class="font-label-md text-label-md font-semibold tracking-wide">Sign Out All Other Devices</span>
+</button>
+</div>
+<!-- Device Cards List Section -->
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between px-space-xs">
+<span class="font-label-md text-label-md font-semibold text-on-surface uppercase tracking-wider">Authorized Endpoints</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Low-latency mesh</span>
+</div>
+<!-- Device 1: Current Device -->
+<div class="relative bg-surface-container rounded-lg p-space-md flex flex-col gap-space-md shadow-md">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-md min-w-0">
+<!-- Device Icon with Glow -->
+<div class="relative flex items-center justify-center shrink-0">
+<div class="absolute inset-0 bg-primary/25 rounded-xl blur-md"></div>
+<div class="w-12 h-12 rounded-xl bg-surface-container-highest flex items-center justify-center relative z-10 text-primary">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">smartphone</span>
+</div>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs">
+<h4 class="font-title-md text-title-md font-semibold text-on-surface truncate">Google Pixel 8 Pro</h4>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Android 14 • AERIS Build 2.4.1</span>
+</div>
+</div>
+<!-- Active Badge -->
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-primary-container text-on-primary-container shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-on-primary-container animate-pulse"></span>
+<span class="font-label-sm text-[10px] font-bold tracking-wider uppercase">This Device</span>
+</div>
+</div>
+<!-- Hardware Staging Sub-Panel -->
+<div class="bg-surface-container-high/80 rounded-DEFAULT p-space-sm flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-primary">
+<span class="material-symbols-outlined text-[16px]">graphic_eq</span>
+<span class="font-label-sm text-label-sm font-semibold tracking-wide">Bit-Perfect USB Direct Active</span>
+</div>
+<span class="font-label-sm text-[10px] text-on-surface-variant font-mono">DSD512 / 768kHz</span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-tertiary">headphones</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium truncate">Chord Mojo 2 DAC + Focal Clear MG</span>
+</div>
+</div>
+<!-- Network and Location Meta -->
+<div class="flex items-center justify-between pt-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[16px]">wifi_tethering</span>
+<span>Online Now</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">fmd_good</span>
+<span>Tokyo, JP</span>
+</div>
+</div>
+</div>
+<!-- Device 2: Tablet -->
+<div class="bg-surface-container rounded-lg p-space-md flex flex-col gap-space-md shadow-sm transition-all duration-300" id="device-tab-card">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center shrink-0 text-secondary">
+<span class="material-symbols-outlined text-[28px]">tablet_android</span>
+</div>
+<div class="flex flex-col min-w-0">
+<h4 class="font-title-md text-title-md font-semibold text-on-surface truncate">Galaxy Tab S9 Ultra</h4>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Android 14 • Audiophile Staging</span>
+</div>
+</div>
+<div class="px-space-sm py-1 rounded-full bg-surface-container-highest text-on-surface-variant shrink-0">
+<span class="font-label-sm text-[10px] font-semibold tracking-wider uppercase">Authorized</span>
+</div>
+</div>
+<div class="bg-surface-container-low/70 rounded-DEFAULT p-space-sm flex items-center justify-between text-on-surface-variant">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">router</span>
+<span class="font-body-sm text-body-sm">Home Wi-Fi (5 GHz Mesh)</span>
+</div>
+<span class="font-label-sm text-label-sm">Active 4h ago</span>
+</div>
+<!-- De-authorize Row -->
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+<span>Lossless Stream Node</span>
+</div>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-highest hover:bg-error/20 hover:text-error text-on-surface transition-colors font-label-sm text-label-sm font-medium flex items-center gap-1 active:scale-95" onclick="confirmDeviceSignOut('device-tab-card', 'Samsung Galaxy Tab S9 Ultra')" type="button">
+<span class="material-symbols-outlined text-[16px]">logout</span>
+<span>Sign Out</span>
+</button>
+</div>
+</div>
+<!-- Device 3: Dedicated High-Res DAP -->
+<div class="bg-surface-container rounded-lg p-space-md flex flex-col gap-space-md shadow-sm transition-all duration-300" id="device-dap-card">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center shrink-0 text-tertiary">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">speaker</span>
+</div>
+<div class="flex flex-col min-w-0">
+<h4 class="font-title-md text-title-md font-semibold text-on-surface truncate">Sony Walkman NW-WM1ZM2</h4>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Android 11 Audiophile OS</span>
+</div>
+</div>
+<div class="px-space-sm py-1 rounded-full bg-tertiary-container/30 text-tertiary shrink-0">
+<span class="font-label-sm text-[10px] font-semibold tracking-wider uppercase">Offline Vault</span>
+</div>
+</div>
+<div class="bg-surface-container-low/70 rounded-DEFAULT p-space-sm flex flex-col gap-space-xs text-on-surface-variant">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-tertiary">folder_zip</span>
+<span class="font-body-sm text-body-sm font-medium">342 FLAC Tracks Cached</span>
+</div>
+<span class="font-label-sm text-label-sm font-mono text-tertiary">48.2 GB</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>S-Master HX Native Amp</span>
+<span>Yesterday • Bit-Direct</span>
+</div>
+</div>
+<!-- Action Row -->
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-tertiary">offline_pin</span>
+<span>Local Vault Encrypted</span>
+</div>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-highest hover:bg-error/20 hover:text-error text-on-surface transition-colors font-label-sm text-label-sm font-medium flex items-center gap-1 active:scale-95" onclick="confirmDeviceSignOut('device-dap-card', 'Sony Walkman NW-WM1ZM2')" type="button">
+<span class="material-symbols-outlined text-[16px]">logout</span>
+<span>Sign Out</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Instruction: Add New Device Card -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-sm text-primary">
+<span class="material-symbols-outlined text-[22px]">add_to_home_screen</span>
+<h4 class="font-title-md text-title-md font-semibold text-on-surface">Pairing a New Endpoint</h4>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+      Simply download AERIS on any Android smartphone, tablet, or high-resolution DAP. Sign in with your Aeris ID <span class="font-semibold text-primary font-mono">@marcus_vane</span> to immediately inherit master DAC profiles, soundstage matrices, and offline licenses.
+    </p>
+<div class="flex items-center gap-space-xs mt-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+<span>Zero QR codes or third-party cloud linking necessary</span>
+</div>
+</div>
+<!-- Security Advisory Footer -->
+<div class="bg-surface-container/60 rounded-lg p-space-md flex items-start gap-space-md">
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center shrink-0 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">shield</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<h5 class="font-label-md text-label-md font-semibold text-on-surface">Audiophile Vault Security</h5>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+        If you spot an unapproved endpoint, tap <span class="text-error font-medium">"Sign Out All Other Devices"</span> above and update your primary passkey immediately to sever local FLAC vault decryption.
+      </p>
+</div>
+</div>
+</div>
+<!-- Inline Interactive Script for Session Lifecycle & Micro-interactions -->
+<script>
+  function confirmDeviceSignOut(cardId, deviceName) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+
+    // Tactile confirmation animation
+    if (confirm("Disconnect and de-authorize \"" + deviceName + "\"? Local offline FLAC caches on this endpoint will be wiped.")) {
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        card.style.display = 'none';
+      }, 300);
+    }
+  }
+
+  function handleRevokeAll() {
+    const btn = document.getElementById('revoke-all-btn');
+    if (!btn) return;
+
+    if (confirm("Sign out all 2 other connected endpoints? Active playback on other hardware will cease immediately.")) {
+      btn.innerHTML = '<span class="material-symbols-outlined text-[20px] animate-spin">refresh</span><span class="font-label-md text-label-md font-semibold">Severing Remote Sessions...</span>';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        const dev2 = document.getElementById('device-tab-card');
+        const dev3 = document.getElementById('device-dap-card');
+        if (dev2) {
+          dev2.style.opacity = '0';
+          dev2.style.transform = 'scale(0.95)';
+          setTimeout(() => dev2.style.display = 'none', 300);
+        }
+        if (dev3) {
+          dev3.style.opacity = '0';
+          dev3.style.transform = 'scale(0.95)';
+          setTimeout(() => dev3.style.display = 'none', 300);
+        }
+        btn.innerHTML = '<span class="material-symbols-outlined text-[20px]">check</span><span class="font-label-md text-label-md font-semibold">All Remote Sessions Revoked</span>';
+        btn.classList.remove('text-error');
+        btn.classList.add('text-primary');
+      }, 700);
+    }
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface-container/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]" data-active-classes="text-on-surface font-semibold [&amp;&gt;div]:bg-surface-container-highest [&amp;&gt;div&gt;span]:text-primary-container"><div class="flex items-center justify-around h-16 px-space-sm"><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-space-xs text-on-surface-variant hover:text-on-surface transition-all" data-path="home" href="#"><div class="px-space-md py-space-xs rounded-full flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[22px]">home</span></div><span class="font-label-sm text-label-sm leading-none">Home</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-space-xs text-on-surface-variant hover:text-on-surface transition-all" data-path="search" href="#"><div class="px-space-md py-space-xs rounded-full flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[22px]">search</span></div><span class="font-label-sm text-label-sm leading-none">Search</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-space-xs text-on-surface-variant hover:text-on-surface transition-all" data-path="library" href="#"><div class="px-space-md py-space-xs rounded-full flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[22px]">graphic_eq</span></div><span class="font-label-sm text-label-sm leading-none">Library</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-space-xs text-on-surface-variant hover:text-on-surface transition-all" data-path="profile" href="#"><div class="px-space-md py-space-xs rounded-full flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[22px]">person</span></div><span class="font-label-sm text-label-sm leading-none">Profile</span></a></div></nav></body></html>

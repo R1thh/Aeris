@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,13 +43,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,8 +57,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -85,6 +79,7 @@ import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.utils.readPlaylistCover
 import com.metrolist.android.viewmodels.PlaylistViewModel
 import com.metrolist.shared.api.PlaylistRemovalFailedException
+import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_cannot_be_undone
@@ -92,6 +87,11 @@ import com.metrolist.shared.generated.resources.add
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.choose_from_library
+import com.metrolist.shared.generated.resources.copy_to_youtube
+import com.metrolist.shared.generated.resources.copy_to_youtube_done
+import com.metrolist.shared.generated.resources.copy_to_youtube_failed
+import com.metrolist.shared.generated.resources.copy_to_youtube_progress
+import com.metrolist.shared.generated.resources.copy_to_youtube_sign_in
 import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.delete_failed
 import com.metrolist.shared.generated.resources.delete_playlist_question
@@ -133,6 +133,7 @@ import com.metrolist.shared.settings.SavedPlaylistSongSorting
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AddSongSheetContent
+import com.metrolist.shared.ui.components.AerisPlaylistOrderControl
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionLoadingPlaceholder
 import com.metrolist.shared.ui.components.CollectionPreviews
@@ -203,6 +204,10 @@ fun PlaylistScreen(
     val updateFailedText = stringResource(Res.string.playlist_update_failed)
     val deleteFailedText = stringResource(Res.string.delete_failed)
     val errorOccurredText = stringResource(Res.string.error_occurred)
+    val copyToYouTubeLabel = stringResource(Res.string.copy_to_youtube)
+    val copyDoneText = stringResource(Res.string.copy_to_youtube_done)
+    val copyFailedText = stringResource(Res.string.copy_to_youtube_failed)
+    val copySignInText = stringResource(Res.string.copy_to_youtube_sign_in)
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -243,6 +248,7 @@ fun PlaylistScreen(
     val canEditSingle = playlistInfo?.canEdit == true
     var showCoverNoteDialog by remember { mutableStateOf(false) }
     var isCoverUploading by remember { mutableStateOf(false) }
+    var copyProgress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
 
     fun coverFiles(id: String): List<File> {
         val dir = File(context.filesDir, "playlist_covers")
@@ -511,10 +517,7 @@ fun PlaylistScreen(
         }
     }
 
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val isTopBarCollapsed by remember(scrollBehavior) { derivedStateOf { scrollBehavior.state.overlappedFraction > 0.5f } }
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
-
     val selectionBar: @Composable () -> Unit = {
         val displayedKeys = displayedSongs.map(::occurrenceKey)
         SongSelectionControls(
@@ -542,52 +545,15 @@ fun PlaylistScreen(
     }
 
     Scaffold(
-        modifier = Modifier.imePadding().nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.imePadding(),
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             if (selection.active) {
                 selectionBar()
-            } else {
-                TopAppBar(
-                    title = {
-                        if (isTopBarCollapsed) {
-                            Text(
-                                text = playlistInfo?.title ?: "",
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(
-                            onClick = onBackClick,
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(
-                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.back),
-                            )
-                        }
-                    },
-                    actions = {
-                        IconButton(
-                            modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
-                            onClick = { showMenu = true },
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(MetrolistIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more))
-                        }
-                    },
-                    colors =
-                        TopAppBarDefaults.topAppBarColors(
-                            containerColor = if (isTopBarCollapsed) MaterialTheme.colorScheme.surface else Color.Transparent,
-                            scrolledContainerColor = if (isTopBarCollapsed) MaterialTheme.colorScheme.surface else Color.Transparent,
-                        ),
-                    scrollBehavior = scrollBehavior,
-                )
             }
+            // No app bar in hero mode: the back/overflow buttons float over the cover inside
+            // PlaylistContent, so the artwork can run under the status bar like the reference.
         },
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize().padding(bottom = paddingValues.calculateBottomPadding())) {
@@ -715,7 +681,41 @@ fun PlaylistScreen(
                             null
                         },
                     onMoreOptions = { showMenu = true },
+                    onBackClick = onBackClick,
                     onAddSong = if (isEditablePlaylist) ({ showAddSongSheet = true }) else null,
+                    // Hero presentation: full-bleed cover, floating chrome, bare rows. Only this
+                    // screen opts in; every other consumer of PlaylistContent keeps its header.
+                    aerisHero = true,
+                    aerisOrderControls = {
+                        AerisPlaylistOrderControl(
+                            text = playlistOrderControlsText(),
+                            sort = sortType,
+                            sortDirection = sortDirection,
+                            reorderMode = reorderMode,
+                            canReorder = isEditablePlaylist,
+                            onSortChange = {
+                                Settings.shared.setPlaylistSongSorting(
+                                    "playlist:$playlistId",
+                                    SavedPlaylistSongSorting(it, sortDirection),
+                                )
+                            },
+                            onSortDirectionChange = {
+                                Settings.shared.setPlaylistSongSorting(
+                                    "playlist:$playlistId",
+                                    SavedPlaylistSongSorting(sortType, it),
+                                )
+                            },
+                            onReorderModeChange = {
+                                searchQuery = ""
+                                val enabled = it
+                                if (enabled && page?.hasMore == true) {
+                                    viewModel.withAllSongs { reorderMode = true }
+                                } else {
+                                    reorderMode = enabled
+                                }
+                            },
+                        )
+                    },
                     orderControls = {
                         PlaylistOrderControls(
                             text = playlistOrderControlsText(),
@@ -892,6 +892,30 @@ fun PlaylistScreen(
                         },
                     onHideFromLibrary = { HiddenLibraryItems.hide(playlist) }.takeUnless { isHistoryPlaylistId(playlist.id) },
                     onExport = { viewModel.withAllSongs { exportSongs = it } },
+                    onCopyToYouTube =
+                        if (isLocalPlaylist && canEditSingle) {
+                            {
+                                if (!AuthManager().isLoggedIn) {
+                                    Toast.makeText(context, copySignInText, Toast.LENGTH_SHORT).show()
+                                } else {
+                                    copyProgress = 0 to songs.size.coerceAtLeast(1)
+                                    viewModel.copyToYouTube(
+                                        onProgress = { done, total -> copyProgress = done to total },
+                                    ) { result ->
+                                        copyProgress = null
+                                        Toast
+                                            .makeText(
+                                                context,
+                                                result.fold({ copyDoneText }, { copyFailedText }),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                    }
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                    copyToYouTubeLabel = copyToYouTubeLabel,
                     loadSongs = { songs },
                 )
             }
@@ -902,6 +926,15 @@ fun PlaylistScreen(
                 title = playlistInfo?.title.orEmpty(),
                 onDismiss = { exportSongs = null },
                 loadSongs = { collection },
+            )
+        }
+
+        copyProgress?.let { progress ->
+            AlertDialog(
+                onDismissRequest = {},
+                title = { Text(playlistInfo?.title.orEmpty()) },
+                text = { Text(stringResource(Res.string.copy_to_youtube_progress, progress.first, progress.second)) },
+                confirmButton = {},
             )
         }
 

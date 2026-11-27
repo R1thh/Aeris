@@ -18,10 +18,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
@@ -78,6 +81,7 @@ import com.metrolist.shared.constants.GridTileSpacing
 import com.metrolist.shared.constants.currentGridCells
 import com.metrolist.shared.constants.gridTileColumns
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.all
 import com.metrolist.shared.generated.resources.display_density
 import com.metrolist.shared.generated.resources.filter_downloaded
 import com.metrolist.shared.generated.resources.library_load_failed
@@ -140,10 +144,13 @@ import com.metrolist.shared.ui.player.staticConnectedTrailingButtonShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.ui.utils.rememberScrollReveal
+import com.metrolist.shared.ui.utils.scrollReveal
 import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.viewmodels.LibraryPresentation
 import com.metrolist.shared.viewmodels.LibraryPresentationInput
 import kotlinx.coroutines.flow.distinctUntilChanged
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.DragGestureDetector
@@ -192,6 +199,23 @@ data class LibraryAutoPlaylist(
     val subtitle: String,
     val icon: ImageVector,
     val badge: String? = null,
+    /** Real number of tracks in this auto playlist; `null` until the caller has counted them. */
+    val count: Int? = null,
+)
+
+@Immutable
+data class LibraryItemPresentation(
+    val item: YTItem,
+    val title: String,
+    val subtitle: String,
+    val thumbnail: String?,
+    val cover: DrawableResource?,
+    val localArtwork: List<String>?,
+    val artworkAspectRatio: Float,
+    val isPlaylistArtwork: Boolean,
+    val isDownloaded: Boolean,
+    val isCurrent: Boolean,
+    val isPlaying: Boolean,
 )
 
 @Composable
@@ -230,7 +254,7 @@ fun LibraryContent(
     compactGrid: Boolean,
     useGridItemSize: Boolean = true,
     onFilterChange: (LibraryFilter?) -> Unit,
-    onGridViewChange: (Boolean) -> Unit,
+    onGridViewChange: ((Boolean) -> Unit)?,
     onManualOrderChange: (String) -> Unit,
     onItemClick: (YTItem) -> Unit,
     onPlaySongs: (List<SongItem>, Int) -> Unit,
@@ -252,6 +276,11 @@ fun LibraryContent(
     onSearchDescendingChange: (Boolean) -> Unit = {},
     onPlayAlbum: ((AlbumItem) -> Unit)? = null,
     presentation: LibraryPresentation = remember { LibraryPresentation() },
+    itemContent: (@Composable (LibraryItemPresentation, Boolean, (@Composable (Modifier) -> Unit)?) -> Unit)? = null,
+    autoPlaylistContent: (@Composable (LibraryAutoPlaylist, Boolean) -> Unit)? = null,
+    overview: (LazyGridScope.(List<YTItem>, List<LibraryAutoPlaylist>, Boolean) -> Unit)? = null,
+    banner: (@Composable () -> Unit)? = null,
+    filterChips: (@Composable () -> Unit)? = null,
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
@@ -405,6 +434,9 @@ fun LibraryContent(
             val gridGap = if (isGridView) (14 - (if (pinchColumns > 0) pinchColumns else gridColumns) * 2).dp else 8.dp
             val horizontalGap = if (sizedGrid) GridTileSpacing else gridGap
             val verticalGap = if (sizedGrid) GridRowSpacing else gridGap
+            // The banner replaces the top inset with its own spacing, matching the profile screen's
+            // fixed brand bar that sits outside the scroll.
+            val bannerInset = if (banner != null) 0.dp else topPadding
             key(isGridView) {
                 val reorderState =
                     rememberReorderableLazyGridState(
@@ -419,6 +451,7 @@ fun LibraryContent(
                         }
                     }
                 val reorderScrollConnection = remember(reorderState) { LibraryReorderScrollConnection { reorderState.isAnyItemDragging } }
+                val scrollReveal = rememberScrollReveal(scrollState, enabled = !reorderEnabled)
                 DragScrollableGrid(
                     columns =
                         if (!isGridView) {
@@ -440,7 +473,7 @@ fun LibraryContent(
                             .libraryGridPinch(isGridView && !useDesktopUi, useGridItemSize),
                     contentPadding =
                         PaddingValues(
-                            top = topPadding,
+                            top = bannerInset,
                             start = 16.dp,
                             end = 16.dp,
                             bottom = bottomPadding + extraBottomPadding,
@@ -448,6 +481,13 @@ fun LibraryContent(
                     horizontalArrangement = Arrangement.spacedBy(horizontalGap),
                     verticalArrangement = Arrangement.spacedBy(verticalGap),
                 ) {
+                    if (banner != null) {
+                        // A brand bar belongs above the content it introduces, so the header, the filter
+                        // chips and the sort controls stay below it instead of scrolling away above it.
+                        item(key = "library_banner", contentType = "banner", span = { GridItemSpan(maxLineSpan) }) {
+                            Box(Modifier.offset(y = 8.dp)) { banner() }
+                        }
+                    }
                     item(key = "library_header", contentType = "header", span = { GridItemSpan(maxLineSpan) }) {
                         LibraryHeader(
                             text = text,
@@ -458,9 +498,17 @@ fun LibraryContent(
                             onSearchToggle = toggleSearch,
                             onFilterChange = onFilterChange,
                             onGridViewChange = onGridViewChange,
+                            onSortChange = {
+                                Settings.shared.setLibrarySorting(
+                                    sortingFilter,
+                                    LibrarySorting(LibraryContentSort.valueOf(it.name), it.defaultDirection),
+                                )
+                            },
+                            showAllFilter = overview != null,
+                            filterChips = filterChips,
                         )
                     }
-                    if (onSearchQueryChange != null) {
+                    if (onSearchQueryChange != null && (filterChips == null || isSearchOpen)) {
                         item(key = "library_search", contentType = "search", span = { GridItemSpan(maxLineSpan) }) {
                             ExpandableSearchBar(
                                 visible = isSearchOpen,
@@ -484,6 +532,10 @@ fun LibraryContent(
                             }
                         }
                     }
+                    if (overview != null && effectiveFilter == null && !isSearchOpen && searchQuery.isBlank() && !reorderEnabled) {
+                        overview(searchedItems, searchedAutoPlaylists, isGridView)
+                        if (searchedItems.isNotEmpty() || searchedAutoPlaylists.isNotEmpty()) return@DragScrollableGrid
+                    }
                     items(
                         count = searchedAutoPlaylists.size,
                         key = { "auto_${searchedAutoPlaylists[it].type}" },
@@ -491,7 +543,7 @@ fun LibraryContent(
                         span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
                     ) { index ->
                         val playlist = searchedAutoPlaylists[index]
-                        Box(Modifier.animateItem()) {
+                        Box(Modifier.scrollReveal(scrollReveal, "auto_${playlist.type}").animateItem()) {
                             itemContainer(
                                 HiddenLibraryItem(
                                     HiddenLibraryItemType.AUTO,
@@ -503,7 +555,11 @@ fun LibraryContent(
                                 isGridView,
                                 { onAutoPlaylistClick(playlist.type) },
                             ) {
-                                AutoPlaylistItem(playlist, isGridView)
+                                if (autoPlaylistContent != null) {
+                                    autoPlaylistContent(playlist, isGridView)
+                                } else {
+                                    AutoPlaylistItem(playlist, isGridView)
+                                }
                             }
                         }
                     }
@@ -542,12 +598,43 @@ fun LibraryContent(
                                     .getOrNull(targetIndex)
                                     ?.takeIf { targetIndex != index }
                                     ?.let { { moveItem(item, it) } }
-                            ReorderableItem(reorderState, key = item.libraryReorderKey, enabled = reorderEnabled) {
+                            ReorderableItem(
+                                state = reorderState,
+                                key = item.libraryReorderKey,
+                                modifier = Modifier.scrollReveal(scrollReveal, item.libraryReorderKey),
+                                enabled = reorderEnabled,
+                            ) {
                                 val dragHandleModifier =
                                     Modifier.draggableHandle(
                                         enabled = reorderEnabled,
                                         onDragStarted = { haptics.perform(HapticEvent.DRAG_START) },
                                         dragGestureDetector = if (isDesktop) DragGestureDetector.Press else DragGestureDetector.LongPress,
+                                    )
+                                val albumPlay =
+                                    (item as? AlbumItem)?.let { album ->
+                                        onPlayAlbum?.let { play -> { play(album) } }
+                                    }
+                                val reorderHandle: (@Composable (Modifier) -> Unit)? =
+                                    if (reorderEnabled && searchedItems.size > 1) {
+                                        @Composable { modifier: Modifier ->
+                                            ReorderMenu(
+                                                onMoveUp = moveTo(index - 1),
+                                                onMoveDown = moveTo(index + 1),
+                                                onMoveToTop = moveTo(0),
+                                                onMoveToBottom = moveTo(searchedItems.lastIndex),
+                                                modifier = modifier,
+                                                dragHandleModifier = dragHandleModifier,
+                                                onArtwork = true,
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    }
+                                val itemPresentation =
+                                    item.toLibraryItemPresentation(
+                                        artistLabel = text.artist,
+                                        isCurrent = item is SongItem && playback.isCurrent,
+                                        isPlaying = playback.isPlaying,
                                     )
                                 itemContainer(
                                     HiddenLibraryItem.from(item),
@@ -557,33 +644,19 @@ fun LibraryContent(
                                         dispatchLibraryItemClick(searchedItems, index, onPlaySongs, onItemClick)
                                     },
                                 ) {
-                                    LibraryItem(
-                                        artistLabel = text.artist,
-                                        item = item,
-                                        isGridView = isGridView,
-                                        isCurrent = item is SongItem && playback.isCurrent,
-                                        isPlaying = playback.isPlaying,
-                                        onAlbumPlay =
-                                            (item as? AlbumItem)?.let { album ->
-                                                onPlayAlbum?.let { play -> { play(album) } }
-                                            },
-                                        reorderHandle =
-                                            if (reorderEnabled && searchedItems.size > 1) {
-                                                { modifier ->
-                                                    ReorderMenu(
-                                                        onMoveUp = moveTo(index - 1),
-                                                        onMoveDown = moveTo(index + 1),
-                                                        onMoveToTop = moveTo(0),
-                                                        onMoveToBottom = moveTo(searchedItems.lastIndex),
-                                                        modifier = modifier,
-                                                        dragHandleModifier = dragHandleModifier,
-                                                        onArtwork = true,
-                                                    )
-                                                }
-                                            } else {
-                                                null
-                                            },
-                                    )
+                                    if (itemContent != null) {
+                                        itemContent(itemPresentation, isGridView, reorderHandle)
+                                    } else {
+                                        LibraryItem(
+                                            artistLabel = text.artist,
+                                            item = item,
+                                            isGridView = isGridView,
+                                            isCurrent = itemPresentation.isCurrent,
+                                            isPlaying = itemPresentation.isPlaying,
+                                            onAlbumPlay = albumPlay,
+                                            reorderHandle = reorderHandle,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -638,7 +711,10 @@ private fun LibraryHeader(
     isSearchOpen: Boolean,
     onSearchToggle: () -> Unit,
     onFilterChange: (LibraryFilter?) -> Unit,
-    onGridViewChange: (Boolean) -> Unit,
+    onGridViewChange: ((Boolean) -> Unit)?,
+    onSortChange: ((LibrarySortType) -> Unit)? = null,
+    showAllFilter: Boolean = false,
+    filterChips: (@Composable () -> Unit)? = null,
 ) {
     var sortExpanded by remember { mutableStateOf(false) }
     var sortMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
@@ -647,15 +723,22 @@ private fun LibraryHeader(
     val sortingFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val sorting = Settings.shared.librarySorting(sortingFilter)
     val ascending = sorting.direction == SortDirection.ASCENDING
+    val leadingShape = splitLeadingShape()
+    val trailingShape = splitTrailingShape()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ChipShelf(
-            options = LibraryFilter.entries.filterNot { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts },
-            selectedOption = selectedFilter,
-            onSelectionChange = onFilterChange,
-            label = { text.filterLabels.getValue(it) },
-            modifier = Modifier.padding(top = 1.dp),
-            contentPadding = PaddingValues(horizontal = 2.dp),
-        )
+        if (filterChips != null) {
+            filterChips()
+        } else {
+            ChipShelf(
+                options = LibraryFilter.entries.filterNot { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts },
+                selectedOption = selectedFilter,
+                onSelectionChange = onFilterChange,
+                label = { text.filterLabels.getValue(it) },
+                allLabel = if (showAllFilter) stringResource(Res.string.all) else null,
+                modifier = Modifier.padding(top = 1.dp),
+                contentPadding = PaddingValues(horizontal = 2.dp),
+            )
+        }
         Row(
             // LazyVerticalGrid supplies unbounded height, which can inflate expressive buttons under release optimizations.
             Modifier.fillMaxWidth().height(SplitButtonDefaults.MediumContainerHeight),
@@ -664,24 +747,23 @@ private fun LibraryHeader(
         ) {
             Row(
                 modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = if (filterChips != null) Arrangement.SpaceBetween else Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.weight(1f, fill = false).trackPressPosition { sortMenuOffset = it.round() }) {
+                Box(Modifier.widthIn(max = 260.dp).weight(1f, fill = false).trackPressPosition { sortMenuOffset = it.round() }) {
                     SplitButtonLayout(
                         leadingButton = {
                             SplitButtonDefaults.TonalLeadingButton(
                                 onClick = { sortExpanded = true },
+                                border = null,
+                                contentPadding =
+                                    SplitButtonDefaults.leadingButtonContentPaddingFor(
+                                        SplitButtonDefaults.MediumContainerHeight,
+                                    ),
                                 modifier =
                                     Modifier
-                                        .tvFocusHighlight(
-                                            RoundedCornerShape(
-                                                topStart = 24.dp,
-                                                bottomStart = 24.dp,
-                                                topEnd = 4.dp,
-                                                bottomEnd = 4.dp,
-                                            ),
-                                        ).menuAnchorSemantics(sortExpanded),
+                                        .tvFocusHighlight(leadingShape)
+                                        .menuAnchorSemantics(sortExpanded),
                             ) {
                                 Text(
                                     text = text.sortLabels.getValue(sortType),
@@ -693,8 +775,13 @@ private fun LibraryHeader(
                         },
                         trailingButton = {
                             SplitButtonDefaults.TrailingButton(
+                                // Same tonal pair as the leading half: the split button is one
+                                // control, so both halves must share a container tone. Without this
+                                // the trailing half falls back to Material's `primaryContainer`,
+                                // which the monochrome collection publishes as pure white.
                                 colors = ButtonDefaults.filledTonalButtonColors(),
                                 elevation = ButtonDefaults.filledTonalButtonElevation(),
+                                border = null,
                                 onClick = {
                                     Settings.shared.setLibrarySorting(
                                         sortingFilter,
@@ -704,21 +791,8 @@ private fun LibraryHeader(
                                 enabled = sortType != LibrarySortType.MANUAL,
                                 modifier =
                                     Modifier
-                                        .tvFocusHighlight(
-                                            RoundedCornerShape(
-                                                topStart = 4.dp,
-                                                bottomStart = 4.dp,
-                                                topEnd = 24.dp,
-                                                bottomEnd = 24.dp,
-                                            ),
-                                        ).clip(
-                                            RoundedCornerShape(
-                                                topStart = 4.dp,
-                                                bottomStart = 4.dp,
-                                                topEnd = 24.dp,
-                                                bottomEnd = 24.dp,
-                                            ),
-                                        ),
+                                        .tvFocusHighlight(trailingShape)
+                                        .clip(trailingShape),
                                 shapes = SplitButtonDefaults.trailingButtonShapesFor(SplitButtonDefaults.MediumContainerHeight),
                             ) {
                                 val rotation by animateFloatAsState(
@@ -751,16 +825,23 @@ private fun LibraryHeader(
                         selectedOption = sortType,
                         optionLabel = { text.sortLabels.getValue(it) },
                         onOptionSelected = { option ->
-                            Settings.shared.setLibrarySorting(
-                                sortingFilter,
-                                LibrarySorting(LibraryContentSort.valueOf(option.name), option.defaultDirection),
-                            )
+                            (
+                                onSortChange ?: { chosen ->
+                                    Settings.shared.setLibrarySorting(
+                                        sortingFilter,
+                                        LibrarySorting(LibraryContentSort.valueOf(chosen.name), chosen.defaultDirection),
+                                    )
+                                }
+                            )(option)
                         },
                     )
                 }
                 FilledTonalIconButton(
                     onClick = onSearchToggle,
-                    modifier = Modifier.size(40.dp).tvFocusHighlight(CircleShape),
+                    modifier =
+                        Modifier
+                            .size(40.dp)
+                            .tvFocusHighlight(CircleShape),
                     colors =
                         IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor =
@@ -788,7 +869,11 @@ private fun LibraryHeader(
                 Box(Modifier.trackPressPosition { gridSizeMenuOffset = it.round() }) {
                     FilledTonalIconButton(
                         onClick = { gridSizeExpanded = true },
-                        modifier = Modifier.size(40.dp).tvFocusHighlight(CircleShape).menuAnchorSemantics(gridSizeExpanded),
+                        modifier =
+                            Modifier
+                                .size(40.dp)
+                                .tvFocusHighlight(CircleShape)
+                                .menuAnchorSemantics(gridSizeExpanded),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(MetrolistIcons.Outlined.Tune, contentDescription = stringResource(Res.string.display_density))
@@ -804,43 +889,70 @@ private fun LibraryHeader(
                     )
                 }
             }
-            ButtonGroup(
-                overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
-                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-            ) {
-                listOf(false, true).forEachIndexed { index, grid ->
-                    val icon = if (grid) MetrolistIcons.Default.GridView else MetrolistIcons.AutoMirrored.Outlined.List
-                    val label = if (grid) text.grid else text.list
-                    customItem(
-                        buttonGroupContent = {
-                            val interactionSource = remember { MutableInteractionSource() }
-                            val shapes = if (index == 0) staticConnectedLeadingButtonShapes() else staticConnectedTrailingButtonShapes()
-                            ToggleButton(
-                                checked = isGridView == grid,
-                                interactionSource = interactionSource,
-                                onCheckedChange = { onGridViewChange(grid) },
-                                modifier = Modifier.size(40.dp).animateWidth(interactionSource, 12.dp).tvFocusHighlight(shapes.shape),
-                                shapes = shapes,
-                                contentPadding = PaddingValues(0.dp),
-                            ) {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp))
+            if (onGridViewChange != null) {
+                ButtonGroup(
+                    overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
+                    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                    modifier = Modifier.weight(1f, fill = false),
+                ) {
+                    listOf(false, true).forEachIndexed { index, grid ->
+                        val icon = if (grid) MetrolistIcons.Default.GridView else MetrolistIcons.AutoMirrored.Outlined.List
+                        val label = if (grid) text.grid else text.list
+                        customItem(
+                            buttonGroupContent = {
+                                val interactionSource = remember { MutableInteractionSource() }
+                                val shapes = if (index == 0) staticConnectedLeadingButtonShapes() else staticConnectedTrailingButtonShapes()
+                                ToggleButton(
+                                    checked = isGridView == grid,
+                                    interactionSource = interactionSource,
+                                    onCheckedChange = { onGridViewChange(grid) },
+                                    modifier =
+                                        Modifier
+                                            .size(40.dp)
+                                            .animateWidth(interactionSource, 12.dp)
+                                            .tvFocusHighlight(shapes.shape),
+                                    shapes = shapes,
+                                    contentPadding = PaddingValues(0.dp),
+                                ) {
+                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                        Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp))
+                                    }
                                 }
-                            }
-                        },
-                        menuContent = {
-                            DropdownMenuItem(
-                                leadingIcon = { Icon(icon, contentDescription = null) },
-                                text = { Text(label) },
-                                onClick = { onGridViewChange(grid) },
-                            )
-                        },
-                    )
+                            },
+                            menuContent = {
+                                DropdownMenuItem(
+                                    leadingIcon = { Icon(icon, contentDescription = null) },
+                                    text = { Text(label) },
+                                    onClick = { onGridViewChange(grid) },
+                                )
+                            },
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+/**
+ * Outer corners of the sort split button. Stitch uses `rounded-full` on the outer edge and a
+ * tighter inner corner where the two halves meet.
+ */
+private fun splitLeadingShape(): RoundedCornerShape =
+    RoundedCornerShape(
+        topStart = 24.dp,
+        bottomStart = 24.dp,
+        topEnd = 4.dp,
+        bottomEnd = 4.dp,
+    )
+
+private fun splitTrailingShape(): RoundedCornerShape =
+    RoundedCornerShape(
+        topStart = 4.dp,
+        bottomStart = 4.dp,
+        topEnd = 24.dp,
+        bottomEnd = 24.dp,
+    )
 
 private fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
     when (this) {
@@ -913,6 +1025,60 @@ private fun AutoPlaylistBadge(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
         )
     }
+}
+
+@Composable
+fun YTItem.toLibraryItemPresentation(
+    artistLabel: String,
+    isCurrent: Boolean,
+    isPlaying: Boolean,
+): LibraryItemPresentation {
+    val subtitle =
+        when (this) {
+            is SongItem -> {
+                artists.joinToString { it.displayName }
+            }
+
+            is AlbumItem -> {
+                artists.joinToString { it.displayName }
+            }
+
+            is ArtistItem -> {
+                artistLabel
+            }
+
+            is PlaylistItem -> {
+                listOfNotNull(
+                    parseDisplayCount(songCount)?.let { pluralStringResource(Res.plurals.song_count, it, it) },
+                    author?.let { ArtistNameAliases.resolve(null, it) }?.takeIf(String::isNotBlank),
+                ).joinToString(" • ")
+            }
+
+            is PodcastItem -> {
+                author?.let { ArtistNameAliases.resolve(null, it) }.orEmpty()
+            }
+
+            is EpisodeItem -> {
+                author?.displayName.orEmpty()
+            }
+
+            else -> {
+                ""
+            }
+        }
+    return LibraryItemPresentation(
+        item = this,
+        title = displayTitle,
+        subtitle = subtitle,
+        thumbnail = (this as? PlaylistItem)?.let { libraryArtwork(it.id, it.thumbnail, it.customThumbnail) } ?: displayThumbnailUrl,
+        cover = (this as? PlaylistItem)?.let(::libraryCover),
+        localArtwork = (this as? PlaylistItem)?.takeIf { it.isLocal && it.customThumbnail.isNullOrBlank() }?.artworkThumbnails,
+        artworkAspectRatio = thumbnailAspectRatio,
+        isPlaylistArtwork = this is PlaylistItem,
+        isDownloaded = (this as? PlaylistItem)?.isDownloaded == true || (this as? AlbumItem)?.isDownloaded == true,
+        isCurrent = isCurrent,
+        isPlaying = isPlaying,
+    )
 }
 
 @Composable
@@ -1124,7 +1290,7 @@ internal fun <T : Comparable<T>> List<YTItem>.sortedByLibraryMetadata(
             }
         }.map { it.first }
 
-internal val LibrarySortType.defaultDirection: SortDirection
+val LibrarySortType.defaultDirection: SortDirection
     get() =
         if (this in
             setOf(LibrarySortType.RECENTLY_ADDED, LibrarySortType.LAST_UPDATED)

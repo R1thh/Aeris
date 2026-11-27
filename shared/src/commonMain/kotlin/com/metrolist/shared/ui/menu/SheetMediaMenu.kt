@@ -4,6 +4,7 @@ package com.metrolist.shared.ui.menu
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -35,6 +37,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.explicit
 import com.metrolist.shared.generated.resources.show_less
@@ -54,49 +57,141 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun MediaMenuSheetContent(model: MediaMenuModel) {
-    ExpressiveMediaMenuHeader(
-        title = model.title,
-        subtitle = model.subtitle,
-        subtitleLinks = model.subtitleLinks,
-        thumbnail = model.thumbnail,
-        thumbnailAspectRatio = model.thumbnailAspectRatio,
-        fallbackIcon = model.fallbackIcon,
-        isExplicit = model.isExplicit,
-        artistId = model.artistId,
-        modifier = Modifier.padding(top = 12.dp),
-        actions =
-            model.headerActions.map { action ->
-                MediaMenuHeaderAction(
-                    icon = action.icon,
-                    contentDescription = action.title,
-                    onClick = action.onClick,
-                    isPrimary = action.prominent,
-                    isToggle = action.selected != null,
-                    isChecked = action.selected == true,
-                    isLoading = action.isLoading,
+    Column(modifier = Modifier.padding(top = 8.dp)) {
+        AerisMediaMenuHeaderCard(model)
+        model.description?.takeIf(String::isNotBlank)?.let { description ->
+            ExpandableText(
+                text = description,
+                showMoreText = stringResource(Res.string.show_more),
+                showLessText = stringResource(Res.string.show_less),
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+            )
+        }
+        if (model.primaryActions.isNotEmpty()) {
+            PlayerMenuPrimaryActions(
+                actions = model.primaryActions,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+        }
+        model.actionGroups.forEachIndexed { index, actions ->
+            if (actions.isNotEmpty()) {
+                PlayerMenuActionGroup(
+                    actions = actions,
+                    title = model.actionGroupTitles.getOrNull(index),
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                 )
-            },
-    )
-    model.description?.takeIf(String::isNotBlank)?.let { description ->
-        ExpandableText(
-            text = description,
-            showMoreText = stringResource(Res.string.show_more),
-            showLessText = stringResource(Res.string.show_less),
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
-        )
+            }
+        }
+        Spacer(Modifier.height(4.dp))
     }
-    if (model.primaryActions.isEmpty()) {
-        Spacer(Modifier.height(12.dp))
-    }
-    PlayerMenuPrimaryActions(
-        actions = model.primaryActions,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-    )
-    model.actionGroups.filter { it.isNotEmpty() }.forEach { actions ->
-        PlayerMenuActionGroup(
-            actions = actions,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-        )
+}
+
+/** Card-style header: small caps eyebrow, title, subtitle and a white play pill on the right. */
+@Composable
+private fun AerisMediaMenuHeaderCard(model: MediaMenuModel) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = Color(0xFF171717),
+        contentColor = Color.White,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            when {
+                model.thumbnail.isAutoPlaylistIcon() -> {
+                    AutoPlaylistThumbnail(model.thumbnail, Modifier.size(56.dp), RoundedCornerShape(8.dp))
+                }
+
+                model.thumbnail != null -> {
+                    AsyncImage(
+                        url = model.thumbnail,
+                        contentDescription = null,
+                        modifier =
+                            Modifier
+                                .squareArtworkSlot(56.dp, model.thumbnailAspectRatio)
+                                .clip(
+                                    if (model.artistId != null) {
+                                        artistArtworkShape(model.artistId)
+                                    } else {
+                                        RoundedCornerShape(8.dp)
+                                    },
+                                ),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
+
+                model.fallbackIcon != null -> {
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(56.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color(0xFF242424)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(model.fallbackIcon, contentDescription = null, modifier = Modifier.size(26.dp))
+                    }
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                model.eyebrow?.takeIf { it.isNotBlank() }?.let { eyebrow ->
+                    Text(
+                        text = eyebrow.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp,
+                        color = Color(0xFF8A8A8A),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                }
+                Text(
+                    text = model.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                model.subtitle?.takeIf { it.isNotBlank() }?.let { subtitle ->
+                    Text(
+                        text = model.subtitleLinks ?: AnnotatedString(subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF9A9A9A),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            model.headerActions.forEach { action ->
+                val isPlay = action.prominent
+                Box(
+                    modifier =
+                        Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(if (isPlay) Color.White else Color(0xFF2A2A2A))
+                            .clickable(onClick = action.onClick)
+                            .tvFocusHighlight(CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (action.isLoading) {
+                        ContainedLoadingIndicator(Modifier.size(22.dp), label = action.title)
+                    } else {
+                        Icon(
+                            imageVector = action.icon,
+                            contentDescription = action.title,
+                            tint = if (isPlay) Color.Black else Color.White,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

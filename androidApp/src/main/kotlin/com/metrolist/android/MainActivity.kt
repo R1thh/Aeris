@@ -167,6 +167,24 @@ class MainActivity : ComponentActivity() {
         recovery.run { initializeActivity(savedInstanceState) }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Picks up a change to the refresh-rate setting without restarting the app.
+        applyRefreshRatePreference()
+    }
+
+    /**
+     * Renders at the panel's fastest mode, capped at 144 Hz, or at 60 Hz when the setting is off.
+     * preferredRefreshRate is a hint: a device that cannot reach the mode keeps its own.
+     */
+    private fun applyRefreshRatePreference() {
+        @Suppress("DEPRECATION")
+        val fastest = windowManager.defaultDisplay.supportedModes.maxOfOrNull { it.refreshRate } ?: 0f
+        val target = if (Settings.shared.highRefreshRate) fastest.coerceAtMost(144f) else 60f
+        if (target <= 0f) return
+        window.attributes = window.attributes.apply { preferredRefreshRate = target }
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) showStartupRecovery()
@@ -193,6 +211,7 @@ class MainActivity : ComponentActivity() {
         setIntent(pendingIntent ?: Intent(this, MainActivity::class.java))
         isInPipModeState.value = isInPictureInPictureMode
         WindowCompat.enableEdgeToEdge(window)
+        applyRefreshRatePreference()
         val lightSystemBars = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = lightSystemBars

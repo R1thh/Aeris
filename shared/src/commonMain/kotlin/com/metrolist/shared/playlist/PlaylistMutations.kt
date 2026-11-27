@@ -645,3 +645,26 @@ private suspend fun <T> playlistMutation(block: suspend () -> T): Result<T> =
     } catch (error: Exception) {
         Result.failure(error)
     }
+
+/**
+ * Copies a local playlist into the signed-in YouTube Music account as a new remote playlist.
+ * The source playlist is left untouched; only the new playlist entity is added locally.
+ */
+suspend fun copyLocalPlaylistToYouTube(
+    database: MusicDatabase,
+    repository: YouTubeRepository,
+    playlistId: String,
+    songs: List<SongItem>,
+    onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
+): Result<String> =
+    playlistMutation {
+        check(repository.canManagePlaylists()) { "Sign in to YouTube Music first" }
+        val entity = checkNotNull(database.dao().findPlaylistEntity(playlistId)) { "Playlist not found" }
+        val remoteId = createStoredPlaylist(database, repository, entity.name).getOrThrow()
+        val unique = songs.distinctBy { it.id }
+        unique.forEachIndexed { index, song ->
+            addSongToStoredPlaylist(database, repository, remoteId, song, allowDuplicate = true).getOrThrow()
+            onProgress(index + 1, unique.size)
+        }
+        remoteId
+    }

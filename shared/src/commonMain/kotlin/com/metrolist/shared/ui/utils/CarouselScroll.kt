@@ -57,6 +57,11 @@ fun Modifier.carouselScroll(
     flingBehavior: FlingBehavior? = null,
     enabled: Boolean = true,
 ): Modifier {
+    if (!enabled) return this
+    // On non-desktop platforms (Android/iOS), touch carousels are handled natively by Pager
+    // and only require focusGroup() for TV/keyboard directional navigation.
+    if (!isDesktop) return this.focusGroup()
+
     val layoutDirection = LocalLayoutDirection.current
     val dragFlingBehavior = flingBehavior ?: ScrollableDefaults.flingBehavior()
     val wheelScope = rememberCoroutineScope()
@@ -69,7 +74,6 @@ fun Modifier.carouselScroll(
     DisposableEffect(settling, enabled) {
         onDispose { settling.cancel() }
     }
-    if (!enabled) return this
 
     // Desktop containers animate wheel input and settle snapping through Compose Foundation.
     val wheelModifier =

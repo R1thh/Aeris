@@ -121,6 +121,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 description = stringResource(Res.string.ui_enhancements_description),
                 checked = settings.uiEnhancements,
             ) { settings.uiEnhancements = it }
+            switch(
+                id = "highRefreshRate",
+                title = "High refresh rate (up to 144 Hz)",
+                description = "Render at the display's fastest mode. Off locks the app to 60 Hz.",
+                checked = settings.highRefreshRate,
+            ) { settings.highRefreshRate = it }
             if (!settings.materialYouEnabled) {
                 custom(
                     id = "themeColor",

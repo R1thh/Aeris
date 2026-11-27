@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -94,6 +95,7 @@ fun SettingsSubScreen(
     Scaffold(
         modifier = scrollBehavior?.let { modifier.nestedScroll(it.nestedScrollConnection) } ?: modifier,
         contentWindowInsets = WindowInsets(0),
+        containerColor = Color.Black,
         topBar = {
             if (LocalSettingsPageHasTopBar.current) {
                 Row(content = actions)
@@ -108,7 +110,7 @@ fun SettingsSubScreen(
                     actions = actions,
                     colors =
                         TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
+                            containerColor = Color.Black,
                         ),
                 )
             } else {
@@ -127,8 +129,8 @@ fun SettingsSubScreen(
                     actions = actions,
                     colors =
                         TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            containerColor = Color.Black,
+                            scrolledContainerColor = Color.Black,
                         ),
                     scrollBehavior = scrollBehavior,
                 )
@@ -177,12 +179,13 @@ fun SettingsSubScreenGroup(
         title?.let {
             Text(
                 text = if (isBeta) "$it ${stringResource(Res.string.beta_tag)}" else it,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
-                color = titleColor,
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier =
                     Modifier.padding(
                         bottom = if (description == null) 12.dp else 4.dp,
-                        start = 16.dp,
+                        top = 12.dp,
+                        start = 20.dp,
                         end = 32.dp,
                     ),
             )
@@ -196,7 +199,7 @@ fun SettingsSubScreenGroup(
                 modifier =
                     Modifier.padding(
                         bottom = 12.dp,
-                        start = 16.dp,
+                        start = 20.dp,
                         end = 24.dp,
                     ),
             )
@@ -223,7 +226,6 @@ fun SettingsSubScreenGroup(
         if (items.isNotEmpty()) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 items.forEachIndexed { index, item ->
                     SettingsSubScreenItemRow(
@@ -247,14 +249,15 @@ internal fun SettingsSubScreenItemRow(
     val isTv = LocalIsTv.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val shape = segmentedGroupShape(isFirst, isLast, isPressed)
+    val shape =
+        RoundedCornerShape(
+            topStart = if (isFirst) 24.dp else 0.dp,
+            topEnd = if (isFirst) 24.dp else 0.dp,
+            bottomStart = if (isLast) 24.dp else 0.dp,
+            bottomEnd = if (isLast) 24.dp else 0.dp,
+        )
     val backgroundColor by animateColorAsState(
-        targetValue =
-            if (isPressed) {
-                MaterialTheme.colorScheme.surfaceContainerHigh
-            } else {
-                MaterialTheme.colorScheme.surfaceContainer
-            },
+        targetValue = if (isPressed) Color(0xFF232323) else Color(0xFF1B1B1B),
         label = "backgroundColor",
     )
 
@@ -264,7 +267,8 @@ internal fun SettingsSubScreenItemRow(
                 Modifier
                     .fillMaxWidth()
                     .focusProperties { canFocus = item.enabled && item.onClick != null }
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = 14.dp)
+                    .heightIn(min = 86.dp)
                     .clip(shape)
                     .background(
                         color = backgroundColor,
@@ -290,23 +294,23 @@ internal fun SettingsSubScreenItemRow(
                         },
                     ).padding(
                         horizontal = 16.dp,
-                        vertical = 16.dp,
+                        vertical = 17.dp,
                     ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             item.icon?.let { icon ->
                 Box(
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.size(50.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF2A2A2A)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = item.iconTint.takeOrElse { MaterialTheme.colorScheme.onSurfaceVariant },
-                        modifier = Modifier.size(24.dp),
+                        tint = item.iconTint.takeOrElse { MaterialTheme.colorScheme.onSurface },
+                        modifier = Modifier.size(25.dp),
                     )
                 }
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(14.dp))
             }
 
             Column(
@@ -316,8 +320,8 @@ internal fun SettingsSubScreenItemRow(
                     text = if (item.isBeta) "${item.title} ${stringResource(Res.string.beta_tag)}" else item.title,
                     style =
                         MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.W500,
-                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 17.sp,
                             lineHeight = 24.sp,
                             letterSpacing = 0.15.sp,
                             color =
@@ -338,9 +342,9 @@ internal fun SettingsSubScreenItemRow(
                         style =
                             MaterialTheme.typography.bodySmall.copy(
                                 fontWeight = FontWeight.W400,
-                                fontSize = 12.sp,
-                                lineHeight = 16.sp,
-                                letterSpacing = 0.4.sp,
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp,
+                                letterSpacing = 0.2.sp,
                                 color =
                                     if (!item.enabled) {
                                         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
