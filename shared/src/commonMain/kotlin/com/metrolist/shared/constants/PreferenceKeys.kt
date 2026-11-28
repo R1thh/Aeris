@@ -171,6 +171,10 @@ val LastFmPhotoCacheJsonKey = "lastFmPhotoCacheJson"
 val SeekDurationSecondsKey = "seekDurationSeconds"
 val PauseOnMuteKey = "pauseOnMute"
 
+/** Lossless (FLAC) stream fallback, see `LosslessStreamSource`. */
+val LosslessStreamEnabledKey = "losslessStreamEnabled"
+val LosslessStreamEndpointKey = "losslessStreamEndpoint"
+
 enum class SongSortType {
     CREATE_DATE,
     NAME,

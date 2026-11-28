@@ -25,6 +25,8 @@ import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
 import com.metrolist.shared.youtube.lyrics.InnerTubeLyricsApi
 import com.metrolist.shared.youtube.playback.DefaultStreamResolver
 import com.metrolist.shared.youtube.playback.LocalAudioSource
+import com.metrolist.shared.youtube.playback.LosslessAudioSource
+import com.metrolist.shared.youtube.playback.LosslessStreamSource
 import com.metrolist.shared.youtube.playback.MetrolistPlayerConfigRepository
 import com.metrolist.shared.youtube.playback.PlatformTokenProvider
 import com.metrolist.shared.youtube.playback.StreamResolver
@@ -71,6 +73,8 @@ val sharedModule =
             )
         }
 
+        single<LosslessAudioSource> { LosslessStreamSource(get()) }
+
         single<StreamResolver> {
             DefaultStreamResolver(
                 extractor = get(),
@@ -80,6 +84,7 @@ val sharedModule =
                 playerConfigRefresh = { get<YouTubeCipherService>().refreshAfterStreamRejection() },
                 musicVideoResolver = get(),
                 localAudioSource = getOrNull<LocalAudioSource>(),
+                losslessAudioSource = getOrNull<LosslessAudioSource>(),
             )
         }
 

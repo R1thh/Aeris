@@ -81,6 +81,21 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 settings.audioQuality = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
+            switch(
+                id = "losslessStreamEnabled",
+                title = stringResource(Res.string.lossless_stream_title),
+                description = stringResource(Res.string.lossless_stream_description),
+                checked = settings.losslessStreamEnabled,
+            ) { settings.losslessStreamEnabled = it }
+            text(
+                id = "losslessStreamEndpoint",
+                title = stringResource(Res.string.lossless_stream_endpoint_title),
+                description = stringResource(Res.string.lossless_stream_endpoint_description),
+                value = settings.losslessStreamEndpoint,
+                placeholder = "https://tracks.example.com",
+                enabled = settings.losslessStreamEnabled,
+                onValueChange = { settings.losslessStreamEndpoint = it.trim() },
+            )
             if (host.platform != SettingsPlatform.IOS) {
                 switch(
                     id = "sponsorBlockEnabled",

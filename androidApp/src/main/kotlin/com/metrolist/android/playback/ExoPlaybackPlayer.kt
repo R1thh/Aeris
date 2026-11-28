@@ -3726,6 +3726,23 @@ internal fun buildStreamingMediaSource(
     return factory.createMediaSource(item)
 }
 
+/**
+ * Whether this resource must be read over one sequential connection rather than in range chunks.
+ *
+ * Kept as a pure function so the decision is testable without building a player. It only applies to
+ * plain `https` streams with a known length: a local file never reaches this path, and a stream of
+ * unknown length cannot be ranged anyway, so both fall through to the normal handling.
+ */
+internal fun useSingleConnectionStream(
+    resource: PlaybackResource,
+    url: String,
+    size: Long?,
+): Boolean =
+    resource.singleConnectionStream &&
+        url.startsWith("https://") &&
+        size != null &&
+        size > 0L
+
 private fun buildDirectDataSourceFactory(
     context: Context,
     resource: PlaybackResource,
@@ -3742,6 +3759,20 @@ private fun buildDirectDataSourceFactory(
         return DataSource.Factory { SeekableMediaDataSource(source) }
     }
     val boundedHttp = url.startsWith("https://")
+    // A source that rate-limits per request is streamed over a single plain connection. The chunked
+    // path below issues one request per chunk (with a 64 KB → doubling ramp-up and parallel
+    // prefetch), which for a 40 MB lossless track is dozens of requests; the endpoint used for FLAC
+    // was measured allowing about 31 requests before answering 429. `DefaultHttpDataSource` opens
+    // one connection, streams it sequentially, and only reopens when the user seeks.
+    if (useSingleConnectionStream(resource, url, size)) {
+        return DefaultDataSource.Factory(
+            context,
+            StatusReportingHttpDataSourceFactory(
+                DefaultHttpDataSource.Factory().setDefaultRequestProperties(resource.headers),
+                onResponseStatus,
+            ),
+        )
+    }
     if ((boundedHttp || resource.requireBoundedRange || resource.useRangeChunks) && size != null && size > 0L) {
         val source =
             HttpRangeInputStream(

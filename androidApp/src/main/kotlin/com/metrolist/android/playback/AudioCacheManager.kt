@@ -145,6 +145,9 @@ internal fun cacheableAudioResource(
 ): PlaybackResource? =
     resource?.takeIf {
         (it.isDirectFile || it.isSabr) && it.profileId != "cached-audio" && !it.url.startsWith("file:") &&
+            // A single-connection source is not cached: fetching it again costs one connection, and
+            // caching it would duplicate a ~40 MB download and its storage for no gain.
+            !it.singleConnectionStream &&
             (it.expiresAt?.let { expiry -> expiry > now + 60.seconds } != false)
     }
 
@@ -929,7 +932,12 @@ class AudioCacheManager(
                             downloadWithRangeFallback(
                                 control = control,
                                 range = {
-                                    if (kind == KIND_DOWNLOAD || (resource.useRangeChunks && resource.contentLengthBytes != null)) {
+                                    // A single-connection source rejects repeated range requests (measured:
+                                    // ~14, then 429), so downloading it as ranges would fail part way.
+                                    // It is downloaded as one response instead.
+                                    if (!resource.singleConnectionStream &&
+                                        (kind == KIND_DOWNLOAD || (resource.useRangeChunks && resource.contentLengthBytes != null))
+                                    ) {
                                         downloadWithRanges(resource, tempFile, control, onProgress)
                                     } else {
                                         null

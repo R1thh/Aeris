@@ -1864,6 +1864,26 @@ class MusicPlayer(
     private fun PlaybackResource.httpRangeInputStream(): HttpRangeInputStream? {
         if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) return null
         val mediaSize = contentLengthBytes?.takeIf { it > 0L } ?: return null
+        // A source that rate-limits per request must not use the default ~one-request-per-minute
+        // ramp-up: a 40 MB lossless track becomes ~40 requests and is rejected. Measured against the
+        // FLAC endpoint: ~31 requests get through before a 429, while a 40 MB track read as 4 MB
+        // sequential ranges is ten requests and completes. Chunks are therefore sized to keep any
+        // track near [SINGLE_CONNECTION_TARGET_REQUESTS] requests, with a floor that keeps the first
+        // chunk small enough to start playing promptly. Reading the whole file as one chunk was
+        // rejected as a design: the stream reads each chunk fully into memory before handing it on,
+        // so one 40 MB chunk would cost 40 MB of heap and ~20 s of silence before the first byte.
+        if (singleConnectionStream) {
+            val chunk = singleConnectionChunkBytes(mediaSize)
+            return HttpRangeInputStream(
+                httpClient = mediaHttpClient,
+                url = url,
+                requestHeaders = headers,
+                mediaSize = mediaSize,
+                chunkSize = chunk,
+                initialChunkSize = chunk,
+                cacheCapture = playbackCacheCapture(this),
+            )
+        }
         // Native FFmpeg URL opening cannot reliably cancel; bound direct media through the HTTP stream.
         return HttpRangeInputStream(
             httpClient = mediaHttpClient,
@@ -1946,6 +1966,25 @@ class MusicPlayer(
         private const val RECOVERY_SEEK_TIMEOUT_MS = 15_000L
     }
 }
+
+/**
+ * Chunk size for a source that rate-limits per request, sized so a whole track costs about
+ * [SINGLE_CONNECTION_TARGET_REQUESTS] requests.
+ *
+ * Measured against the FLAC endpoint: about 31 requests get through before a 429, and a 40 MB track
+ * read as ten 4 MB sequential ranges completes. The floor keeps the first chunk quick to arrive (the
+ * stream reads a whole chunk into memory before handing it on, so a single 40 MB chunk would cost
+ * 40 MB of heap and ~20 s of silence); the ceiling stops a very large hi-res file from building
+ * chunks that would be slow to fill.
+ */
+internal fun singleConnectionChunkBytes(mediaSize: Long): Int =
+    (mediaSize / SINGLE_CONNECTION_TARGET_REQUESTS)
+        .coerceIn(SINGLE_CONNECTION_MIN_CHUNK_BYTES, SINGLE_CONNECTION_MAX_CHUNK_BYTES)
+        .toInt()
+
+private const val SINGLE_CONNECTION_TARGET_REQUESTS = 8L
+private const val SINGLE_CONNECTION_MIN_CHUNK_BYTES = 4_194_304L
+private const val SINGLE_CONNECTION_MAX_CHUNK_BYTES = 16_777_216L
 
 internal fun boundedBufferedPosition(
     positionMs: Long,

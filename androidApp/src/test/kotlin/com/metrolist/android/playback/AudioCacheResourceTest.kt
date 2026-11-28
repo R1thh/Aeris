@@ -24,6 +24,23 @@ class AudioCacheResourceTest {
     }
 
     @Test
+    fun aSingleConnectionSourceIsNeverCached() {
+        val now = Instant.fromEpochSeconds(1_000L)
+        val flac =
+            PlaybackResource(
+                videoId = "video",
+                url = "https://lossless.example.test/track/1",
+                headers = emptyMap(),
+                loudnessDb = null,
+                expiresAt = null,
+                mimeType = "audio/flac",
+                singleConnectionStream = true,
+            )
+        // Playable, but caching it would duplicate a ~40 MB download on a server that rate-limits.
+        assertNull(cacheableAudioResource(flac, now))
+    }
+
+    @Test
     fun fileCachingAcceptsResolvedSabrAudioAndPreservesFreshnessAndLocalResourceGuards() {
         val now = Instant.fromEpochSeconds(1_000L)
         val sabr =

@@ -66,7 +66,7 @@ internal suspend fun resolveIosAudioResource(
 }
 
 internal val PlaybackResource.requiresIosAudioCapture: Boolean
-    get() = isSabr || isWebmOpus() || requireBoundedRange
+    get() = isSabr || isWebmOpus() || requireBoundedRange || singleConnectionStream
 
 private fun StreamResolveException.hasNoPlayableStream(): Boolean =
     reason == StreamResolveException.Reason.NO_PLAYABLE_STREAM || reason == StreamResolveException.Reason.EXPLICIT_UNSUPPORTED

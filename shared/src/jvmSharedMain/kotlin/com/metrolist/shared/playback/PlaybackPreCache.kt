@@ -18,6 +18,9 @@ object PlaybackPreCache {
         budgetBytes: Long,
     ) {
         if (!resource.isDirectFile || !resource.url.startsWith("https://")) return
+        // A single-connection source is left alone: it rate-limits per request, and pre-caching would
+        // open a second connection alongside playback for a stream that is already read once.
+        if (resource.singleConnectionStream) return
         val mediaSize = resource.contentLengthBytes?.takeIf { it > 0L } ?: return
         val capture = DirectPlaybackCache.begin(resource, directory, budgetBytes, prefetch = true) ?: return
         val stream =

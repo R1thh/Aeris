@@ -82,6 +82,7 @@ class DefaultStreamResolver(
     private val networkState: () -> PlaybackNetworkState = { PlaybackNetworkStateStore.current },
     networkStateFlow: StateFlow<PlaybackNetworkState>? = PlaybackNetworkStateStore.state,
     private val localAudioSource: LocalAudioSource? = null,
+    private val losslessAudioSource: LosslessAudioSource? = null,
     private val elapsedMs: () -> Long = ::playbackElapsedMs,
     private val liveHttpClientFactory: () -> HttpClient = ::createHttpClient,
     resolveDispatcher: CoroutineDispatcher = Dispatchers.Default,
@@ -397,6 +398,22 @@ class DefaultStreamResolver(
         val hints = if (uploaded) requestedHints.copy(isUploaded = true, wantVideo = false) else requestedHints
         if (preferLocal && (!hints.wantVideo || !networkState().connected) && hints.playbackClientOverrideId == null) {
             localAudioSource?.resolve(videoId, sourceSong)?.let { return it }
+        }
+        // A lossless stream replaces the YouTube one entirely, so it only applies to plain audio
+        // playback: never for video (a FLAC file has no picture), never for uploads (not on the
+        // streamer), and never for downloads or remote/benchmark resolution, which must keep
+        // describing what YouTube serves. Any failure here falls through to YouTube unchanged.
+        // Offline is excluded too: the lookup is a network call, and a cached download has already
+        // been tried above, so asking would only add a timeout before the same failure.
+        if (preferLocal &&
+            !hints.wantVideo &&
+            hints.playbackClientOverrideId == null &&
+            hints.isUploaded != true &&
+            sourceSong != null &&
+            sourceSong.isLocal != true &&
+            networkState().connected
+        ) {
+            losslessAudioSource?.resolve(sourceSong)?.let { return it }
         }
         val sessionFingerprint = playbackSessionFingerprint()
         val sessionIdentityFingerprint = playbackSessionIdentityFingerprint()

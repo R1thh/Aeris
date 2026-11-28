@@ -290,6 +290,7 @@ fun PlaybackResource.toPlaybackLogDetails(): Map<String, String> =
         contentLengthBytes?.let { put("contentLength", it.toString()) }
         put("requireBoundedRange", requireBoundedRange.toString())
         put("useRangeChunks", useRangeChunks.toString())
+        put("singleConnectionStream", singleConnectionStream.toString())
         put("rangeChunkSizeBytes", rangeChunkSizeBytes.toString())
         put("url", PlaybackUrlRedaction.redact(url))
         PlaybackUrlRedaction.host(url)?.let { put("urlHost", it) }

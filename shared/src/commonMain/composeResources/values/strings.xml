@@ -497,6 +497,14 @@
     <string name="audio_quality_high">High</string>
     <!-- Translators: Option or section label for audio quality low in the settings. -->
     <string name="audio_quality_low">Low</string>
+    <!-- Translators: Settings switch that asks a lossless (FLAC) server for a track before YouTube is used. -->
+    <string name="lossless_stream_title">Lossless (FLAC)</string>
+    <!-- Translators: Supporting text beneath the lossless switch. Keep it honest: the audio comes from a server the user configures, not from the app. Keep it short; a long line pushes the field below out of view. -->
+    <string name="lossless_stream_description">Try a FLAC server before YouTube, then fall back. The default server is a third party</string>
+    <!-- Translators: Settings field holding the base address of the lossless server. -->
+    <string name="lossless_stream_endpoint_title">Lossless server address</string>
+    <!-- Translators: Supporting text beneath the lossless server address field. -->
+    <string name="lossless_stream_endpoint_description">Base address only, e.g. https://tracks.example.com. Empty disables it</string>
     <!-- Translators: Name of the player’s upcoming-track queue. -->
     <string name="queue">Queue</string>
     <!-- Translators: Small header above the queue title at the top of the classic player. -->

@@ -25,6 +25,17 @@ data class PlaybackResource(
     val requireBoundedRange: Boolean = true,
     val useRangeChunks: Boolean = false,
     val rangeChunkSizeBytes: Long = 1_048_576L,
+    /**
+     * Read this stream over one sequential connection instead of one request per range chunk.
+     *
+     * The chunked path issues roughly one request per [rangeChunkSizeBytes] (about one per minute
+     * of audio), which is the right trade for YouTube: short-lived URLs, a fresh request keeps the
+     * buffer small and seeking cheap. It is the wrong trade for a server that rate-limits per
+     * request, where a 40 MB track would mean dozens of requests and a likely rejection part way
+     * through playback. Those sources set this flag and are read as one sequential connection; a
+     * seek outside the buffered window costs one extra connection, which such servers tolerate.
+     */
+    val singleConnectionStream: Boolean = false,
     val playbackTracking: PlaybackTrackingData? = null,
     val streamDiagnostics: StreamDiagnostics? = null,
     val videoUrl: String? = null,

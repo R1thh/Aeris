@@ -502,6 +502,63 @@ class DefaultStreamResolverTest {
         }
 
     @Test
+    fun losslessSourceReplacesYouTubeOnlyForPlainAudioPlayback() =
+        runBlocking {
+            val extractor = FakeStreamExtractor()
+            var lossless: PlaybackResource? = null
+            var lookups = 0
+            var connected = true
+            val song =
+                SongItem(
+                    id = "video",
+                    title = "Track",
+                    thumbnail = null,
+                    artists = listOf(ArtistTiny(id = null, name = "Artist")),
+                    album = null,
+                    duration = 200L,
+                )
+            val resolver =
+                DefaultStreamResolver(
+                    extractor,
+                    InnerTube(HttpClient(MockEngine { respondOk() })),
+                    networkStateFlow = null,
+                    losslessAudioSource =
+                        LosslessAudioSource { requested ->
+                            lookups++
+                            if (requested.id == song.id) lossless else null
+                        },
+                    networkState = { PlaybackNetworkState("test", connected) },
+                )
+            try {
+                val flac = PlaybackResource("video", "https://flac.test/track/1", emptyMap(), null, null, mimeType = "audio/flac")
+                lossless = flac
+                // Plain audio with a known song: the lossless stream is used and YouTube is not asked.
+                assertEquals(flac, resolver.resolve("video", ContentHints(), AudioQuality.AUTO, sourceSong = song))
+                assertEquals(0, extractor.calls)
+
+                // Video playback must keep going to YouTube: a FLAC file has no picture.
+                assertNotEquals(flac, resolver.resolve("video", ContentHints(wantVideo = true), AudioQuality.AUTO, sourceSong = song))
+
+                // Downloads and remote resolution describe what YouTube serves, so they bypass it too.
+                assertNotEquals(flac, resolver.resolveRemote("video", ContentHints(), AudioQuality.AUTO, song, refresh = true))
+
+                // Offline: the lookup is a network call, so it is skipped rather than timing out.
+                connected = false
+                val offlineLookups = lookups
+                assertNotEquals(flac, resolver.resolve("video", ContentHints(), AudioQuality.AUTO, sourceSong = song))
+                assertEquals(offlineLookups, lookups)
+
+                // A source that has nothing, or fails, must leave playback working.
+                connected = true
+                lossless = null
+                val fallback = resolver.resolve("video", ContentHints(), AudioQuality.AUTO, sourceSong = song)
+                assertNotEquals("https://flac.test/track/1", fallback.url)
+            } finally {
+                resolver.close()
+            }
+        }
+
+    @Test
     fun skipsCoolingClientsAcrossTracksButHonorsManualOverridesAndCooldownExpiry() =
         runBlocking {
             var now = 1_000L

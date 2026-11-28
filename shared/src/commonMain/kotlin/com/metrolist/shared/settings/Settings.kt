@@ -117,6 +117,8 @@ import com.metrolist.shared.constants.LikedSongsOrderCustomizedKey
 import com.metrolist.shared.constants.LikedSongsRecencyJsonKey
 import com.metrolist.shared.constants.ListenTogetherEnabledKey
 import com.metrolist.shared.constants.ListenTogetherServerMetadataKey
+import com.metrolist.shared.constants.LosslessStreamEnabledKey
+import com.metrolist.shared.constants.LosslessStreamEndpointKey
 import com.metrolist.shared.constants.LoudnessLevelKey
 import com.metrolist.shared.constants.LyricsActiveByRealTimingKey
 import com.metrolist.shared.constants.LyricsNeutralColorKey
@@ -419,6 +421,23 @@ class Settings(
     var audioNormalization by preference(false)
     var loudnessLevel by preference(LoudnessLevelKey, LoudnessLevel.BALANCED)
     var volume by preference(0.7f)
+
+    /**
+     * Asks a lossless (FLAC) endpoint for the track before falling back to YouTube.
+     *
+     * Off means the resolver never looks at [losslessStreamEndpoint]; playback behaves exactly as
+     * it did before the lossless source existed. See `LosslessStreamSource`.
+     */
+    var losslessStreamEnabled by preference(LosslessStreamEnabledKey, true)
+
+    /**
+     * Base URL of the lossless endpoint, e.g. `https://tracks.example.com`. Blank disables the lookup.
+     *
+     * The default points at the Monochrome project's track streamer, which this app neither owns nor
+     * operates; it is a convenience default, and every failure degrades to YouTube. Point this at
+     * your own server to remove the dependency.
+     */
+    var losslessStreamEndpoint by preference(LosslessStreamEndpointKey, "https://tracks.monochrome.st")
 
     /** False until a volume is saved, so Android keeps full volume instead of the desktop default. */
     val hasSavedVolume: Boolean get() = settings.hasKey("volume")
