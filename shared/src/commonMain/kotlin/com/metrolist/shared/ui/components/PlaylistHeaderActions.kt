@@ -27,9 +27,11 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
@@ -100,40 +102,30 @@ internal fun HeaderPlaybackButtons(
     tonalShuffle: Boolean = false,
     enabled: Boolean = true,
 ) {
-    // Mockup deck: one wide glass bar holding a filled accent play disc + label, square glass shuffle beside it.
+    // Bare play glyph + label. No glass bar, no accent disc, no border: the triangle is the
+    // affordance, matching the transport row and the mini player.
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(
+        TextButton(
             onClick = onPlayAll,
             enabled = enabled,
             modifier = Modifier.weight(1f).height(buttonHeight).tvFocusHighlight(RoundedCornerShape(22.dp)),
-            shape = RoundedCornerShape(22.dp),
-            color = Color.White.copy(alpha = 0.06f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+            shapes = ButtonDefaults.shapes(),
         ) {
             Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                modifier = Modifier.fillMaxSize(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(buttonHeight - 12.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        MetrolistIcons.Default.PlayArrow,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
+                Icon(
+                    MetrolistIcons.Default.PlayArrow,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(28.dp),
+                )
                 Text(
                     text = playLabel.uppercase(),
                     style = MaterialTheme.typography.titleSmall,
@@ -144,22 +136,17 @@ internal fun HeaderPlaybackButtons(
                 )
             }
         }
-        Surface(
+        IconButton(
             onClick = onShuffle,
             enabled = enabled,
-            modifier = Modifier.size(buttonHeight).tvFocusHighlight(RoundedCornerShape(20.dp)),
-            shape = RoundedCornerShape(20.dp),
-            color = Color.White.copy(alpha = 0.06f),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.09f)),
+            modifier = Modifier.size(buttonHeight).tvFocusHighlight(CircleShape),
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    MetrolistIcons.Rounded.Shuffle,
-                    contentDescription = shuffleLabel,
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+            Icon(
+                MetrolistIcons.Rounded.Shuffle,
+                contentDescription = shuffleLabel,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(24.dp),
+            )
         }
     }
 }

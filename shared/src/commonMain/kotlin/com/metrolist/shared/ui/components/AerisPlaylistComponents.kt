@@ -24,6 +24,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -39,6 +40,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,6 +48,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -230,11 +233,30 @@ fun AerisPlaylistHero(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (showPlayback) {
-                AerisPlayPill(
-                    label = playLabel,
+                // Bare glyph + label on the artwork, no filled pill. The hero sits on a darkened
+                // cover, so the play affordance is the triangle itself rather than a container.
+                TextButton(
                     onClick = onPlayAll,
                     modifier = Modifier.weight(1f, fill = false),
-                )
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Default.PlayArrow,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(28.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = playLabel,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 AerisGlassCircleButton(
                     icon = MetrolistIcons.Rounded.Shuffle,
                     contentDescription = shuffleLabel,
@@ -265,47 +287,7 @@ fun AerisPlaylistHero(
     }
 }
 
-/**
- * The one bright control in the header: a wide pill with a play glyph and the primary label.
- *
- * It is a solid `primary` fill rather than glass so it reads as the page's call to action, exactly
- * like the selected filter chip on the library tab.
- */
-@Composable
-private fun AerisPlayPill(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.height(46.dp).tvFocusHighlight(CircleShape),
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(
-                imageVector = MetrolistIcons.Default.PlayArrow,
-                contentDescription = null,
-                modifier = Modifier.size(22.dp),
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-/** Round glass control used for shuffle, search and favourite next to the play pill. */
+/** Round glass control used for shuffle, search and favourite next to the play button. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AerisGlassCircleButton(

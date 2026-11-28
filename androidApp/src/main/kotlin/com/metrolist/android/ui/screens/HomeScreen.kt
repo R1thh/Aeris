@@ -7,7 +7,6 @@
 
 package com.metrolist.android.ui.screens
 
-import android.content.res.Configuration
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -68,7 +67,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -216,7 +214,6 @@ fun HomeScreen(
     val selectedChip = uiState.selectedChip
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
-    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val enablePullToRefresh = !isTv
     val topPadding = tabContentTopPadding()
 
@@ -327,7 +324,6 @@ fun HomeScreen(
             onShowSurpriseMenu = { showSpeedDialSurpriseMenu = true },
             currentSongId = remember(currentSong) { derivedStateOf { currentSong.value?.id } },
             isPlaying = isPlaying,
-            isLandscape = isLandscape,
             speedDialSurpriseAtEndOfFirstPage = true,
             listState = listState,
             contentPadding = contentPadding,
@@ -353,14 +349,7 @@ fun HomeScreen(
                                 Spacer(Modifier.height(AerisSpacing.xs))
                                 Text(
                                     text = homeGreeting,
-                                    style =
-                                        if (isLandscape) {
-                                            AerisTypography.headlineXl(
-                                                AerisFonts.plusJakartaSans(),
-                                            )
-                                        } else {
-                                            AerisTypography.headlineLg(AerisFonts.plusJakartaSans())
-                                        },
+                                    style = AerisTypography.headlineLg(AerisFonts.plusJakartaSans()),
                                     color = MaterialTheme.colorScheme.onBackground,
                                 )
                             }
@@ -403,7 +392,7 @@ fun HomeScreen(
                 when {
                     uiState.showLoadingPlaceholder -> {
                         item(key = "home_loading") {
-                            HomeLoadingPlaceholder(isLandscape = isLandscape)
+                            HomeLoadingPlaceholder()
                         }
                     }
 

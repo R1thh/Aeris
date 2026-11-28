@@ -277,20 +277,21 @@ private fun OverlayPlayBadge(
     onClick: (() -> Unit)? = null,
     iconSize: Dp = 20.dp,
 ) {
+    // No scrim disc behind the glyph: the play affordance is the bare triangle, matching the
+    // transport row. The glyph is a size up so it still reads against busy artwork.
     Box(
         contentAlignment = Alignment.Center,
         modifier =
             Modifier
                 .size(36.dp)
                 .clip(CircleShape)
-                .background(Color.Black.copy(alpha = OVERLAY_SCRIM_ALPHA))
                 .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
     ) {
         Icon(
             MetrolistIcons.Rounded.PlayArrow,
             contentDescription = if (onClick != null) stringResource(Res.string.play) else null,
             tint = Color.White,
-            modifier = Modifier.size(iconSize),
+            modifier = Modifier.size(iconSize + 4.dp),
         )
     }
 }

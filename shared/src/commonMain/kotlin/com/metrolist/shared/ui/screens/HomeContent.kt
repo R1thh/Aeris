@@ -41,10 +41,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -241,7 +239,6 @@ fun HomeContent(
     onShowSurpriseMenu: (() -> Unit)? = null,
     onShowSurpriseSecondaryMenu: (() -> Unit)? = null,
     onLoadMore: (() -> Unit)? = null,
-    isLandscape: Boolean = false,
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     header: (LazyListScope.() -> Unit)? = null,
     shelfCache: HomeShelfCache? = null,
@@ -255,7 +252,11 @@ fun HomeContent(
     val paginationScrollConnection = rememberHomePagination(uiState, listState, onLoadMore)
     val scrollReveal = rememberScrollReveal(listState)
     BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        val isWide = maxWidth > 840.dp
+        // Width alone is not enough to pick the wide layout: a landscape phone is ~907 dp wide but
+        // is only ~408 dp tall, so it must keep portrait's 16 dp gutters and tile sizes instead of
+        // inflating into the desktop treatment. A landscape tablet has the height for it, so the
+        // height guard keeps every wide screen that had the wide layout before.
+        val isWide = maxWidth > 840.dp && (isDesktop || LocalIsTv.current || maxHeight >= 600.dp)
         val effectiveShelves =
             if (shelves != null) {
                 shelves
@@ -293,7 +294,6 @@ fun HomeContent(
                 isItemEnabled = isItemEnabled,
                 onShowSurpriseMenu = onShowSurpriseMenu,
                 onShowSurpriseSecondaryMenu = onShowSurpriseSecondaryMenu,
-                isLandscape = isLandscape,
                 speedDialSurpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
                 isWide = isWide,
                 text = text,
@@ -444,7 +444,6 @@ fun LazyListScope.renderHomeShelves(
     isItemEnabled: (YTItem) -> Boolean = { true },
     onShowSurpriseMenu: (() -> Unit)? = null,
     onShowSurpriseSecondaryMenu: (() -> Unit)? = null,
-    isLandscape: Boolean = false,
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     isWide: Boolean = false,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
@@ -583,7 +582,6 @@ fun LazyListScope.renderHomeShelves(
                             isItemEnabled = isItemEnabled,
                             onShowSurpriseMenu = onShowSurpriseMenu,
                             onShowSurpriseSecondaryMenu = onShowSurpriseSecondaryMenu,
-                            isLandscape = isLandscape,
                             speedDialSurpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
                             isWide = isWide,
                             text = text,
@@ -615,7 +613,6 @@ internal fun DefaultHomeShelf(
     isItemEnabled: (YTItem) -> Boolean = { true },
     onShowSurpriseMenu: (() -> Unit)? = null,
     onShowSurpriseSecondaryMenu: (() -> Unit)? = null,
-    isLandscape: Boolean = false,
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     isWide: Boolean = false,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
@@ -1385,20 +1382,23 @@ private fun TopMusicHeader(
         }
         if (onPlaySongs != null && songs.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
-            FilledTonalButton(
+            // Bare glyph + label, no pill: the play affordance is the triangle, not a filled chip.
+            TextButton(
                 onClick = { onPlaySongs(songs) },
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Default.PlayArrow,
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(22.dp),
                 )
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(6.dp))
                 Text(
                     text = stringResource(Res.string.artist_play_all),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                 )
             }
@@ -1479,22 +1479,8 @@ private fun TopMusicRow(
                 )
             }
         }
-        IconButton(
-            onClick = { onItemClick(item) },
-            enabled = enabled,
-            modifier =
-                Modifier
-                    .size(32.dp)
-                    .clip(RoundedCornerShape(percent = 50))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-        ) {
-            Icon(
-                imageVector = MetrolistIcons.Default.PlayArrow,
-                contentDescription = stringResource(Res.string.play),
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(17.dp),
-            )
-        }
+        // No play button: the whole row is the target, so tapping the track starts it. A separate
+        // button duplicated the row's own click and ate the space the title needs.
     }
 }
 

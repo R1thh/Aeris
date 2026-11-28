@@ -1839,20 +1839,18 @@ private fun TopResultCard(
                                             verticalAlignment = Alignment.CenterVertically,
                                             modifier = Modifier.padding(horizontal = 16.dp),
                                         ) {
-                                            Surface(
+                                            TextButton(
                                                 onClick = onPlay,
                                                 enabled = podcastActions?.isLoading != true,
                                                 modifier = Modifier.height(40.dp),
-                                                shape = RoundedCornerShape(100.dp),
-                                                color = MaterialTheme.colorScheme.primary,
-                                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                                shapes = ButtonDefaults.shapes(),
                                             ) {
                                                 Row(
-                                                    modifier = Modifier.padding(horizontal = 20.dp),
+                                                    modifier = Modifier.padding(horizontal = 12.dp),
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.Center,
                                                 ) {
-                                                    Icon(MetrolistIcons.Default.PlayArrow, null, modifier = Modifier.size(20.dp))
+                                                    Icon(MetrolistIcons.Default.PlayArrow, null, modifier = Modifier.size(22.dp))
                                                     Spacer(Modifier.width(8.dp))
                                                     Text(
                                                         text.play,
@@ -1912,20 +1910,18 @@ private fun TopResultCard(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                                 ) {
-                                    Surface(
+                                    TextButton(
                                         onClick = onPlay,
                                         enabled = podcastActions?.isLoading != true,
                                         modifier = Modifier.height(36.dp).weight(1f),
-                                        shape = RoundedCornerShape(100.dp),
-                                        color = MaterialTheme.colorScheme.primary,
-                                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                                        shapes = ButtonDefaults.shapes(),
                                     ) {
                                         Row(
                                             modifier = Modifier.fillMaxSize(),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.Center,
                                         ) {
-                                            Icon(MetrolistIcons.Default.PlayArrow, null, modifier = Modifier.size(18.dp))
+                                            Icon(MetrolistIcons.Default.PlayArrow, null, modifier = Modifier.size(20.dp))
                                             Spacer(Modifier.width(8.dp))
                                             Text(text.play, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                         }

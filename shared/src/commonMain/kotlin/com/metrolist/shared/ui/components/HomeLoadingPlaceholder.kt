@@ -34,25 +34,22 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.constants.GridThumbnailHeight
 import com.metrolist.shared.constants.GridTileSpacing
 import com.metrolist.shared.constants.ThumbnailCornerRadius
 import com.metrolist.shared.constants.currentGridThumbnailHeight
 import com.metrolist.shared.constants.speedDialLayout
-import com.metrolist.shared.constants.thumbnailHeight
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.theme.uiEnhanced
+import com.metrolist.shared.utils.isDesktop
 import org.jetbrains.compose.resources.stringResource
 
 private val ChipWidths = listOf(72.dp, 96.dp, 64.dp, 88.dp, 76.dp, 104.dp, 68.dp)
 
 @Composable
-fun HomeLoadingPlaceholder(
-    modifier: Modifier = Modifier,
-    isLandscape: Boolean = false,
-) {
+fun HomeLoadingPlaceholder(modifier: Modifier = Modifier) {
     val label = stringResource(Res.string.loading)
     BoxWithConstraints(
         modifier =
@@ -62,15 +59,16 @@ fun HomeLoadingPlaceholder(
             },
         contentAlignment = Alignment.TopCenter,
     ) {
-        val isWide = maxWidth > 840.dp
+        // Match HomeContent: the wide skeleton is for screens with the height to carry it, so a
+        // landscape phone keeps portrait's gutters and 2x2 skeleton shape.
+        val isWide = maxWidth > 840.dp && (isDesktop || LocalIsTv.current || maxHeight >= 600.dp)
         val horizontalPadding = if (isWide) 24.dp else 16.dp
         val tile = currentGridThumbnailHeight()
         val tileShape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
         val availableWidth = maxWidth.coerceAtMost(1400.dp) - horizontalPadding * 2
         val speedDial = speedDialLayout(availableWidth, Settings.shared.gridItemSize)
-        val landscapeTile = (if (isWide) 170.dp else 136.dp) * (Settings.shared.gridItemSize.thumbnailHeight / GridThumbnailHeight)
-        val speedDialColumns = if (isLandscape) (availableWidth / (landscapeTile + GridTileSpacing)).toInt() + 1 else speedDial.columns
-        val speedDialRows = if (isLandscape) 3 else speedDial.rows
+        val speedDialColumns = speedDial.columns
+        val speedDialRows = speedDial.rows
         val carouselCount = ((maxWidth - horizontalPadding) / (tile + 12.dp)).toInt().coerceAtLeast(2) + 1
         Column(
             modifier =
@@ -101,19 +99,18 @@ fun HomeLoadingPlaceholder(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .then(if (isLandscape) Modifier.wrapContentWidth(Alignment.Start, unbounded = true) else Modifier)
                                 .padding(top = if (row == 0) 0.dp else GridTileSpacing),
                         horizontalArrangement = Arrangement.spacedBy(GridTileSpacing),
                     ) {
                         repeat(speedDialColumns) {
                             SkeletonBlock(
-                                if (isLandscape) Modifier.size(landscapeTile) else Modifier.weight(1f).aspectRatio(1f),
+                                Modifier.weight(1f).aspectRatio(1f),
                                 tileShape,
                             )
                         }
                     }
                 }
-                if (!isLandscape) Spacer(Modifier.height(30.dp))
+                Spacer(Modifier.height(30.dp))
             }
 
             repeat(3) {

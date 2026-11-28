@@ -62,7 +62,7 @@ object AerisSpacing {
  */
 object AerisDock {
     /** Height of the Aeris bottom navigation bar. */
-    val bottomNavHeight: Dp = 64.dp
+    val bottomNavHeight: Dp = 71.dp
 
     /** Height of the docked mini player. */
     val miniPlayerHeight: Dp = 72.dp

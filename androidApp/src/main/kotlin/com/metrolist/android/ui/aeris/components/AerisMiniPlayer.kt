@@ -40,6 +40,7 @@
 
 package com.metrolist.android.ui.aeris.components
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -53,6 +54,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -74,6 +77,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -96,6 +100,7 @@ import com.metrolist.shared.ui.components.glass.AerisGlass
 import com.metrolist.shared.ui.components.glass.AerisHazeState
 import com.metrolist.shared.ui.components.glass.aerisLiquidGlass
 import com.metrolist.shared.ui.components.playerSheetMorphTarget
+import com.metrolist.shared.ui.icons.AerisPlayerIcons
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
 
@@ -115,17 +120,33 @@ private val AerisMiniPlayerArtworkSize: Dp = 44.dp
 /** Side inset that makes the bar read as a floating pill, matching the nav panel. */
 private val AerisMiniPlayerHorizontalInset: Dp = 16.dp
 
+/**
+ * Widest the pill is allowed to get while the window is landscape, matching the nav panel's cap so
+ * the two floating surfaces stay the same width and stay centred on each other instead of
+ * stretching into a full-width bar. Landscape only: portrait is the approved design and must not
+ * move, and a portrait phone wider than this value would otherwise lose its full-width pill.
+ */
+private val AerisMiniPlayerMaxWidth: Dp = 408.dp
+
 /** Breathing room between the bar and the nav panel below it. */
 private val AerisMiniPlayerBottomInset: Dp = 6.dp
 
 /** Surface the player sheet grows out of while morphing: a plain grey, not the glass tint. */
 private val AerisMorphSurface = Color(0xFF2E2E2E)
 
-/** Diameter of the filled play/pause circle. */
-private val AerisMiniPlayerPlayButtonSize: Dp = 40.dp
+/**
+ * Touch target of the bare play/pause glyph. There is no filled circle behind it any more, so the
+ * target has to be stated here instead of coming from a visible disc; 48dp is the minimum that
+ * still reads as a comfortable target.
+ */
+private val AerisMiniPlayerPlayButtonSize: Dp = 48.dp
 
-/** Glyph size inside the play/pause circle. */
-private val AerisMiniPlayerPlayIconSize: Dp = 22.dp
+/**
+ * Glyph size. Without a disc to sit inside, the glyph carries the whole button, so it is drawn
+ * noticeably larger than the 22dp it used to be — about the same optical weight as the skip glyph
+ * beside it.
+ */
+private val AerisMiniPlayerPlayIconSize: Dp = 30.dp
 
 /**
  * The Aeris mini player.
@@ -156,6 +177,7 @@ fun AerisMiniPlayer(
     val song = currentSong ?: return
     val isPlaying by playerConnection.isPlaying.collectAsState(initial = false)
     val isPlaybackLoading by playerConnection.isPlaybackLoading.collectAsState(initial = false)
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val canSkipNext by playerConnection.canSkipNext.collectAsState(initial = false)
 
     // Dark smoked glass. The container tokens are neutral fills meant to sit over a black canvas;
@@ -170,6 +192,20 @@ fun AerisMiniPlayer(
         modifier =
             modifier
                 .fillMaxWidth()
+                // Landscape caps the pill so it keeps portrait's proportions instead of
+                // stretching into an 875 dp bar. `wrapContentWidth` relaxes the minimum width
+                // that `fillMaxWidth` just set and centres the narrower child inside the full
+                // width, so the pill stays centred on the dock rather than snapping to the start
+                // edge (the parent `Box` aligns `TopStart`).
+                .then(
+                    if (isLandscape) {
+                        Modifier
+                            .wrapContentWidth(Alignment.CenterHorizontally)
+                            .widthIn(max = AerisMiniPlayerMaxWidth)
+                    } else {
+                        Modifier
+                    },
+                )
                 .padding(horizontal = AerisMiniPlayerHorizontalInset)
                 .padding(bottom = AerisMiniPlayerBottomInset)
                 .height(AerisMiniPlayerHeight)
@@ -259,16 +295,15 @@ fun AerisMiniPlayer(
                     Modifier
                         .size(AerisMiniPlayerPlayButtonSize)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary)
                         .clickable(enabled = !isPlaybackLoading, role = Role.Button) {
                             playerConnection.togglePlayPause()
                         },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                    imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else AerisPlayerIcons.Play,
                     contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(AerisMiniPlayerPlayIconSize),
                 )
             }
@@ -277,7 +312,7 @@ fun AerisMiniPlayer(
             // no skip button.
             if (canSkipNext) {
                 AerisIconButton(
-                    icon = MetrolistIcons.Rounded.SkipNext,
+                    icon = AerisPlayerIcons.SkipNext,
                     contentDescription = stringResource(Res.string.next),
                     onClick = playerConnection::skipToNext,
                     tint = AerisIconTint.Secondary,

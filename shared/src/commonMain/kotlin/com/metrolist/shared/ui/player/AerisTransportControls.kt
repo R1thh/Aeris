@@ -65,6 +65,7 @@ import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.model.RepeatMode
+import com.metrolist.shared.ui.icons.AerisPlayerIcons
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
@@ -114,7 +115,7 @@ internal fun AerisTransportControls(
         ) {
             BareIconButton(onClick = onSkipPrevious, size = SideButtonSize, tint = glyph) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                    imageVector = AerisPlayerIcons.SkipPrevious,
                     contentDescription = stringResource(Res.string.previous),
                     modifier = Modifier.size(64.dp),
                     tint = glyph,
@@ -160,7 +161,7 @@ internal fun AerisTransportControls(
                         label = "playPauseIcon",
                     ) { playing ->
                         Icon(
-                            imageVector = if (playing) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                            imageVector = if (playing) MetrolistIcons.Rounded.Pause else AerisPlayerIcons.Play,
                             contentDescription = stringResource(if (playing) Res.string.pause else Res.string.play),
                             modifier = Modifier.size(78.dp),
                             tint = glyph,
@@ -171,7 +172,7 @@ internal fun AerisTransportControls(
 
             BareIconButton(onClick = onSkipNext, size = SideButtonSize, tint = glyph) {
                 Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipNext,
+                    imageVector = AerisPlayerIcons.SkipNext,
                     contentDescription = stringResource(Res.string.next),
                     modifier = Modifier.size(64.dp),
                     tint = glyph,

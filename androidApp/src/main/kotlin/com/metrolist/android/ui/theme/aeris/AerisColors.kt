@@ -77,6 +77,67 @@ object AerisColors {
 
     /** Solid dock colour: navigation stays put while the glass moves with the music. */
     val dock = Color(0xFF000000)
+
+    /**
+     * Fill of the bottom bar's selection pill.
+     *
+     * Measured from the navigation reference video: the pill's interior is a flat luminance 48,
+     * i.e. `#303030`, in every frame. It is opaque — the pill does not pick up the page behind it
+     * — and it is deliberately one step above [surfaceContainerHighest] so the pill still reads
+     * as a raised control now that the bar itself has no surface of its own.
+     */
+    val dockPill = Color(0xFF303030)
+
+    /**
+     * Ink of the *selected* navigation glyph.
+     *
+     * Measured modal luminance 255 in the reference video, i.e. pure white. This is brighter than
+     * [onSurface] (`#EDEDED`, 237): the reference bar deliberately pushes the active glyph to full
+     * white so it separates from the `#303030` pill by the largest possible margin.
+     */
+    val navSelected = Color(0xFFFFFFFF)
+
+    /**
+     * Ink of an *unselected* navigation glyph.
+     *
+     * Measured modal luminance 140-147 across the three inactive tabs in the reference video, so
+     * `#8F8F8F` (143) is the centre of that range. Note this is darker than [onSurfaceVariant]
+     * (`#A6A6A6`, 166): the reference's inactive glyphs are deliberately dimmer, which is what
+     * gives the bar its single clear focal point.
+     */
+    val navUnselected = Color(0xFF8F8F8F)
+
+    /**
+     * Colour cast of the floating navigation panel's glass.
+     *
+     * Haze mixes this over the blurred backdrop, so the alpha is how much of the backdrop
+     * survives: low reads as clear glass, high reads as a smoked pane.
+     *
+     * Chosen by measuring, not by eye. Contrast of the two glyph inks against the composited panel,
+     * as a function of this alpha (WCAG ratio, panel = tint over the backdrop):
+     *
+     * | backdrop        | 0.30        | 0.55        | 0.72        |
+     * |-----------------|-------------|-------------|-------------|
+     * | black page      | 19.3 / 6.0  | 17.5 / 5.4  | 16.1 / 5.0  |
+     * | blurred art 110 | 6.8 / 2.1   | 8.8 / 2.7   | 10.4 / 3.2  |
+     * | blurred art 200 | 2.8 / 1.2   | 4.7 / 1.5   | 7.0 / 2.2   |
+     *
+     * (selected `#FFFFFF` / unselected `#8F8F8F`.) Three conclusions:
+     *
+     * - `0.30f` is too clear: bright artwork came through at full strength and the panel stopped
+     *   reading as a surface at all.
+     * - **No** alpha makes the unselected ink reach AA over bright artwork. That is inherent to a
+     *   translucent panel, not a tuning failure: `#8F8F8F` was measured against the reference
+     *   video's opaque bar.
+     * - Measured on device at `0.55f`, the panel's own rows ranged 26 (top strip) to 96 (bottom
+     *   strip, where bright artwork sits behind it). The bottom strip gave the unselected glyphs
+     *   only 1.94:1, which is not good enough, so the tint was raised to `0.68f`.
+     *
+     * `0.68f` rather than the mini player's `0.72f` on purpose: the blur must stay visible, and the
+     * dock carries no text, only glyphs, so it does not need the player's density.
+     */
+    val navGlassTint = Color(0xFF2E2E2E).copy(alpha = 0.68f)
+
     val surfaceVariant = Color(0xFF222222)
     val surfaceTint = Color(0xFFFFFFFF)
 

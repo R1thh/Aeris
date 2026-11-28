@@ -1,6 +1,7 @@
 package com.metrolist.shared.ui.icons
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
@@ -13,6 +14,7 @@ internal fun materialSymbol(
     autoMirror: Boolean = false,
     fill: Color = Color.Black,
     defaultSize: Dp = 24.dp,
+    fillType: PathFillType = PathFillType.NonZero,
 ): ImageVector =
     ImageVector
         .Builder(
@@ -27,6 +29,7 @@ internal fun materialSymbol(
             addPath(
                 pathData = PathParser().parsePathString(pathData).toNodes(),
                 fill = SolidColor(fill),
+                pathFillType = fillType,
             )
             clearGroup()
         }.build()

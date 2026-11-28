@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -173,6 +174,7 @@ fun SectionTitle(
                 contentDescription = playAllLabel,
                 onClick = onPlayAllClick,
                 isWide = isWide,
+                bare = true,
             )
         }
     }
@@ -184,10 +186,15 @@ private fun SectionActionButton(
     contentDescription: String?,
     onClick: (() -> Unit)? = null,
     isWide: Boolean = false,
+    bare: Boolean = false,
 ) {
     val boxSize = if (isWide) 56.dp else 48.dp
     val surfaceSize = Modifier.size(40.dp, 32.dp)
-    val iconSize = 20.dp
+    // A bare glyph has no disc to sit in, so it is drawn larger and in the surface colour instead
+    // of the on-primary colour that only made sense against a filled pill.
+    val iconSize = if (bare) 26.dp else 20.dp
+    val containerColor = if (bare) Color.Transparent else MaterialTheme.colorScheme.primary
+    val iconTint = if (bare) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimary
 
     Box(
         modifier = Modifier.size(boxSize),
@@ -198,7 +205,7 @@ private fun SectionActionButton(
                 Icon(
                     imageVector = icon,
                     contentDescription = contentDescription,
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = iconTint,
                     modifier = Modifier.size(iconSize),
                 )
             }
@@ -207,7 +214,7 @@ private fun SectionActionButton(
             Surface(
                 modifier = surfaceSize,
                 shape = RoundedCornerShape(100.dp),
-                color = MaterialTheme.colorScheme.primary,
+                color = containerColor,
                 onClick = onClick,
                 content = content,
             )
@@ -215,7 +222,7 @@ private fun SectionActionButton(
             Surface(
                 modifier = surfaceSize,
                 shape = RoundedCornerShape(100.dp),
-                color = MaterialTheme.colorScheme.primary,
+                color = containerColor,
                 content = content,
             )
         }

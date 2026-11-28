@@ -352,7 +352,6 @@ import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.menu.settingsPage
 import com.metrolist.shared.ui.mobile.rememberSongsPlaylistAdder
 import com.metrolist.shared.ui.navigation.AdaptiveFormFactor
-import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.AlbumSeed
 import com.metrolist.shared.ui.navigation.DesktopContentMaxWidth
 import com.metrolist.shared.ui.navigation.LocalAlbumArtworkSource
@@ -753,11 +752,12 @@ fun MetrolistApp(
         val usesDirectionalNavigation = isAndroidTv || isAutomotive
         val navigationSuiteType =
             when {
-                adaptiveFormFactor == AdaptiveFormFactor.TOUCH && isLandscape &&
-                    adaptiveLayout.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM && !Settings.shared.forceBottomNavBar -> {
-                    NavigationSuiteType.WideNavigationRailCollapsed
-                }
-
+                // A landscape phone keeps the same floating Aeris dock as portrait. Forcing the
+                // Material rail here used to swap the whole shell — no dock, no Aeris mini player,
+                // legacy MiniPlayer flush to the right edge, and content shifted 96 dp — so
+                // rotating the phone visibly changed the app's identity. The rail is still what a
+                // landscape tablet gets, because that comes from `adaptiveLayout` (height MEDIUM),
+                // and TV/automotive/desktop never reach this branch.
                 adaptiveLayout.navigationSuiteType.isNavigationBar && !Settings.shared.slimNavBar -> {
                     NavigationSuiteType.NavigationBar
                 }
@@ -776,6 +776,8 @@ fun MetrolistApp(
             Settings.shared.floatingNavBar && !useDesktopUi && !usesDirectionalNavigation &&
                 navigationSuiteType.isNavigationBar
         val isImeVisible = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 0.dp
+        // A short landscape window cannot fit pill + keyboard at once, so the pill steps aside
+        // there. Portrait keeps it above the keyboard, which is why this stays orientation-scoped.
         val shouldHideMiniPlayerForIme = isLandscape && isImeVisible
         val shouldShowMiniPlayer = hasMedia
         val immersiveContent = remember { mutableStateOf(false) }
@@ -1684,8 +1686,15 @@ fun MetrolistApp(
                         }
 
                         if (aerisBottomNavigation) {
-                            // Floating dock: fade the content out underneath it so cards don't peek
-                            // through the gutters around the player pill and the nav panel.
+                            // Fade the content out underneath the dock so cards don't peek through
+                            // the gutters around the player pill and the nav panel.
+                            //
+                            // This does **not** flatten the panel's blur. Haze only samples nodes
+                            // registered with `aerisHazeSource`, and this scrim is not one of them:
+                            // it darkens what the *user* sees around the panel while the panel's
+                            // glass still refracts the un-scrimmed content captured from the
+                            // z-index 1 source. That separation is what lets the gutters go black
+                            // and the panel stay transparent at the same time.
                             Box(
                                 modifier =
                                     Modifier
@@ -1700,8 +1709,15 @@ fun MetrolistApp(
                                         .align(Alignment.BottomCenter)
                                         .fillMaxWidth()
                                         // The dock paints its own navigation-bar surface, so only the
-                                        // keyboard inset moves it.
-                                        .windowInsetsPadding(WindowInsets.ime.only(WindowInsetsSides.Bottom)),
+                                        // keyboard inset moves it vertically.
+                                        .windowInsetsPadding(WindowInsets.ime.only(WindowInsetsSides.Bottom))
+                                        // The player pill above honours the horizontal system bars
+                                        // (a landscape phone's camera cutout sits on one side), so
+                                        // the dock has to honour them too or the two floating
+                                        // surfaces centre on different axes. Measured before this:
+                                        // dock centred at 1360 px, pill at 1419 px — a 20 dp step
+                                        // between two objects that are meant to stack.
+                                        .windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal)),
                             ) {
                                 AerisBottomNav(
                                     selected = navigationState.topLevelRoute.toAerisBottomNavDestination(),
@@ -1713,6 +1729,11 @@ fun MetrolistApp(
                                             requestScrollToTop(target)
                                         }
                                     },
+                                    // Passed explicitly: the dock is drawn outside the
+                                    // CompositionLocalProvider that publishes LocalAerisHaze, so
+                                    // it cannot read the backdrop from the composition. Both are in
+                                    // scope here, which keeps the two haze states from drifting.
+                                    glass = aerisHazeState,
                                 )
                             }
                         }
