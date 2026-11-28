@@ -1,233 +1,145 @@
 <div style="display: flex; gap: 1rem;">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Metrolist app icon" width="200" height="200" />
+  <img src="assets/ic_launcher-playstore.png" alt="Aeris app icon" width="180" height="180" />
   <div>
-      <h1>Metrolist</h1>
-      <h3>A Material Design YouTube Music client for Android, iOS and desktop</h3>
+      <h1>Aeris</h1>
+      <h3>A music player for Android, built on Metrolist</h3>
       <div style="display: flex; gap: 1rem;">
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases"><img src="https://img.shields.io/github/v/release/MetrolistGroup/Metrolist?style=for-the-badge&labelColor=0d1117" alt="Latest release" /></a>
-        <a href="https://github.com/MetrolistGroup/Metrolist/blob/main/LICENSE"><img src="https://img.shields.io/github/license/MetrolistGroup/metrolist?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases"><img src="https://img.shields.io/github/downloads/MetrolistGroup/Metrolist/total?style=for-the-badge&labelColor=0d1117" alt="Downloads" /></a>
+        <a href="https://github.com/R1thh/Aeris/releases"><img src="https://img.shields.io/badge/releases-pre--release-orange?style=for-the-badge&labelColor=0d1117" alt="Releases" /></a>
+        <a href="https://github.com/R1thh/Aeris/blob/aeris-monochrome/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
       </div>
   </div>
 </div>
 
 <br>
 
-<div style="display: flex; gap: 0.5rem; align-items: center;">
-  <a href="https://www.blacksmith.sh"><img src="assets/blacksmith-powered.svg" alt="CI powered by Blacksmith" height="32" /></a>
-  <a href="https://dsc.gg/metrolist"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" height="32" /></a>
-  <a href="https://t.me/metrolistapp"><img src="https://img.shields.io/badge/Telegram-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram" height="32" /></a>
-</div>
+> [!IMPORTANT]
+> **Aeris is a fork of [Metrolist](https://github.com/MetrolistGroup/Metrolist)**, which is licensed under the GNU GPL v3.
+> Everything that makes this app play music — the YouTube streaming engine, the playback architecture,
+> the library and sync code — is Metrolist's work. Aeris changes the interface and adds an optional
+> lossless source. See [Credits](#credits) for the full attribution, which the license requires us to keep.
 
 <br>
 
 > [!WARNING]
 > <details>
->   <summary>The use of Metrolist to access YouTube Music may violate YouTube's Terms of Service.</summary>
->   <p>You use Metrolist at your own risk. You are solely responsible for any consequences. Metrolist's contributors are not liable for damages, claims or actions against your account. We have received no reports of bans or restrictions for using Metrolist, but that does not guarantee your account's safety.</p>
+>   <summary>Using Aeris to access YouTube Music may violate YouTube's Terms of Service.</summary>
+>   <p>You use Aeris at your own risk. You are solely responsible for any consequences. Neither the Aeris maintainer nor Metrolist's contributors are liable for damages, claims or actions against your account. No reports of bans or restrictions are known, but that does not guarantee your account's safety.</p>
 > </details>
 >
 > YouTube Music is region-restricted. If the service is unavailable in your region, you need a [VPN or proxy in a supported region](https://one.one.one.one/) to use the app. [Changing your DNS](https://developers.cloudflare.com/1.1.1.1/setup/) can bypass some blocks.
 
-<!---
-
-DO NOT REMOVE THIS SECTION, I WANT TO ADD IT LATER!!!
----
-<div align="center">
-
-<h1><a id="screenshots"></a>Screenshots</h1>
-
-<img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_1.png" alt="Home screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_2.png" alt="Artist screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_3.png" alt="Recognize music screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_4.png" alt="Listen together screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_5.png" alt="Player screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_6.png" alt="Player lyrics screen" width="30%" />
-
-</div>
--->
+<br>
 
 <div align="center">
-<h1>Features</h1>
+
+<h1><a id="what-aeris-changes"></a>What Aeris changes</h1>
 </div>
 
-- YouTube Music playback with or without signing in
-- Android 7+, iOS 17+, Windows 10+, macOS 15+ and Linux support
-- Material 3 Expressive design
-- Discord Rich Presence and scrobbling through Last.fm and ListenBrainz
-- No ads
-- Listen Together for shared playback online
-- Casting to Google Cast, F-Cast and SONOS devices, and over DLNA (Android and desktop)
-- Backup and playlist imports from 30+ clients and 6 services
-- Music recognition through Shazam
-- Lyrics with translation and romanization
-- Translations in over 15 languages
-- Video playback (Android and desktop)
-- Content filters for AI-generated content, explicit-only playback and SFW-only playback
-- Canvas from Apple Music, Spotify and YouTube Music
-- Player, thumbnail, miniplayer and background styles
-- Custom fonts and app icons
+Aeris is not a redesign of the player internals. It is a redesign of the surface: how you move
+between screens, how the app looks, and how playback is sourced.
 
-> [!TIP]
-> <p>See the <a href="https://metrolist.cc/#faq">FAQ</a> for common questions.</p>
+- **Floating navigation dock.** Four glyph tabs inside a rounded glass panel that hovers over the
+  page instead of a full-bleed slab pinned to the edge. The selected tab sits inside a pill; the rest
+  are bare glyphs. The glyphs are drawn from scratch — an outline house, a magnifier with an inner
+  curl, a clef inside a card, and the Aeris spiral — rather than borrowed from an icon font.
+- **Landscape behaves like portrait.** On a landscape phone the app used to switch to a navigation
+  rail, which replaced the whole shell: no dock, no Aeris mini player, and the content shifted
+  sideways. It now uses the same navigation path as portrait, with the dock and mini player capped at
+  408 dp and centred on the same axis. Landscape tablets keep the rail, because their height has room
+  for it.
+- **No play-button backgrounds.** The filled pill behind every play button is gone app-wide; the
+  triangle glyph itself is the affordance, drawn slightly larger.
+- **Monochrome palette**, with the mono logo used in-app and for the launcher icon.
+- **Optional lossless (FLAC) playback.** See below.
+- **"From recent searches" removed.** The block, its stored state and its privacy switch are gone.
 
 <br>
 
 <div align="center">
 
-<h1><a id="download-now"></a>Download now</h1>
-
-<p>Install Metrolist: <a href="docs/install/android.md">Android</a>, <a href="docs/install/ios.md">iOS</a>, <a href="docs/install/windows.md">Windows</a>, <a href="docs/install/macos.md">macOS</a> or <a href="docs/install/linux.md">Linux</a>. Check <a href="docs/install/README.md#get-the-package">download availability</a> before choosing a package.</p>
-
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest">Choose a release for your device</a>
-</p>
-
-<table>
-  <tr>
-    <td align="center" valign="top" width="33%">
-      <h2>Windows</h2>
-      <p>Windows 10+ · pick your chip</p>
-      <p><sub>x64 · installer and portable</sub></p>
-      <p>
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest">
-          <img alt="Download the Windows installer (.exe)" src="assets/badges/platform/windows-installer.svg">
-        </a>
-      </p>
-      <p>
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/Metrolist-Desktop-windows.zip"><img alt="Download the portable Windows x64 package (.zip)" src="assets/badges/platform/windows-portable.svg"></a>
-      </p>
-      <p><sub>ARM64 · portable only</sub></p>
-      <p>
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the portable Windows ARM64 package (.zip)" src="assets/badges/platform/windows-portable.svg"></a>
-      </p>
-    </td>
-    <td align="center" valign="top" width="33%">
-      <h2>macOS</h2>
-      <p>macOS 15+ · pick your chip</p>
-      <p>
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest">
-          <img alt="Download Metrolist for macOS on Apple silicon (.dmg)" src="assets/badges/platform/macos-apple-silicon.svg">
-        </a>
-      </p>
-      <p>
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest">
-          <img alt="Download Metrolist for macOS on Intel (.dmg)" src="assets/badges/platform/macos-intel.svg">
-        </a>
-      </p>
-      <p><sub>Unsigned app, you need to trust it first</sub></p>
-      <p><sub>Or install with <a href="docs/install/macos.md#homebrew">Homebrew</a></sub></p>
-    </td>
-    <td align="center" valign="top" width="33%">
-      <h2>iOS</h2>
-      <p>iPhone &amp; iPad · iOS 17+</p>
-      <p>
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/Metrolist.ipa">
-          <img alt="Download the iOS IPA package" src="assets/badges/platform/ios-ipa.svg">
-        </a>
-      </p>
-      <p><sub>AltStore, SideStore, TrollStore or Sideloadly</sub></p>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="33%">
-      <h2>Android</h2>
-      <p>Android 7+</p>
-      <p>
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/Metrolist.apk">
-          <img alt="Download the stable Android APK" src="assets/badges/platform/android-stable.svg">
-        </a>
-      </p>
-    </td>
-    <td align="center" valign="top" width="33%">
-      <h2>Linux</h2>
-      <p>glibc · pick your chip</p>
-      <p><sub>x86_64 · AppImage or packages</sub></p>
-      <p>
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the x86_64 Linux AppImage" src="assets/badges/platform/linux-appimage.svg"></a>
-      </p>
-      <p>
-        <a href="https://aur.archlinux.org/packages/metrolist-desktop-bin"><img alt="Get the AUR PKGBUILD for Metrolist" src="assets/badges/platform/linux-aur.svg"></a>
-      </p>
-      <p>
-        <a href="docs/install/linux.md#nix"><img alt="Get the Nix flake" src="assets/badges/platform/linux-nix.svg"></a>
-      </p>
-      <p><sub>ARM64 · AppImage or Nix</sub></p>
-      <p>
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the ARM64 Linux AppImage" src="assets/badges/platform/linux-appimage.svg"></a>
-      </p>
-      <p>
-        <a href="docs/install/linux.md#nix"><img alt="Get the Nix flake" src="assets/badges/platform/linux-nix.svg"></a>
-      </p>
-      <p><sub>Or install with <a href="docs/install/linux.md#homebrew">Homebrew</a></sub></p>
-    </td>
-    <td align="center" valign="top" width="33%">
-      <h2>Android stores</h2>
-      <p>The app already has a built-in updater.</p>
-      <p>
-        <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/MetrolistGroup/Metrolist/">
-          <img alt="Add the Metrolist repository to Obtainium" src="assets/badges/platform/store-obtainium.svg">
-        </a>
-      </p>
-      <p>
-        <a href="https://apt.izzysoft.de/fdroid/index/apk/com.metrolist.music">
-          <img alt="Find Metrolist in the IzzyOnDroid F-Droid repository" src="assets/badges/platform/store-izzyondroid.svg">
-        </a>
-      </p>
-      <p>
-        <a href="https://www.openapk.net/metrolist/com.metrolist.music/">
-          <img alt="Find the Metrolist APK on OpenAPK" src="assets/badges/platform/store-openapk.svg">
-        </a>
-      </p>
-    </td>
-  </tr>
-</table>
-
+<h1><a id="lossless"></a>Lossless (FLAC) playback</h1>
 </div>
+
+Aeris can ask a lossless server for a track before falling back to YouTube. The switch lives in
+**Settings → Playback → Lossless (FLAC)**, and the server address is editable right below it.
+
+**This is off by default and it is optional.** When it is on, playback behaves like this:
+
+1. Aeris asks the configured server for the track.
+2. If the server has it, that FLAC stream is played.
+3. If anything at all goes wrong — the server is slow, rate-limited, missing the track, or returns
+   garbage — Aeris silently falls back to YouTube. **A broken endpoint can never make a song
+   unplayable.**
+
+> [!NOTE]
+> The default address points at a **third-party server that this project does not own or operate**.
+> It is a convenience default, not a promise. If you would rather not depend on someone else's
+> infrastructure, point the field at your own server, or clear the field to turn the feature off
+> entirely. Nothing in the code hardcodes a host.
+
+Lossless streams are deliberately excluded from the download cache and pre-cache, and Aeris does not
+report watch time for audio it did not receive from YouTube.
 
 <br>
 
 <div align="center">
 
-<h1><a id="support-the-project"></a>Support the project</h1>
+<h1><a id="download-now"></a>Download</h1>
+</div>
 
-Metrolist is free and open-source. Donations support its development.
+Builds are published on the [releases page](https://github.com/R1thh/Aeris/releases).
 
-<p>
-  <a href="https://github.com/sponsors/nyxiereal">
-    <img src="https://img.shields.io/badge/Sponsor-nyxiereal-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor nyxiereal" />
-  </a>
-  <a href="https://www.buymeacoffee.com/mostafaalagamy">
-    <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-mostafaalagamy-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee" />
-  </a>
-  <a href="https://github.com/sponsors/l6t9">
-    <img src="https://img.shields.io/badge/Sponsor-l6t9-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor l6t9" />
-  </a>
-  <a href="https://github.com/sponsors/adrielggmotion">
-    <img src="https://img.shields.io/badge/Sponsor-adrielggmotion-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor adrielggmotion" />
-  </a>
-</p>
+| | |
+|---|---|
+| Package | `com.metrolist.music` |
+| Version | 14.0.0 (versionCode 154) |
+| Minimum Android | 7.0 (API 24) |
+| Target Android | 17 (API 37) |
 
-<details>
-  <summary>Donate Monero to Mostafa Alagamy</summary>
-  <p>
-    <img src="assets/XMR.png" alt="Monero QR code" width="150" />
-  </p>
+> [!IMPORTANT]
+> Aeris is signed with its own release key, not the debug key. If a debug build is already installed
+> on your device, uninstall it first — the signatures differ and Android will refuse the update.
 
-```text
-44XjSELSWcgJTZiCKzjpCQWyXhokrH9RqH3rpp35FkSKi57T25hniHWHQNhLeXyFn3DDYqufmfRB1iEtENerZpJc7xJCcqt
+<br>
+
+<div align="center">
+
+<h1><a id="build"></a>Building from source</h1>
+</div>
+
+You need JDK 21 or newer and the Android SDK.
+
+```bash
+git clone https://github.com/R1thh/Aeris.git
+cd Aeris
+git checkout aeris-monochrome
+
+# Debug build
+./gradlew :androidApp:assembleDebug
+
+# Release build (needs a signing key)
+export KEYSTORE_PATH=/path/to/release.jks
+export KEYSTORE_PASSWORD=...
+export KEY_ALIAS=...
+export KEY_PASSWORD=...
+./gradlew :androidApp:assembleRelease
 ```
 
-</details>
-</div>
+Without those four variables the release build still runs, but the APK comes out unsigned and
+**cannot be installed**. That is Gradle's behaviour, not a bug.
+
+On a memory-constrained machine, add `--no-parallel --max-workers=2`. This is a large
+multi-module Kotlin project and parallel compilation can exhaust a 4 GB heap.
 
 <br>
 
 <div align="center">
 
-<h1>Special thanks</h1>
+<h1><a id="credits"></a>Credits</h1>
+</div>
 
-Metrolist uses these projects and services.
+Aeris would not exist without the projects below. The first entry is not optional: the GPL requires
+that a fork keep its upstream attribution, and it should.
 
 <table>
   <thead>
@@ -237,6 +149,10 @@ Metrolist uses these projects and services.
     </tr>
   </thead>
   <tbody>
+    <tr>
+      <td align="center"><a href="https://github.com/MetrolistGroup/Metrolist">Metrolist</a></td>
+      <td><strong>The upstream project.</strong> Playback, streaming, library, sync and the entire application architecture are its work</td>
+    </tr>
     <tr>
       <td align="center"><a href="https://github.com/aleksey-saenko/MusicRecognizer">MusicRecognizer</a></td>
       <td>Music recognition through the Shazam API</td>
@@ -253,53 +169,34 @@ Metrolist uses these projects and services.
       <td align="center"><a href="https://github.com/MetrolistGroup/metroserver">metroserver</a></td>
       <td>Listen Together real-time synchronization backend</td>
     </tr>
-    <tr>
-      <td align="center"><a href="https://www.blacksmith.sh">Blacksmith</a></td>
-      <td>GitHub Actions runners for CI</td>
-    </tr>
   </tbody>
 </table>
-</div>
 
 <br>
 
 <div align="center">
 
-<h1><a id="translations"></a>Translations</h1>
-
-[![Translation status](https://img.shields.io/weblate/progress/metrolist?style=for-the-badge&labelColor=0d1117)](https://hosted.weblate.org/engage/metrolist/)
-
-<p>We use Weblate to translate Metrolist. <a href="https://hosted.weblate.org/projects/Metrolist/">Contribute a translation</a>.</p>
-
-<a href="https://hosted.weblate.org/projects/Metrolist/">
-  <img src="https://hosted.weblate.org/widget/Metrolist/horizontal-auto.svg" alt="Translation status" />
-</a>
+<h1><a id="license"></a>License</h1>
 </div>
+
+Aeris is distributed under the **GNU General Public License v3.0**, the same license as Metrolist.
+See [LICENSE](LICENSE) for the full text.
+
+Because this is a GPL fork, the source stays open. If you distribute a modified build, you must
+publish its source under the same license and keep the attribution above.
 
 <br>
 
 <div align="center">
-<h1>Contributors</h1>
-<p>To contribute code, start with the <a href="docs/README.md">developer docs</a>.</p>
-<a href="https://github.com/MetrolistGroup/Metrolist/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=MetrolistGroup/Metrolist" alt="Contributors" />
-</a>
-</div>
-
-<br>
 
 > [!WARNING]
 > <h2>Legal disclaimer</h2>
-> <p>This project is not affiliated with, funded, authorized or endorsed by YouTube, Google LLC, MetroList MLS, or their affiliates and subsidiaries.</p>
+> <p>This project is not affiliated with, funded, authorized or endorsed by YouTube, Google LLC, Metrolist MLS, or their affiliates and subsidiaries. It is an independent fork and is not endorsed by the Metrolist project.</p>
 >
-> <p>All trademarks, service marks, and intellectual property rights referenced in this project belong to their respective owners.</p>
+> <p>All trademarks, service marks and intellectual property rights referenced in this project belong to their respective owners.</p>
 
 <br/>
 
-<div align="center">
-
-**Developed by [the Metrolist development team](https://github.com/MetrolistGroup)**
-
-**This project stands with Palestine 🇵🇸**
+**Maintained by [R1thh](https://github.com/R1thh) · built on [Metrolist](https://github.com/MetrolistGroup/Metrolist)**
 
 </div>
