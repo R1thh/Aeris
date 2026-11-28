@@ -655,7 +655,6 @@
     <string name="browse">Naviga</string>
     <string name="cached_audio">Audio nella cache</string>
     <string name="choose_lyrics">Scegli il provider del testo</string>
-    <string name="clear_recent_from_searches_question">Cancellare i brani dalle ricerche recenti?</string>
     <string name="clear_recent_searches_question">Cancellare le ricerche recenti?</string>
     <string name="clear_recognition_history_description">Tutti i brani riconosciuti verranno cancellati dalla cronologia.</string>
     <string name="clear_recognition_history_question">Cancellare la cronologia?</string>
@@ -671,7 +670,6 @@
     <string name="could_not_finish_removing_songs">Impossibile rimuovere i brani: %1$s</string>
     <string name="could_not_queue_download">Impossibile mettere in coda il download</string>
     <string name="deepl_api_key">Chiave API DeepL</string>
-    <string name="delete_all_recent_from_searches_question">Eliminare tutti i brani dalle ricerche recenti?</string>
     <string name="delete_all_recent_searches_question">Eliminare tutte le ricerche recenti?</string>
     <string name="delete_downloaded_audio">Elimina audio scaricati</string>
     <string name="delete_downloaded_episodes">Elimina episodi scaricati</string>
@@ -790,7 +788,6 @@
     <string name="no_recognized_songs_yet">Nessun brano ancora riconosciuto</string>
     <string name="unpin_from_speed_dial">Rimuovi da Ascolta subito</string>
     <string name="remove">Rimuovi</string>
-    <string name="remove_recent_search_item_action">Rimuovi dalle ricerche recenti</string>
     <string name="cast_permission_required">L\u0027accesso alla rete locale è richiesto per trovare i dispositivi a cui trasmettere.</string>
     <string name="share_album">Condividi album</string>
     <string name="listen_together_users">Utenti</string>
@@ -845,7 +842,6 @@
     <string name="playlist_update_failed">Impossibile aggiornare la playlist</string>
     <string name="podcast">Podcast</string>
     <string name="queued_song">%1$s in coda</string>
-    <string name="recent_from_searches">Dalle ricerche recenti</string>
     <string name="recognition_no_match_try_clearer_section">Nessuna corrispondenza. Prova con una parte più nitida o a volume più alto.</string>
     <string name="recognition_too_many_requests">Troppe richieste di riconoscimento</string>
     <string name="recognize_nearby_music">Riconosci musica nelle vicinanze</string>
@@ -857,10 +853,8 @@
     <string name="remove_dislike">Rimuovi non piaciuto</string>
     <string name="remove_from_device">Rimuovi dal dispositivo</string>
     <string name="remove_from_favorites">Rimuovi dai preferiti</string>
-    <string name="remove_from_recent_question">Rimuovere dai recenti?</string>
     <string name="remove_from_saved_episodes">Rimuovi dagli episodi salvati</string>
     <string name="remove_recent_search_description">Rimuovere %1$s dalle ricerche recenti?</string>
-    <string name="remove_recent_search_item_description">Rimuovere %1$s dalle ricerche recenti?</string>
     <string name="remove_recent_search_action">Rimuovi ricerca recente</string>
     <string name="remove_selected_count">Rimuovi (%1$d)</string>
     <string name="rename">Rinomina</string>
@@ -2257,7 +2251,6 @@
     <string name="remove_all_downloads">Rimuovi tutti i download</string>
     <string name="disable_animated_artwork_on_mobile_data">Disabilità copertine animate con i dati mobili</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Mostra le copertine statiche con la rete dati, anche quando le animate sono in cache</string>
-    <string name="hide_recent_searches">Nascondi da "Ricerche recenti"</string>
     <string name="advanced">Avanzate</string>
     <string name="integration_on">Attivata</string>
     <string name="integration_off">Disattivata</string>

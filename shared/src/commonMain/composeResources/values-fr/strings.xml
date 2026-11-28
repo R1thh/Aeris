@@ -699,7 +699,6 @@
     <string name="browse">Parcourir</string>
     <string name="cached_audio">Audio mis en cache</string>
     <string name="choose_lyrics">Sélectionner des paroles</string>
-    <string name="clear_recent_from_searches_question">Effacer les titres recherchés récemment ?</string>
     <string name="clear_recent_searches_question">Effacer les recherches récentes ?</string>
     <string name="clear_recognition_history_description">Tous les titres identifiés vont être effacés de l\u0027appareil.</string>
     <string name="clear_recognition_history_question">Effacer l\u0027historique des titres identifiés?</string>
@@ -715,7 +714,6 @@
     <string name="could_not_finish_removing_songs">Impossible de retirer la totalité des titres : %1$s</string>
     <string name="could_not_queue_download">Impossible d\u0027ajouter le téléchargement à la file d\u0027attente</string>
     <string name="deepl_api_key">Clé API DeepL</string>
-    <string name="delete_all_recent_from_searches_question">Effacer tous les titres recherchés récemment ?</string>
     <string name="delete_all_recent_searches_question">Ceci effacera toutes les recherches récentes</string>
     <string name="delete_downloaded_audio">Supprime le fichier audio téléchargé</string>
     <string name="delete_downloaded_episodes">Supprimer les épisodes téléchargés</string>
@@ -776,11 +774,8 @@
     <string name="make_available_offline">Rendre disponible hors ligne</string>
     <string name="you">Vous</string>
     <string name="library_empty">Votre bibliothèque est vide</string>
-    <string name="recent_from_searches">Depuis vos recherches récentes</string>
     <string name="recent_searches">Recherches récentes</string>
     <string name="remove_recent_search_description">Supprimer %1$s des recherches récentes ?</string>
-    <string name="remove_recent_search_item_description">Supprimer %1$s des recherches récentes ?</string>
-    <string name="remove_recent_search_item_action">Effacer des recherches récentes</string>
     <string name="cancel">Annuler</string>
     <string name="spotify_import_canceled">Importation Spotify annulée après %1$d sur %2$d playlists.</string>
     <string name="import_cancel">Annuler l\u0027importation</string>
@@ -2137,7 +2132,6 @@
     <string name="player_canvas_desc">Affiche les Canvas animés Spotify ou YouTube dans le lecteur. Consomme plus d'espace de stockage et de données mobiles.</string>
     <string name="disable_animated_artwork_on_mobile_data">Désactiver les pochettes</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Affiche les pochettes statiques avec les données mobiles, même si les pochettes animées sont dans le cache</string>
-    <string name="hide_recent_searches">Masquer des recherches récentes</string>
     <string name="credits_multiplatform_developer">Développeur multiplateforme</string>
     <string name="credits_collaborators_section">Collaborateur·rice·s</string>
     <string name="credits_leads_section">Principaux</string>

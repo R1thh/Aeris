@@ -661,7 +661,6 @@
     <string name="browse">Explorar</string>
     <string name="cached_audio">Audio en caché</string>
     <string name="choose_lyrics">Elegir letras</string>
-    <string name="clear_recent_from_searches_question">¿Borrar de búsquedas recientes?</string>
     <string name="clear_recent_searches_question">¿Borrar búsquedas recientes?</string>
     <string name="clear_recognition_history_description">Todas las canciones reconocidas serán eliminadas de este dispositivo.</string>
     <string name="clear_recognition_history_question">¿Borrar historial de reconocimientos?</string>
@@ -677,7 +676,6 @@
     <string name="could_not_finish_removing_songs">No se pudo terminar de eliminar canciones: %1$s</string>
     <string name="could_not_queue_download">No se pudo poner en fila la descarga</string>
     <string name="deepl_api_key">Clave API de DeepL</string>
-    <string name="delete_all_recent_from_searches_question">¿Eliminar todas las canciones de búsquedas recientes?</string>
     <string name="delete_all_recent_searches_question">¿Eliminar todas las búsquedas recientes?</string>
     <string name="delete_downloaded_audio">Eliminar audio descargado</string>
     <string name="delete_downloaded_episodes">Eliminar episodios descargados</string>
@@ -818,7 +816,6 @@
     <string name="profile">Perfil</string>
     <string name="profiles">Perfiles</string>
     <string name="queued_song">%1$s en fila</string>
-    <string name="recent_from_searches">De tus búsquedas recientes</string>
     <string name="recent_searches">Búsquedas recientes</string>
     <string name="recognition_failed">Error en el reconocimiento</string>
     <string name="recognition_microphone_permission_not_granted">Necesita permiso para usar el micrófono</string>
@@ -836,14 +833,11 @@
     <string name="remove_dislike">Quitar no me gusta</string>
     <string name="remove_from_device">Eliminar del dispositivo</string>
     <string name="remove_from_favorites">Quitar de favoritos</string>
-    <string name="remove_from_recent_question">¿Quitar de recientes?</string>
     <string name="remove_from_saved_episodes">Quitar de episodios guardados</string>
     <string name="remove_from_speed_dial">Quitar de acceso rápido</string>
     <string name="remove_recent_search_description">¿Quitar %1$s de las búsquedas recientes?</string>
-    <string name="remove_recent_search_item_description">¿Quitar %1$s de las búsquedas recientes?</string>
     <string name="remove_recent_search_question">¿Quitar búsqueda reciente?</string>
     <string name="remove_recent_search_action">Quitar búsqueda reciente</string>
-    <string name="remove_recent_search_item_action">Quitar de búsquedas recientes</string>
     <string name="remove_selected_count">Eliminar (%1$d)</string>
     <string name="rename">Renombrar</string>
     <string name="rename_playlist">Renombrar lista de reproducción</string>

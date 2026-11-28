@@ -6,7 +6,6 @@ import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SearchResultPage
 import com.metrolist.shared.model.SearchSuggestions
 import com.metrolist.shared.model.SearchSummaryPage
-import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.filterAvailableSearchFilters
 import com.metrolist.shared.settings.BlockedContent
@@ -24,7 +23,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -49,7 +47,6 @@ class SearchViewModel(
     private var nextSearchHistoryRevision = 0L
     private var loadingContinuation: String? = null
     private var loadMoreGeneration = 0
-    private var unfilteredRecentSearchItems = emptyList<YTItem>()
     private var localSearchHistory = emptyList<String>()
     private var historySession = repository.sessionSnapshot()
 
@@ -60,7 +57,6 @@ class SearchViewModel(
             }
         scope.launch {
             BlockedContent.version.drop(1).collect {
-                _uiState.update { it.copy(recentSearchItems = BlockedContent.filterItems(unfilteredRecentSearchItems)) }
                 val state = _uiState.value
                 val updatedState =
                     state.clearUnavailableSearchFilter(
@@ -89,8 +85,6 @@ class SearchViewModel(
             _uiState.update { it.copy(searchHistory = history) }
         }
         if (saved.isNotBlank() && !SearchHistoryCodec.isJson(saved)) persistSearchHistory(history)
-        unfilteredRecentSearchItems = loadRecentPlayedSearchSongs().orEmpty()
-        _uiState.update { it.copy(recentSearchItems = BlockedContent.filterItems(unfilteredRecentSearchItems)) }
     }
 
     private fun persistSearchHistory(history: List<String>) {
@@ -480,47 +474,6 @@ class SearchViewModel(
             }
     }
 
-    fun removeRecentPlayedSearchSong(song: YTItem) {
-        updateRecentPlayedSearchSongs(unfilteredRecentSearchItems.filterNot { it.id == song.id })
-    }
-
-    fun clearRecentPlayedSearchSongs() {
-        updateRecentPlayedSearchSongs(emptyList())
-    }
-
-    fun addPlayedSearchSong(song: SongItem) {
-        val updated = listOf(song) + unfilteredRecentSearchItems.filterNot { it.id == song.id }
-        updateRecentPlayedSearchSongs(updated.take(12))
-    }
-
-    private fun updateRecentPlayedSearchSongs(items: List<YTItem>) {
-        unfilteredRecentSearchItems = items
-        saveRecentPlayedSearchSongs(items)
-        _uiState.update { it.copy(recentSearchItems = BlockedContent.filterItems(items)) }
-    }
-
-    private fun loadRecentPlayedSearchSongs(): List<YTItem>? {
-        val saved = Settings.shared.recentPlayedSearchSongsJson
-        if (saved.isBlank()) return null
-        return try {
-            json.decodeFromString<PersistedSearchItems>(saved).items
-        } catch (_: Exception) {
-            null
-        }
-    }
-
-    private fun saveRecentPlayedSearchSongs(items: List<YTItem>) {
-        try {
-            Settings.shared.recentPlayedSearchSongsJson =
-                if (items.isEmpty()) {
-                    ""
-                } else {
-                    json.encodeToString(PersistedSearchItems(items))
-                }
-        } catch (_: Exception) {
-        }
-    }
-
     private fun SearchSummaryPage.withoutBlockedSongs(): SearchSummaryPage =
         copy(
             summaries =
@@ -531,11 +484,6 @@ class SearchViewModel(
         )
 
     private fun SearchResultPage.withoutBlockedItems(): SearchResultPage = copy(items = BlockedContent.filterItems(items))
-
-    @Serializable
-    private data class PersistedSearchItems(
-        val items: List<YTItem>,
-    )
 
     fun resetSearch() {
         suggestionsJob?.cancel()
@@ -594,7 +542,6 @@ class SearchViewModel(
         val searchHistory: List<String> = emptyList(),
         val historyMutationFailures: Int = 0,
         val remoteSearchHistoryFeedbackTokens: Map<String, String> = emptyMap(),
-        val recentSearchItems: List<YTItem> = emptyList(),
         val hasSearched: Boolean = false,
         val searchSuggestions: SearchSuggestions? = null,
         val isLoadingMore: Boolean = false,

@@ -663,7 +663,6 @@
     <string name="browse">Răsfoiește</string>
     <string name="cached_audio">Audio în cache</string>
     <string name="choose_lyrics">Alege furnizorul de versuri</string>
-    <string name="clear_recent_from_searches_question">Ștergi melodiile din căutările recente?</string>
     <string name="clear_recent_searches_question">Elimini căutările recente?</string>
     <string name="clear_recognition_history_description">Toate melodiile recunoscute vor fi eliminate de pe acest dispozitiv.</string>
     <string name="clear_recognition_history_question">Șterge istoricul recunoașterii?</string>
@@ -679,7 +678,6 @@
     <string name="could_not_finish_removing_songs">Nu s-a putut finaliza eliminarea melodiilor: %1$s</string>
     <string name="could_not_queue_download">Nu s-a putut adăuga descărcarea în coadă</string>
     <string name="deepl_api_key">Cheie API DeepL</string>
-    <string name="delete_all_recent_from_searches_question">Ștergi toate melodiile din căutările recente?</string>
     <string name="delete_all_recent_searches_question">Ștergeți toate căutările recente?</string>
     <string name="delete_downloaded_audio">Șterge audio descărcat</string>
     <string name="delete_downloaded_episodes">Șterge episoadele descărcate</string>
@@ -820,7 +818,6 @@
     <string name="profile">Profil</string>
     <string name="profiles">Profiluri</string>
     <string name="queued_song">S-a adăugat la coadă %1$s</string>
-    <string name="recent_from_searches">Din căutări recente</string>
     <string name="recent_searches">Căutări recente</string>
     <string name="recognition_failed">Recunoaștere eșuată</string>
     <string name="recognition_microphone_permission_not_granted">Permisiunea pentru microfon nu a fost acordată</string>
@@ -839,14 +836,11 @@
     <string name="remove_dislike">Elimină neaprecierea</string>
     <string name="remove_from_device">Elimină de pe dispozitiv</string>
     <string name="remove_from_favorites">Elimină din favorite</string>
-    <string name="remove_from_recent_question">Elimini din recente?</string>
     <string name="remove_from_saved_episodes">Elimină din episoadele salvate</string>
     <string name="remove_from_speed_dial">Elimină de la Acces rapid</string>
     <string name="remove_recent_search_description">Elimini %1$s din căutările recente?</string>
-    <string name="remove_recent_search_item_description">Elimini %1$s din căutările recente?</string>
     <string name="remove_recent_search_question">Elimini căutarea recentă?</string>
     <string name="remove_recent_search_action">Elimină căutarea recentă</string>
-    <string name="remove_recent_search_item_action">Elimină din căutări recente</string>
     <string name="remove_selected_count">Elimină (%1$d)</string>
     <string name="rename">Redenumește</string>
     <string name="rename_playlist">Redenumește playlistul</string>
@@ -2201,7 +2195,6 @@
     <string name="remove_all_downloads">Șterge toate descărcările</string>
     <string name="disable_animated_artwork_on_mobile_data">Dezactivează copertele animate atunci când ești pe date mobile</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Afișează coperți statice pe date mobile chiar și când acestea sunt în cache</string>
-    <string name="hide_recent_searches">Ascunde „Din căutări recente”</string>
     <string name="credits_multiplatform_developer">Dezvoltator multiplatformă</string>
     <string name="credits_collaborators_section">Colaboratori</string>
     <string name="credits_leads_section">Coordonatori</string>

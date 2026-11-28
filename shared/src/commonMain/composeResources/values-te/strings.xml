@@ -685,7 +685,6 @@
     <string name="lyrics_capability_line_syllable_unsynced">గీతలు, అక్షరాలు మరియు సమకాలీకరించలేనివి</string>
     <string name="lyrics_capability_line_unsynced">గీతలు మరియు సమకాలీకరించలేనివి</string>
     <string name="lyrics_curated_by">(%1$s సమర్పించారు)</string>
-    <string name="hide_recent_searches">"ముందు వెతికిన దానినుండి" దాచండి</string>
     <string name="hide_from_home">ఇంటి నుండి దాచండి</string>
     <string name="hidden_from_home">ఇంటఇ నుండి %1$s దాచాము</string>
     <string name="hidden_home_items">ఇంటి నుండి దాచాము</string>

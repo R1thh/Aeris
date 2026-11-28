@@ -1195,7 +1195,6 @@ fun MobileApp(
                                         searchViewModel.resetSearch()
                                     },
                                     onItemClick = { item ->
-                                        if (item is SongItem) searchViewModel.addPlayedSearchSong(item)
                                         openItem(item)
                                     },
                                     onItemLongClick = { menuItem = it to null },
@@ -1222,8 +1221,6 @@ fun MobileApp(
                                     onLoadMore = searchViewModel::loadMoreFilteredResults,
                                     onRetryLoadMore = searchViewModel::retryLoadMoreFilteredResults,
                                     onRemoveHistoryItem = searchViewModel::removeSearchHistoryItem,
-                                    onRemoveRecentItem = searchViewModel::removeRecentPlayedSearchSong,
-                                    onClearRecentItems = searchViewModel::clearRecentPlayedSearchSongs,
                                     currentSongId = playerState.currentSong?.id,
                                     isPlaying = playerState.isPlaying,
                                     onAlbumPlay = ::playAlbum,

@@ -646,7 +646,6 @@
     <string name="browse">Bläddra</string>
     <string name="cached_audio">Cachat ljud</string>
     <string name="choose_lyrics">Välj låttext</string>
-    <string name="clear_recent_from_searches_question">Rensa låtar från senaste sökningar?</string>
     <string name="clear_recent_searches_question">Rensa senaste sökningar?</string>
     <string name="clear_recognition_history_description">Alla identifierade låtar kommer att tas bort från den här enheten.</string>
     <string name="clear_recognition_history_question">Rensa igenkänningshistorik?</string>
@@ -662,7 +661,6 @@
     <string name="could_not_finish_removing_songs">Kunde inte slutföra borttagning av låtar: %1$s</string>
     <string name="could_not_queue_download">Det gick inte att lägga nedladdningen i kö</string>
     <string name="deepl_api_key">DeepL-API-nyckel</string>
-    <string name="delete_all_recent_from_searches_question">Radera alla låtar från senaste sökningar?</string>
     <string name="delete_all_recent_searches_question">Ta bort alla senaste sökningar?</string>
     <string name="delete_downloaded_audio">Ta bort nedladdat ljud</string>
     <string name="delete_downloaded_episodes">Ta bort nedladdade avsnitt</string>
@@ -803,7 +801,6 @@
     <string name="profile">Profil</string>
     <string name="profiles">Profiler</string>
     <string name="queued_song">Köade %1$s</string>
-    <string name="recent_from_searches">Från senaste sökningar</string>
     <string name="recent_searches">Senaste sökningar</string>
     <string name="recognition_failed">Identifieringen misslyckades</string>
     <string name="recognition_microphone_permission_not_granted">Tillåtelse för mikrofon har inte beviljats</string>
@@ -821,14 +818,11 @@
     <string name="remove_dislike">Ta bort ogilla-markering</string>
     <string name="remove_from_device">Ta bort från enheten</string>
     <string name="remove_from_favorites">Ta bort från favoriter</string>
-    <string name="remove_from_recent_question">Ta bort från senaste?</string>
     <string name="remove_from_saved_episodes">Ta bort från sparade avsnitt</string>
     <string name="remove_from_speed_dial">Ta bort från snabbval</string>
     <string name="remove_recent_search_description">Ta bort %1$s från senaste sökningar?</string>
-    <string name="remove_recent_search_item_description">Ta bort %1$s från senaste sökningar?</string>
     <string name="remove_recent_search_question">Ta bort senaste sökning?</string>
     <string name="remove_recent_search_action">Ta bort senaste sökning</string>
-    <string name="remove_recent_search_item_action">Ta bort från senaste sökningar</string>
     <string name="remove_selected_count">Ta bort (%1$d)</string>
     <string name="rename">Döp om</string>
     <string name="rename_playlist">Byt namn på spellista</string>

@@ -13,7 +13,6 @@ import com.metrolist.shared.generated.resources.browse
 import com.metrolist.shared.generated.resources.cached_playlist
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.clear
-import com.metrolist.shared.generated.resources.clear_recent_from_searches_question
 import com.metrolist.shared.generated.resources.clear_recent_searches_question
 import com.metrolist.shared.generated.resources.clear_search_history
 import com.metrolist.shared.generated.resources.clear_section
@@ -21,7 +20,6 @@ import com.metrolist.shared.generated.resources.collection_sort_most_played
 import com.metrolist.shared.generated.resources.collection_sort_newest
 import com.metrolist.shared.generated.resources.collection_sort_oldest
 import com.metrolist.shared.generated.resources.delete
-import com.metrolist.shared.generated.resources.delete_all_recent_from_searches_question
 import com.metrolist.shared.generated.resources.delete_all_recent_searches_question
 import com.metrolist.shared.generated.resources.duration
 import com.metrolist.shared.generated.resources.episode
@@ -74,15 +72,11 @@ import com.metrolist.shared.generated.resources.podcasts_for_you
 import com.metrolist.shared.generated.resources.profiles
 import com.metrolist.shared.generated.resources.quick_picks
 import com.metrolist.shared.generated.resources.recap
-import com.metrolist.shared.generated.resources.recent_from_searches
 import com.metrolist.shared.generated.resources.recent_searches
 import com.metrolist.shared.generated.resources.recognize_music
 import com.metrolist.shared.generated.resources.recommended
-import com.metrolist.shared.generated.resources.remove_from_recent_question
 import com.metrolist.shared.generated.resources.remove_recent_search_action
 import com.metrolist.shared.generated.resources.remove_recent_search_description
-import com.metrolist.shared.generated.resources.remove_recent_search_item_action
-import com.metrolist.shared.generated.resources.remove_recent_search_item_description
 import com.metrolist.shared.generated.resources.remove_recent_search_question
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.save
@@ -311,7 +305,6 @@ fun searchContentText() =
         suggestions = stringResource(Res.string.suggestions),
         recommended = stringResource(Res.string.recommended),
         recentSearches = stringResource(Res.string.recent_searches),
-        recentFromSearches = stringResource(Res.string.recent_from_searches),
         clear = stringResource(Res.string.clear),
         clearHistory = stringResource(Res.string.clear_search_history),
         useSearchText = stringResource(Res.string.use_search_text),
@@ -335,14 +328,9 @@ fun searchContentText() =
         clearSection = { title -> stringResource(Res.string.clear_section, title) },
         removeRecentSearchQuestion = stringResource(Res.string.remove_recent_search_question),
         removeRecentSearchDescription = { item -> stringResource(Res.string.remove_recent_search_description, item) },
-        removeFromRecentQuestion = stringResource(Res.string.remove_from_recent_question),
-        removeRecentItemDescription = { title -> stringResource(Res.string.remove_recent_search_item_description, title) },
         clearRecentSearchesQuestion = stringResource(Res.string.clear_recent_searches_question),
         deleteAllRecentSearchesQuestion = stringResource(Res.string.delete_all_recent_searches_question),
-        clearRecentFromSearchesQuestion = stringResource(Res.string.clear_recent_from_searches_question),
-        deleteAllRecentFromSearchesQuestion = stringResource(Res.string.delete_all_recent_from_searches_question),
         removeRecentSearchAction = stringResource(Res.string.remove_recent_search_action),
-        removeRecentSearchItemAction = stringResource(Res.string.remove_recent_search_item_action),
         delete = stringResource(Res.string.delete),
         cancel = stringResource(Res.string.cancel),
         useSuggestion = stringResource(Res.string.use_suggestion),

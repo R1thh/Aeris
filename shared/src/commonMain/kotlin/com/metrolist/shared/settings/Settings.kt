@@ -88,7 +88,6 @@ import com.metrolist.shared.constants.HiddenHomeItemsJsonKey
 import com.metrolist.shared.constants.HiddenHomeUndoHintShownKey
 import com.metrolist.shared.constants.HiddenLibraryUndoHintShownKey
 import com.metrolist.shared.constants.HideNonMusicalVideosKey
-import com.metrolist.shared.constants.HideRecentSearchesKey
 import com.metrolist.shared.constants.HideShortSongsKey
 import com.metrolist.shared.constants.HighRefreshRateKey
 import com.metrolist.shared.constants.HistoryPlaylistsEnabledKey
@@ -150,7 +149,6 @@ import com.metrolist.shared.constants.PlaylistSongSortingsKey
 import com.metrolist.shared.constants.PreferWordSyncedLyricsKey
 import com.metrolist.shared.constants.PromptContinuePlaybackKey
 import com.metrolist.shared.constants.QueuedYouTubeHistoryJsonKey
-import com.metrolist.shared.constants.RecentPlayedSearchSongsJsonKey
 import com.metrolist.shared.constants.SeekDurationSecondsKey
 import com.metrolist.shared.constants.SentryEnabledKey
 import com.metrolist.shared.constants.ShowBottomNavHomeKey
@@ -361,7 +359,7 @@ class Settings(
 
     val isPlayerCastButtonVisible: Boolean
         get() = castEnabled && showPlayerCastButton
-    var playerBackgroundStyle by preference(PlayerBackgroundStyle.GRADIENT)
+    var playerBackgroundStyle by preference(PlayerBackgroundStyle.SOLID)
     var sliderStyle by preference(SliderStyle.DEFAULT)
     var sliderTrackThicknessDp by preference(SliderTrackThicknessDpKey, 5f)
     var playbackSpeed by preference(PlaybackSpeedKey, 1f)
@@ -573,9 +571,7 @@ class Settings(
 
     var pauseListenHistory by preference(false)
     var pauseSearchHistory by preference(false)
-    var hideRecentSearches by preference(HideRecentSearchesKey, false)
     var searchHistory by preference("")
-    var recentPlayedSearchSongsJson by preference(RecentPlayedSearchSongsJsonKey, "")
     var historyDuration by preference(30f)
     var historyPlaylistsEnabled by preference(HistoryPlaylistsEnabledKey, false)
     var ytmSync by preference(true)

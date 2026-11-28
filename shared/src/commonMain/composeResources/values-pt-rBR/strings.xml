@@ -660,7 +660,6 @@
     <string name="browse">Navegar</string>
     <string name="cached_audio">Áudio em cache</string>
     <string name="choose_lyrics">Escolher letras</string>
-    <string name="clear_recent_from_searches_question">Limpar músicas das pesquisas recentes?</string>
     <string name="clear_recent_searches_question">Limpar pesquisas recentes?</string>
     <string name="clear_recognition_history_description">Todas as músicas reconhecidas serão removidas deste dispositivo.</string>
     <string name="clear_recognition_history_question">Limpar histórico de reconhecimento?</string>
@@ -676,7 +675,6 @@
     <string name="could_not_finish_removing_songs">Não foi possível finalizar a remoção de músicas: %1$s</string>
     <string name="could_not_queue_download">Não foi possível enfileirar o download</string>
     <string name="deepl_api_key">Chave de API DeepL</string>
-    <string name="delete_all_recent_from_searches_question">Remover todas as músicas das pesquisas recentes?</string>
     <string name="delete_all_recent_searches_question">Remover todas as pesquisas recentes?</string>
     <string name="delete_downloaded_audio">Remover áudio baixado</string>
     <string name="delete_downloaded_episodes">Remover episódios baixados</string>
@@ -813,7 +811,6 @@
     <string name="profile">Perfil</string>
     <string name="profiles">Perfis</string>
     <string name="queued_song">%1$s foi adicionada à fila</string>
-    <string name="recent_from_searches">Das pesquisas recentes</string>
     <string name="recent_searches">Pesquisas recentes</string>
     <string name="recognition_failed">O reconhecimento falhou</string>
     <string name="recognition_microphone_permission_not_granted">A permissão do microfone não foi fornecida</string>
@@ -832,14 +829,11 @@
     <string name="remove_dislike">Remover \u0027Não gostei\u0027</string>
     <string name="remove_from_device">Remover do dispositivo</string>
     <string name="remove_from_favorites">Remover das Curtidas</string>
-    <string name="remove_from_recent_question">Remover da aba recentes?</string>
     <string name="remove_from_saved_episodes">Remover dos episódios salvos</string>
     <string name="remove_from_speed_dial">Remover do Acesso Rápido</string>
     <string name="remove_recent_search_description">Remover %1$s das pesquisas recentes?</string>
-    <string name="remove_recent_search_item_description">Remover %1$s das pesquisas recentes?</string>
     <string name="remove_recent_search_question">Remover pesquisa recente?</string>
     <string name="remove_recent_search_action">Remover pesquisa recente</string>
-    <string name="remove_recent_search_item_action">Remover das pesquisas recentes</string>
     <string name="remove_selected_count">Remover (%1$d)</string>
     <string name="rename">Renomear</string>
     <string name="rename_playlist">Renomear a playlist</string>
@@ -2185,7 +2179,6 @@
     <string name="remove_all_downloads">Remover todos os downloads</string>
     <string name="disable_animated_artwork_on_mobile_data">Desativar artes animadas nos dados móveis</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Mostra arte estática nos dados móveis, mesmo quando as animações estiverem no cache</string>
-    <string name="hide_recent_searches">Esconder o "Das pesquisas recentes"</string>
     <string name="credits_multiplatform_developer">Desenvolvedor multiplataforma</string>
     <string name="credits_collaborators_section">Colaboradores</string>
     <string name="credits_leads_section">Líderes</string>

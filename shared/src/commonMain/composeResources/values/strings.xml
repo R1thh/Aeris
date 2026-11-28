@@ -666,8 +666,6 @@
     <string name="queue_youtube_history_when_offline_desc">The app saves listening reports on this device and retries after reconnecting while running. It does not record plays while history is paused.</string>
     <!-- Translators: Imperative action label for history in the search. -->
     <string name="search_history">Search history</string>
-    <!-- Translators: Privacy switch that hides songs played from search without deleting them. -->
-    <string name="hide_recent_searches">Hide “From recent searches”</string>
     <!-- Translators: Imperative action label for pause search history in the settings. -->
     <string name="pause_search_history">Pause search history</string>
     <!-- Translators: Imperative action label for clear search history in the Home and browse screens and settings. -->
@@ -2013,8 +2011,6 @@
     <string name="cached_audio">Cached audio</string>
     <!-- Translators: Title of the manual lyrics provider picker. -->
     <string name="choose_lyrics">Choose the lyrics provider</string>
-    <!-- Translators: Confirmation prompt for clearing songs shown from recent searches in the Home and browse screens. -->
-    <string name="clear_recent_from_searches_question">Clear songs from recent searches?</string>
     <!-- Translators: Confirmation prompt for clear recent searches in the Home and browse screens. -->
     <string name="clear_recent_searches_question">Clear recent searches?</string>
     <!-- Translators: Supporting text beneath the clear recognition history option in the listening history. -->
@@ -2058,8 +2054,6 @@
     <!-- Translators: Label for decrease in the Android app. -->
     <!-- Translators: Option or section label for DeepL API key in the settings. -->
     <string name="deepl_api_key">DeepL API key</string>
-    <!-- Translators: Confirmation prompt for deleting all songs shown from recent searches in the Home and browse screens. -->
-    <string name="delete_all_recent_from_searches_question">Delete all songs from recent searches?</string>
     <!-- Translators: Confirmation prompt for delete all recent searches in the Home and browse screens. -->
     <string name="delete_all_recent_searches_question">Delete all recent searches?</string>
     <!-- Translators: Imperative action label for delete downloaded audio in the media item menus and media item menu. -->
@@ -2413,8 +2407,6 @@
     <string name="profiles">Profiles</string>
     <!-- Translators: Label for queued song in the player menu. %1$s is the song title. -->
     <string name="queued_song">Queued %1$s</string>
-    <!-- Translators: Label for songs shown from recent searches in the Home and browse screens. -->
-    <string name="recent_from_searches">From recent searches</string>
     <!-- Translators: Label for recent searches in the Home and browse screens. -->
     <string name="recent_searches">Recent searches</string>
     <!-- Translators: Error message about recognition in the music recognition. -->
@@ -2455,22 +2447,16 @@
     <string name="remove_from_device">Remove from device</string>
     <!-- Translators: Imperative action label for remove from favorites in the multiple app screens. -->
     <string name="remove_from_favorites">Remove from favorites</string>
-    <!-- Translators: Confirmation prompt for remove from recent in the Home and browse screens. -->
-    <string name="remove_from_recent_question">Remove from recent?</string>
     <!-- Translators: Confirmation message about remove from saved episodes in the podcast screen and media item menu. -->
     <string name="remove_from_saved_episodes">Remove from saved episodes</string>
     <!-- Translators: Imperative action label for remove from speed dial in the search. -->
     <string name="remove_from_speed_dial">Remove from Speed dial</string>
     <!-- Translators: Supporting text beneath the remove recent search option in the Home and browse screens. %1$s is the search query. -->
     <string name="remove_recent_search_description">Remove &quot;%1$s&quot; from recent searches?</string>
-    <!-- Translators: Supporting text beneath the remove recent search item option in the Home and browse screens. %1$s is the search query. -->
-    <string name="remove_recent_search_item_description">Remove &quot;%1$s&quot; from recent searches?</string>
     <!-- Translators: Confirmation prompt for remove recent search in the Home and browse screens. -->
     <string name="remove_recent_search_question">Remove recent search?</string>
     <!-- Translators: Imperative action label for remove recent search in the Home and browse screens. -->
     <string name="remove_recent_search_action">Remove recent search</string>
-    <!-- Translators: Imperative action label for remove recent search item in the Home and browse screens. -->
-    <string name="remove_recent_search_item_action">Remove from recent searches</string>
     <!-- Translators: Imperative action label for remove selected count in the Home and browse screens. %1$d is the selected-item count. -->
     <string name="remove_selected_count">Remove (%1$d)</string>
     <!-- Translators: Imperative action label for rename in the multiple app screens. -->

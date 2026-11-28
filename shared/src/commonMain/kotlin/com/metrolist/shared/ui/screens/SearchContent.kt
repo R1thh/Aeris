@@ -177,7 +177,6 @@ data class SearchContentText(
     val suggestions: String,
     val recommended: String,
     val recentSearches: String,
-    val recentFromSearches: String,
     val clear: String,
     val clearHistory: String,
     val useSearchText: String,
@@ -201,14 +200,9 @@ data class SearchContentText(
     val clearSection: @Composable (String) -> String,
     val removeRecentSearchQuestion: String,
     val removeRecentSearchDescription: @Composable (String) -> String,
-    val removeFromRecentQuestion: String,
-    val removeRecentItemDescription: @Composable (String) -> String,
     val clearRecentSearchesQuestion: String,
     val deleteAllRecentSearchesQuestion: String,
-    val clearRecentFromSearchesQuestion: String,
-    val deleteAllRecentFromSearchesQuestion: String,
     val removeRecentSearchAction: String,
-    val removeRecentSearchItemAction: String,
     val delete: String,
     val cancel: String,
     val useSuggestion: String,
@@ -243,8 +237,6 @@ fun SearchContent(
     listState: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(0.dp),
     onRemoveHistoryItem: (String) -> Unit = {},
-    onRemoveRecentItem: (YTItem) -> Unit = {},
-    onClearRecentItems: () -> Unit = {},
     currentSongId: String? = null,
     isPlaying: Boolean = false,
     onArtistClick: ((String) -> Unit)? = null,
@@ -289,16 +281,11 @@ fun SearchContent(
 
                     SearchPresentation.IDLE -> {
                         SearchEmptyState(
-                            recentSearchItems = if (Settings.shared.hideRecentSearches) emptyList() else uiState.recentSearchItems,
                             searchHistory = uiState.searchHistory,
-                            onRecentItemClick = onItemClick,
-                            onVideoItemClick = onVideoItemClick,
                             onHistoryItemClick = onHistoryItemClick,
                             onHistoryItemInsert = onHistoryItemInsert,
                             onRemoveHistoryItem = onRemoveHistoryItem,
                             onClearHistory = onClearHistory,
-                            onRemoveRecentItem = onRemoveRecentItem,
-                            onClearRecentItems = onClearRecentItems,
                             text = text,
                             bottomContentPadding = contentPadding.calculateBottomPadding(),
                             topContentPadding = contentPadding.calculateTopPadding(),
@@ -357,16 +344,11 @@ private fun SearchEnterMotion(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SearchEmptyState(
-    recentSearchItems: List<YTItem>,
     searchHistory: List<String>,
-    onRecentItemClick: (YTItem) -> Unit,
-    onVideoItemClick: (YTItem) -> Unit,
     onHistoryItemClick: (String) -> Unit,
     onHistoryItemInsert: (String) -> Unit,
     onRemoveHistoryItem: (String) -> Unit,
     onClearHistory: () -> Unit,
-    onRemoveRecentItem: (YTItem) -> Unit,
-    onClearRecentItems: () -> Unit,
     text: SearchContentText,
     bottomContentPadding: Dp = 0.dp,
     topContentPadding: Dp = 0.dp,
@@ -374,9 +356,7 @@ private fun SearchEmptyState(
     modifier: Modifier = Modifier,
 ) {
     var historyItemToRemove by remember { mutableStateOf<String?>(null) }
-    var recentItemToRemove by remember { mutableStateOf<YTItem?>(null) }
     var confirmClearHistory by remember { mutableStateOf(false) }
-    var confirmClearRecent by remember { mutableStateOf(false) }
 
     PopupContent(historyItemToRemove) { item ->
         ConfirmDeleteDialog(
@@ -388,19 +368,6 @@ private fun SearchEmptyState(
                 historyItemToRemove = null
             },
             onDismiss = { historyItemToRemove = null },
-        )
-    }
-
-    PopupContent(recentItemToRemove) { item ->
-        ConfirmDeleteDialog(
-            title = text.removeFromRecentQuestion,
-            text = text.removeRecentItemDescription(item.displayTitle),
-            textData = text,
-            onConfirm = {
-                onRemoveRecentItem(item)
-                recentItemToRemove = null
-            },
-            onDismiss = { recentItemToRemove = null },
         )
     }
 
@@ -417,19 +384,6 @@ private fun SearchEmptyState(
         )
     }
 
-    PopupVisibility(visible = confirmClearRecent) {
-        ConfirmDeleteDialog(
-            title = text.clearRecentFromSearchesQuestion,
-            text = text.deleteAllRecentFromSearchesQuestion,
-            textData = text,
-            onConfirm = {
-                onClearRecentItems()
-                confirmClearRecent = false
-            },
-            onDismiss = { confirmClearRecent = false },
-        )
-    }
-
     val listState = rememberLazyListState()
     DragScrollableColumn(
         state = listState,
@@ -437,38 +391,6 @@ private fun SearchEmptyState(
         contentPadding = PaddingValues(top = 8.dp + topContentPadding, bottom = 8.dp + bottomContentPadding),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        if (recentSearchItems.isNotEmpty()) {
-            item {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Column(Modifier.widthIn(max = 1400.dp).fillMaxWidth()) {
-                        RecentSectionTitle(
-                            title = text.recentFromSearches,
-                            onClearClick = { confirmClearRecent = true },
-                            clearLabel = text.clear,
-                            text = text,
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            recentSearchItems.take(6).forEach { item ->
-                                AerisRecentRow(
-                                    item = item,
-                                    subtitle = searchItemSubtitle(item, text),
-                                    onClick = { onRecentItemClick(item) },
-                                    onLongClickLabel = text.removeRecentSearchItemAction,
-                                    onLongClick = { recentItemToRemove = item },
-                                    onRemove = { recentItemToRemove = item },
-                                    removeLabel = text.removeRecentSearchItemAction,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         if (searchHistory.isNotEmpty()) {
             item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -499,7 +421,7 @@ private fun SearchEmptyState(
             }
         }
 
-        if (searchHistory.isEmpty() && recentSearchItems.isEmpty()) {
+        if (searchHistory.isEmpty()) {
             item {
                 Box(
                     modifier = Modifier.fillParentMaxSize(),
@@ -569,80 +491,6 @@ private fun RecentSectionTitle(
         )
         TextButton(onClick = onClearClick) {
             Text(text = clearLabel, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-// Liquid glass rows: one glass card per entry with the cover, title, subtitle and a dismiss glyph.
-@Composable
-private fun AerisRecentRow(
-    item: YTItem,
-    subtitle: String,
-    onClick: () -> Unit,
-    onLongClickLabel: String,
-    onLongClick: () -> Unit,
-    onRemove: () -> Unit,
-    removeLabel: String,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(Color.White.copy(alpha = 0.05f))
-                .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(18.dp))
-                .combinedClickable(
-                    onClick = onClick,
-                    onLongClickLabel = onLongClickLabel,
-                    onLongClick = onLongClick,
-                ).padding(start = 8.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.White.copy(alpha = 0.06f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (item is PlaylistItem) {
-                PlaylistCoverImage(item, Modifier.fillMaxSize())
-            } else if (item.thumbnail != null) {
-                AsyncImage(
-                    url = item.displayThumbnailUrl,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                )
-            }
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = item.displayTitle,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (subtitle.isNotEmpty()) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        IconButton(onClick = onRemove) {
-            Icon(
-                imageVector = MetrolistIcons.Default.Close,
-                contentDescription = removeLabel,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
         }
     }
 }

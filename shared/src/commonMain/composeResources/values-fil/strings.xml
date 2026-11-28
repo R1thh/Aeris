@@ -616,7 +616,6 @@
     <string name="browse">Mag-browse</string>
     <string name="cached_audio">Naka-cache na audio</string>
     <string name="choose_lyrics">Pumili ng liriko</string>
-    <string name="clear_recent_from_searches_question">I-clear ang mga kanta mula sa mga kamakailang paghahanap?</string>
     <string name="clear_recent_searches_question">I-clear ang mga kamakailang paghahanap?</string>
     <string name="clear_recognition_history_description">Aalisin sa device na ito ang lahat ng kinikilalang kanta.</string>
     <string name="clear_recognition_history_question">I-clear ang kasaysayan ng pagkilala?</string>
@@ -631,7 +630,6 @@
     <string name="could_not_finish_removing_songs">Hindi matapos ang pag-alis ng mga kanta: %1$s</string>
     <string name="could_not_queue_download">Hindi ma-queue ang pag-download</string>
     <string name="deepl_api_key">DeepL API key</string>
-    <string name="delete_all_recent_from_searches_question">Burahin ang lahat ng kanta mula sa mga kamakailang paghahanap?</string>
     <string name="delete_all_recent_searches_question">Burahin ang lahat ng kamakailang paghahanap?</string>
     <string name="delete_downloaded_audio">Burahin ang na-download na audio</string>
     <string name="delete_downloaded_episodes">Burahin ang mga na-download na episode</string>
@@ -762,7 +760,6 @@
     <string name="profile">Profile</string>
     <string name="profiles">Mga profile</string>
     <string name="queued_song">Queued %1$s</string>
-    <string name="recent_from_searches">Mula sa mga kamakailang paghahanap</string>
     <string name="recent_searches">Kamakailang paghahanap</string>
     <string name="recognition_failed">Nabigo ang pagkilala</string>
     <string name="recognition_microphone_permission_not_granted">Hindi ibinigay ang pahintulot sa mikropono</string>
@@ -781,14 +778,11 @@
     <string name="remove_dislike">Alisin ang hindi gusto</string>
     <string name="remove_from_device">Alisin sa device</string>
     <string name="remove_from_favorites">Alisin sa mga paborito</string>
-    <string name="remove_from_recent_question">Alisin sa kamakailan?</string>
     <string name="remove_from_saved_episodes">Alisin sa mga naka-save na episode</string>
     <string name="remove_from_speed_dial">Alisin sa Speed dial</string>
     <string name="remove_recent_search_description">Alisin ang %1$s mula sa mga kamakailang paghahanap?</string>
-    <string name="remove_recent_search_item_description">Alisin ang %1$s sa mga kamakailang paghahanap?</string>
     <string name="remove_recent_search_question">Alisin ang kamakailang paghahanap?</string>
     <string name="remove_recent_search_action">Alisin ang kamakailang paghahanap</string>
-    <string name="remove_recent_search_item_action">Alisin sa mga kamakailang paghahanap</string>
     <string name="remove_selected_count">Alisin (%1$d)</string>
     <string name="rename">Palitan ang pangalan</string>
     <string name="rename_playlist">Palitan ang pangalan ng playlist</string>

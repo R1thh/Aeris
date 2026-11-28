@@ -454,7 +454,6 @@
     <string name="browse">Bladeren</string>
     <string name="cached_audio">Audio in de cache</string>
     <string name="choose_lyrics">Kies songtekst</string>
-    <string name="clear_recent_from_searches_question">Nummers uit recente zoekopdrachten verwijderen?</string>
     <string name="clear_recent_searches_question">Recente zoekopdrachten verwijderen?</string>
     <string name="clear_recognition_history_description">Alle herkende nummers zullen van dit apparaat verwijderd worden.</string>
     <string name="clear_recognition_history_question">Herkenningsgeschiedenis verwijderen?</string>
@@ -468,7 +467,6 @@
     <string name="could_not_finish_removing_songs">Het verwijderen is niet voltooid: %1$s</string>
     <string name="could_not_queue_download">Download kon niet in de wachtrij worden geplaatst</string>
     <string name="deepl_api_key">DeepL API sleutel</string>
-    <string name="delete_all_recent_from_searches_question">Verwijder alle nummers van recente zoekopdrachten?</string>
     <string name="delete_all_recent_searches_question">Verwijder alle recente zoekopdrachten?</string>
     <string name="delete_downloaded_audio">Verwijder gedownloade audio</string>
     <string name="delete_downloaded_episodes">Verwijder gedownloade afleveringen</string>
@@ -589,7 +587,6 @@
     <string name="profile">Profiel</string>
     <string name="profiles">Profielen</string>
     <string name="queued_song">In de wachtrij: %1$s</string>
-    <string name="recent_from_searches">Van recente zoekopdrachten</string>
     <string name="recent_searches">Recente zoekopdrachten</string>
     <string name="recognition_failed">Herkenning mislukt</string>
     <string name="recognition_microphone_permission_not_granted">Geen toestemming voor de microfoon</string>
@@ -607,14 +604,11 @@
     <string name="remove_dislike">Verwijder \u0027Vind ik niet leuk\u0027</string>
     <string name="remove_from_device">Verwijder van apparaat</string>
     <string name="remove_from_favorites">Verwijder van favorieten</string>
-    <string name="remove_from_recent_question">Uit recent verwijderen?</string>
     <string name="remove_from_saved_episodes">Verwijder van opgeslagen afleveringen</string>
     <string name="remove_from_speed_dial">Verwijder van Snelkiezer</string>
     <string name="remove_recent_search_description">Verwijder %1$s van recente zoekopdrachten?</string>
-    <string name="remove_recent_search_item_description">Verwijder %1$s van recente zoekopdrachten?</string>
     <string name="remove_recent_search_question">Verwijder recente zoekopdracht?</string>
     <string name="remove_recent_search_action">Verwijder recente zoekopdracht</string>
-    <string name="remove_recent_search_item_action">Verwijder van recente zoekopdrachten</string>
     <string name="remove_selected_count">Verwijder (%1$d)</string>
     <string name="rename">Naam wijzigen</string>
     <string name="rename_playlist">Naam van afspeellijst wijzigen</string>

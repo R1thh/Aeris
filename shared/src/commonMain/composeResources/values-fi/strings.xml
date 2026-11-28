@@ -647,7 +647,6 @@
     <string name="browse">Selaa</string>
     <string name="cached_audio">Välimuistissa oleva kappale</string>
     <string name="choose_lyrics">Valitse sanoitustarjoaja</string>
-    <string name="clear_recent_from_searches_question">Haluatko poistaa haetut kappaleet?</string>
     <string name="clear_recent_searches_question">Haluatko poistaa äskeiset haut?</string>
     <string name="clear_recognition_history_description">Kaikki tunnistetut kappaleet poistetaan tältä laitteelta.</string>
     <string name="clear_recognition_history_question">Haluatko poistaa tunnistushistorian?</string>
@@ -663,7 +662,6 @@
     <string name="could_not_finish_removing_songs">Kappaleiden poistaminen epäonnistui: %1$s</string>
     <string name="could_not_queue_download">Latauksen jonoon lisääminen epäonnistui</string>
     <string name="deepl_api_key">DeepL:n API-avain</string>
-    <string name="delete_all_recent_from_searches_question">Haluatko poistaa kaikki kappaleet viimeisimmistä hauista?</string>
     <string name="delete_all_recent_searches_question">Poista kaikki viimeisimmät haut?</string>
     <string name="delete_downloaded_audio">Poista ladatut kappaleet</string>
     <string name="delete_downloaded_episodes">Poista ladatut jaksot</string>
@@ -800,7 +798,6 @@
     <string name="profile">Käyttäjä</string>
     <string name="profiles">Käyttäjät</string>
     <string name="queued_song">%1$s lisättiin jonoon</string>
-    <string name="recent_from_searches">Viimeisimmistä hauista</string>
     <string name="recent_searches">Viimeisimmät haut</string>
     <string name="recognition_failed">Tunnistus epäonnistui</string>
     <string name="recognition_microphone_permission_not_granted">Mikrofonin käyttöoikeus puuttuu</string>
@@ -818,14 +815,11 @@
     <string name="remove_dislike">Poista reaktio</string>
     <string name="remove_from_device">Poista laitteelta</string>
     <string name="remove_from_favorites">Poista suosikeista</string>
-    <string name="remove_from_recent_question">Poista viimeisimmistä?</string>
     <string name="remove_from_saved_episodes">Poista tallennetuista jaksoista</string>
     <string name="remove_from_speed_dial">Poista Pikaruudusta</string>
     <string name="remove_recent_search_description">Poista %1$s viimeisimmistä hauistasi?</string>
-    <string name="remove_recent_search_item_description">Poista %1$s viimeisimmistä hauistasi?</string>
     <string name="remove_recent_search_question">Poista viimeaikainen haku?</string>
     <string name="remove_recent_search_action">Poista viimeaikainen haku</string>
-    <string name="remove_recent_search_item_action">Poista viimeaikaisista hauistasi</string>
     <string name="remove_selected_count">Poista (%1$d)</string>
     <string name="rename">Nimeä uudelleen</string>
     <string name="rename_playlist">Nimeä soittolista uudelleen</string>

@@ -650,7 +650,6 @@
     <string name="browse">Durchsuchen</string>
     <string name="cached_audio">Gecachtes Audio</string>
     <string name="choose_lyrics">Wähle den Lyrics-Anbieter</string>
-    <string name="clear_recent_from_searches_question">Songs von kürzlichen Suchanfragen entfernen?</string>
     <string name="clear_recent_searches_question">Kürzliche Suchen leeren?</string>
     <string name="clear_recognition_history_description">Alle erkannten Songs werden von diesem Gerät gelöscht.</string>
     <string name="clear_recognition_history_question">Erkennungsverlauf löschen?</string>
@@ -666,7 +665,6 @@
     <string name="could_not_finish_removing_songs">Entfernen der Songs konnte nicht abgeschlossen werden: %1$s</string>
     <string name="could_not_queue_download">Konnte nicht zum Herunterladen eingereiht werden</string>
     <string name="deepl_api_key">DeepL API-Schlüssel</string>
-    <string name="delete_all_recent_from_searches_question">Alle Songs aus den kürzlichen Suchanfragen löschen?</string>
     <string name="delete_all_recent_searches_question">Alle kürzlichen Suchanfragen löschen?</string>
     <string name="delete_downloaded_audio">Heruntergeladenes Audio löschen</string>
     <string name="delete_downloaded_episodes">Heruntergeladene Episoden löschen</string>
@@ -807,7 +805,6 @@
     <string name="profile">Profil</string>
     <string name="profiles">Profile</string>
     <string name="queued_song">In Warteschlange: %1$s</string>
-    <string name="recent_from_searches">Aus kürzlichen Suchanfragen</string>
     <string name="recent_searches">Kürzliche Suchanfragen</string>
     <string name="recognition_failed">Erkennung fehlgeschlagen</string>
     <string name="recognition_microphone_permission_not_granted">Mikrofon-Berechtigung nicht gewährt</string>
@@ -826,14 +823,11 @@
     <string name="remove_dislike">Dislike entfernen</string>
     <string name="remove_from_device">Von Gerät entfernen</string>
     <string name="remove_from_favorites">Aus Favoriten entfernen</string>
-    <string name="remove_from_recent_question">Aus kürzlich entfernen?</string>
     <string name="remove_from_saved_episodes">Aus gespeicherten Episoden entfernen</string>
     <string name="remove_from_speed_dial">Aus der Schnellwahl entfernen</string>
     <string name="remove_recent_search_description">%1$s aus kürzlichen Suchanfragen entfernen?</string>
-    <string name="remove_recent_search_item_description">%1$s aus kürzlichen Suchanfragen entfernen?</string>
     <string name="remove_recent_search_question">Kürzliche Suchanfrage entfernen?</string>
     <string name="remove_recent_search_action">Kürzliche Suchanfrage entfernen</string>
-    <string name="remove_recent_search_item_action">Aus kürzlichen Suchanfragen entfernen</string>
     <string name="remove_selected_count">Entferne (%1$d)</string>
     <string name="rename">Umbenennen</string>
     <string name="rename_playlist">Playlist umbenennen</string>
@@ -2140,7 +2134,6 @@
     <string name="player_canvas_desc">Spiele Spotify- und YouTube-Canvas-Videos hinter dem erweiterten Spieler, wenn verfügbar. Verwendet mehr Speicher und Datenvolumen.</string>
     <string name="disable_animated_artwork_on_mobile_data">Animierte Cover bei mobilen Daten deaktivieren</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Zeige statische Cover bei mobilen Daten, selbst dann, wenn die Animationen gecacht wurden</string>
-    <string name="hide_recent_searches">Verstecke "Aus kürzlichen Suchanfragen"</string>
     <string name="credits_multiplatform_developer">Multiplattform-Entwickler</string>
     <string name="credits_collaborators_section">Mitwirkende</string>
     <string name="credits_leads_section">Leads</string>

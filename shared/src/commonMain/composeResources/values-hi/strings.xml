@@ -645,7 +645,6 @@
     <string name="browse">ब्रॉज़ करें</string>
     <string name="cached_audio">कैशेड ऑडियो</string>
     <string name="choose_lyrics">बोल चुनें</string>
-    <string name="clear_recent_from_searches_question">सर्च से हालिया हटाएँ?</string>
     <string name="clear_recent_searches_question">हालिया सर्च हटाएं?</string>
     <string name="clear_recognition_history_description">इस डिवाइस से सभी पहचाने गए गाने हटा दिए जाएंगे।</string>
     <string name="clear_recognition_history_question">पहचान इतिहास साफ करें?</string>
@@ -661,7 +660,6 @@
     <string name="could_not_finish_removing_songs">गाने हटाना पूरा नहीं कर पाया: %1$s</string>
     <string name="could_not_queue_download">डाउनलोड क्यू में नहीं जोड़ा जा सका</string>
     <string name="deepl_api_key">DeepL API key</string>
-    <string name="delete_all_recent_from_searches_question">हालिया सर्च से सभी गाने हटाएँ?</string>
     <string name="delete_all_recent_searches_question">सभी हालिया सर्च हटाएँ?</string>
     <string name="delete_downloaded_audio">डाउनलोड ऑडियो हटाएं</string>
     <string name="delete_downloaded_episodes">डाउनलोड एपिसोड हटाएं</string>
@@ -720,7 +718,6 @@
     <string name="playlist_update_failed">प्लेलिस्ट अपडेट विफल हो गया</string>
     <string name="play_playlist">प्लेलिस्ट चलाएं</string>
     <string name="podcast">पॉडकॉस्ट</string>
-    <string name="recent_from_searches">हालिया सर्च से</string>
     <string name="recent_searches">हालिया सर्च</string>
     <string name="recommended">सुझाव</string>
     <string name="remove_recent_search_description">%1$s को हालिया सर्च से हटाएं?</string>

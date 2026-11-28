@@ -475,7 +475,6 @@ fun SearchScreen(
                         onVideoItemClick = { item ->
                             dismissKeyboardAndFocus()
                             if (item is SongItem) {
-                                searchViewModel.shared.addPlayedSearchSong(item)
                                 playSong(item, playerConnection, scope, startVideo = true)
                             }
                         },
@@ -483,7 +482,6 @@ fun SearchScreen(
                             dismissKeyboardAndFocus()
                             when (item) {
                                 is SongItem -> {
-                                    searchViewModel.shared.addPlayedSearchSong(item)
                                     playSong(item, playerConnection, scope)
                                 }
 
@@ -534,8 +532,6 @@ fun SearchScreen(
                         },
                         onRemoveHistoryItem = searchViewModel.shared::removeSearchHistoryItem,
                         onClearHistory = searchViewModel.shared::clearSearchHistory,
-                        onRemoveRecentItem = searchViewModel.shared::removeRecentPlayedSearchSong,
-                        onClearRecentItems = searchViewModel.shared::clearRecentPlayedSearchSongs,
                         onFilterSelected = { filter ->
                             if (filter == null) searchViewModel.shared.clearFilter() else searchViewModel.shared.searchFiltered(filter)
                         },

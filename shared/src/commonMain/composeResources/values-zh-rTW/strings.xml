@@ -328,7 +328,6 @@
     <string name="language_ukrainian">烏克蘭語</string>
     <string name="less_than_one_minute">不到一分鐘</string>
     <string name="library_cached_songs">快取歌曲</string>
-    <string name="remove_from_recent_question">從最近觀看移除？</string>
     <string name="liked">已按讚</string>
     <string name="information">詳細</string>
     <string name="widget_music_player">音樂播放器</string>
@@ -687,7 +686,6 @@
     <string name="appearance_show_library_tab">媒體庫分頁</string>
     <string name="history_playlist_weekly">每週熱門歌曲</string>
     <string name="history_playlist_monthly">每月熱門歌曲</string>
-    <string name="hide_recent_searches">隱藏「來自最近搜尋」項目</string>
     <plurals name="downloads_failed_banner">
         <item quantity="other">%1$d首下載失敗</item>
     </plurals>

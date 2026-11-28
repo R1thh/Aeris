@@ -676,7 +676,6 @@
     <string name="browse">Przeglądaj</string>
     <string name="cached_audio">Utwór w pamięci podręcznej</string>
     <string name="choose_lyrics">Wybierz dostawcę tekstu</string>
-    <string name="clear_recent_from_searches_question">Wyczyścić utwory z ostatnich wyszukiwań?</string>
     <string name="clear_recent_searches_question">Wyczyścić ostatnie wyszukiwania?</string>
     <string name="clear_recognition_history_description">Wszystkie rozpoznane utwory zostaną usunięte z urządzenia.</string>
     <string name="clear_recognition_history_question">Wyczyścić historię rozpoznawania utworów?</string>
@@ -692,7 +691,6 @@
     <string name="could_not_finish_removing_songs">Nie udało się zakończyć usuwania utworów: %1$s</string>
     <string name="could_not_queue_download">Nie udało się dodać pobierania do kolejki</string>
     <string name="deepl_api_key">Klucz API DeepL</string>
-    <string name="delete_all_recent_from_searches_question">Wyczyścić wszystkie utwory z ostatnich wyszukiwań?</string>
     <string name="delete_all_recent_searches_question">Usunąć wszystkie ostatnie wyszukiwania?</string>
     <string name="delete_downloaded_audio">Usuń pobrane utwory</string>
     <string name="delete_downloaded_episodes">Usuń pobrane odcinki</string>
@@ -833,7 +831,6 @@
     <string name="profile">Profil</string>
     <string name="profiles">Profile</string>
     <string name="queued_song">Dodano do kolejki: %1$s</string>
-    <string name="recent_from_searches">Z ostatnich wyszukiwań</string>
     <string name="recent_searches">Ostatnie wyszukiwania</string>
     <string name="recognition_failed">Nie udało się rozpoznać</string>
     <string name="recognition_microphone_permission_not_granted">Nie przyznano uprawnienia dostępu do mikrofonu</string>
@@ -852,14 +849,11 @@
     <string name="remove_dislike">Usuń z nielubianych</string>
     <string name="remove_from_device">Usuń z urządzenia</string>
     <string name="remove_from_favorites">Usuń z ulubionych</string>
-    <string name="remove_from_recent_question">Usunąć z ostatnich?</string>
     <string name="remove_from_saved_episodes">Usuń z zapisanych odcinków</string>
     <string name="remove_from_speed_dial">Usuń z szybkiego dostępu</string>
     <string name="remove_recent_search_description">Usunąć %1$s z ostatnich wyszukiwań?</string>
-    <string name="remove_recent_search_item_description">Usunąć %1$s z ostatnich wyszukiwań?</string>
     <string name="remove_recent_search_question">Usunąć z historii wyszukiwania?</string>
     <string name="remove_recent_search_action">Usuń z ostatnich wyszukiwań</string>
-    <string name="remove_recent_search_item_action">Usuń z ostatnich wyszukiwań</string>
     <string name="remove_selected_count">Usuń (%1$d)</string>
     <string name="rename">Zmień nazwę</string>
     <string name="rename_playlist">Zmień nazwę playlisty</string>
@@ -2242,7 +2236,6 @@
     <string name="advanced">Zaawansowane</string>
     <string name="integration_on">Wł.</string>
     <string name="integration_off">Wył.</string>
-    <string name="hide_recent_searches">Ukryj sekcję „Z ostatnich wyszukiwań”</string>
     <string name="integration_on_account">Wł. · %1$s</string>
     <string name="integration_on_signed_out">Wł. · Nie zalogowano</string>
     <string name="discord_integration_description">Pokazuj odtwarzaną muzykę na swoim profilu Discord</string>

@@ -558,7 +558,6 @@
     <string name="block_artist">Blokir artis</string>
     <string name="browse">Telusuri</string>
     <string name="choose_lyrics">Pilih penyedia lirik</string>
-    <string name="clear_recent_from_searches_question">Hapus lagu dari pencarian terbaru?</string>
     <string name="clear_recent_searches_question">Hapus pencarian terbaru?</string>
     <string name="clear_recognition_history_description">Semua lagu yang dikenal akan dihapus dari perangkat ini.</string>
     <string name="clear_recognition_history_question">Hapus riwayat pengenalan?</string>
@@ -570,7 +569,6 @@
     <string name="could_not_finish_adding_song">Tidak dapat menyelesaikan penambahan %1$s: %2$s</string>
     <string name="could_not_finish_removing_songs">Tidak dapat menyelesaikan penghapusan lagu: %1$s</string>
     <string name="could_not_queue_download">Tidak dapat mengantrekan unduhan</string>
-    <string name="delete_all_recent_from_searches_question">Hapus semua lagu dari pencarian terbaru?</string>
     <string name="delete_all_recent_searches_question">Hapus semua pencarian terbaru?</string>
     <string name="delete_downloaded_audio">Hapus audio yang diunduh</string>
     <string name="delete_downloaded_episodes">Hapus episode yang diunduh</string>
@@ -676,7 +674,6 @@
     <string name="podcast">Podcast</string>
     <string name="profile">Profil</string>
     <string name="profiles">Profil</string>
-    <string name="recent_from_searches">Dari pencarian terbaru</string>
     <string name="recent_searches">Pencarian terbaru</string>
     <string name="recognition_failed">Pengenalan gagal</string>
     <string name="recognition_microphone_permission_not_granted">Izin mikrofon tidak diberikan</string>
@@ -693,14 +690,11 @@
     <string name="remove_dislike">Hapus yang tidak disukai</string>
     <string name="remove_from_device">Hapus dari perangkat</string>
     <string name="remove_from_favorites">Hapus dari favorit</string>
-    <string name="remove_from_recent_question">Hapus dari daftar terbaru?</string>
     <string name="remove_from_saved_episodes">Hapus dari episode tersimpan</string>
     <string name="remove_from_speed_dial">Hapus dari Speed dial</string>
     <string name="remove_recent_search_description">Hapus %1$s dari pencarian terbaru?</string>
-    <string name="remove_recent_search_item_description">Hapus %1$s dari pencarian terbaru?</string>
     <string name="remove_recent_search_question">Hapus pencarian terbaru?</string>
     <string name="remove_recent_search_action">Hapus pencarian terbaru</string>
-    <string name="remove_recent_search_item_action">Hapus dari pencarian terbaru</string>
     <string name="remove_selected_count">Dihapus (%1$d)</string>
     <string name="rename">Ubah nama</string>
     <string name="rename_playlist">Ubah nama playlist</string>
@@ -1822,7 +1816,6 @@
     <string name="remove_all_downloads">Hapus semua unduhan</string>
     <string name="disable_animated_artwork_on_mobile_data">Matikan animasi artwork pada data seluler</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Tampilkan artwork statis pada data seluler, bahkan saat animasi sudah di-cache</string>
-    <string name="hide_recent_searches">Sembunyikan “Dari pencarian terbaru”</string>
     <string name="keep_paused_on_song_change_description">Tetap jeda saat melewati atau memilih lagu lain di perangkat ini</string>
     <string name="keep_paused_on_song_change">Tetap jeda saat mengganti lagu</string>
     <string name="playback_error_message">Kesalahan pemutaran: %1$s</string>

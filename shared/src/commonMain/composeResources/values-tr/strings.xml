@@ -654,7 +654,6 @@
     <string name="browse">Göz at</string>
     <string name="cached_audio">Önbelleğe alınan ses</string>
     <string name="choose_lyrics">Şarkı sözü sağlayıcısını seçin</string>
-    <string name="clear_recent_from_searches_question">Son aramalardaki şarkılar temizlensin mi?</string>
     <string name="clear_recent_searches_question">Son aramalar temizlensin mi?</string>
     <string name="clear_recognition_history_description">Tanınan tüm şarkılar bu cihazdan kaldırılacaktır.</string>
     <string name="clear_recognition_history_question">Tanıma geçmişi temizlensin mi?</string>
@@ -670,7 +669,6 @@
     <string name="could_not_finish_removing_songs">Şarkıların kaldırılması tamamlanamadı: %1$s</string>
     <string name="could_not_queue_download">İndirme sıraya alınamadı</string>
     <string name="deepl_api_key">DeepL API anahtarı</string>
-    <string name="delete_all_recent_from_searches_question">Son aramalardaki şarkıların hepsi silinsin mi?</string>
     <string name="delete_all_recent_searches_question">Tüm son aramalar silinsin mi?</string>
     <string name="delete_downloaded_audio">İndirilen sesi sil</string>
     <string name="delete_downloaded_episodes">İndirilen bölümleri sil</string>
@@ -811,7 +809,6 @@
     <string name="profile">Profil</string>
     <string name="profiles">Profiller</string>
     <string name="queued_song">%1$s sıraya alındı</string>
-    <string name="recent_from_searches">Son aramalardan</string>
     <string name="recent_searches">Son aramalar</string>
     <string name="recognition_failed">Tanıma başarısız oldu</string>
     <string name="recognition_microphone_permission_not_granted">Mikrofon izni verilmedi</string>
@@ -829,14 +826,11 @@
     <string name="remove_dislike">Beğenmemeyi kaldır</string>
     <string name="remove_from_device">Cihazdan kaldır</string>
     <string name="remove_from_favorites">Favorilerden kaldır</string>
-    <string name="remove_from_recent_question">Son çalınanlardan kaldırılsın mı?</string>
     <string name="remove_from_saved_episodes">Kayıtlı bölümlerden kaldır</string>
     <string name="remove_from_speed_dial">Hızlı Aramadan kaldır</string>
     <string name="remove_recent_search_description">"%1$s" son aramalardan kaldırılsın mı?</string>
-    <string name="remove_recent_search_item_description">%1$s son aramalardan kaldırılsın mı?</string>
     <string name="remove_recent_search_question">Son arama kaldırılsın mı?</string>
     <string name="remove_recent_search_action">Son aramayı kaldır</string>
-    <string name="remove_recent_search_item_action">Son aramalardan kaldır</string>
     <string name="remove_selected_count">Kaldır (%1$d)</string>
     <string name="rename">Yeniden adlandır</string>
     <string name="rename_playlist">Çalma listesini yeniden adlandır</string>
@@ -2058,7 +2052,6 @@
     <string name="player_canvas_desc">Kullanılabilir olduğunda genişletilmiş oynatıcının arkasında Spotify ve YouTube Canvas videolarını oynatın. Daha fazla depolama alanı ve mobil veri kullanır.</string>
     <string name="disable_animated_artwork_on_mobile_data">Mobil veride hareketli kapakları devre dışı bırak</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Animasyonlar önbelleğe alınmış olsa bile mobil veride statik kapak görseli göster</string>
-    <string name="hide_recent_searches">“Son aramalardan” ögesini gizle</string>
     <string name="bottom_sheet_pane_title">Alt sayfa</string>
     <string name="credits_multiplatform_developer">Çoklu platform geliştiricisi</string>
     <string name="credits_collaborators_section">Katkıda bulunanlar</string>

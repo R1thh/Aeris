@@ -674,7 +674,6 @@
     <string name="browse">Procházet</string>
     <string name="cached_audio">Audio v mezipaměti</string>
     <string name="choose_lyrics">Vybrat text skladby</string>
-    <string name="clear_recent_from_searches_question">Vymazat skladby z nedávného vyhledávání?</string>
     <string name="clear_recent_searches_question">Vymazat nedávná vyhledávání?</string>
     <string name="clear_recognition_history_description">Všechny rozpoznané skladby budou odstraněny z tohoto zařízení.</string>
     <string name="clear_recognition_history_question">Vymazat historii rozpoznávání?</string>
@@ -690,7 +689,6 @@
     <string name="could_not_finish_removing_songs">Nepodařilo se dokončit odebírání skladeb: %1$s</string>
     <string name="could_not_queue_download">Nepodařilo se přidat stahování do fronty</string>
     <string name="deepl_api_key">DeepL API klíč</string>
-    <string name="delete_all_recent_from_searches_question">Odstranit všechny skladby z nedávného vyhledávání?</string>
     <string name="delete_all_recent_searches_question">Smazat všechny nedávné vyhledávání?</string>
     <string name="delete_downloaded_audio">Odstranit stažené audio</string>
     <string name="delete_downloaded_episodes">Odstranit stažené epizody</string>
@@ -828,7 +826,6 @@
     <string name="profile">Profil</string>
     <string name="profiles">Profily</string>
     <string name="queued_song">Skladba %1$s přidána do fronty</string>
-    <string name="recent_from_searches">Z nedávných vyhledávání</string>
     <string name="recent_searches">Nedávná vyhledávání</string>
     <string name="recognition_failed">Rozpoznávání selhalo</string>
     <string name="recognition_microphone_permission_not_granted">Oprávnění k mikrofonu nebylo uděleno</string>
@@ -847,14 +844,11 @@
     <string name="remove_dislike">Odebrat z nelíbených</string>
     <string name="remove_from_device">Odstranit ze zařízení</string>
     <string name="remove_from_favorites">Odstranit z oblíbených</string>
-    <string name="remove_from_recent_question">Odstranit z nedávných?</string>
     <string name="remove_from_saved_episodes">Odstranit z uložených epizod</string>
     <string name="remove_from_speed_dial">Odstranit z rychlé volby</string>
     <string name="remove_recent_search_description">Odstranit %1$s z nedávného vyhledávání?</string>
-    <string name="remove_recent_search_item_description">Odstranit %1$s z nedávného vyhledávání?</string>
     <string name="remove_recent_search_question">Odstranit nedávné vyhledávání?</string>
     <string name="remove_recent_search_action">Odstranit nedávné vyhledávání</string>
-    <string name="remove_recent_search_item_action">Odstranit z nedávného vyhledávání</string>
     <string name="remove_selected_count">Odstranit (%1$d)</string>
     <string name="rename">Přejmenovat</string>
     <string name="rename_playlist">Přejmenovat playlist</string>

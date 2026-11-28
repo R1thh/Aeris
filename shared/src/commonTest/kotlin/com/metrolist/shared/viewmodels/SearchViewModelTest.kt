@@ -3,8 +3,6 @@ package com.metrolist.shared.viewmodels
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.model.SearchFilter
-import com.metrolist.shared.model.SongItem
-import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
@@ -677,81 +675,6 @@ class SearchViewModelTest {
                 assertEquals(2, engine.requestHistory.size)
             } finally {
                 releaseReplacement.complete(Unit)
-                client.close()
-            }
-        }
-
-    @Test
-    fun recentSongsRespectBlocksBeforeAndAfterRestoringHistory() =
-        runTest {
-            val client =
-                HttpClient(
-                    mockEngine { error("Recent songs must not fetch the network") },
-                )
-            try {
-                val repository = YouTubeRepository(InnerTube(client))
-                val blocked = SongItem("blocked", "Blocked", null, emptyList(), null)
-                val clean = blocked.copy(id = "clean", title = "Clean")
-                val viewModel = SearchViewModel(backgroundScope, repository)
-                runCurrent()
-                viewModel.addPlayedSearchSong(blocked)
-                viewModel.addPlayedSearchSong(clean)
-                val persisted = Settings.shared.recentPlayedSearchSongsJson
-
-                BlockedContent.rememberDislikedSong(blocked)
-                runCurrent()
-                assertEquals(listOf(clean), viewModel.uiState.value.recentSearchItems)
-                viewModel.close()
-
-                val restored = SearchViewModel(backgroundScope, repository)
-                runCurrent()
-                assertEquals(listOf(clean), restored.uiState.value.recentSearchItems)
-                BlockedContent.unblockSong(blocked.id)
-                runCurrent()
-                assertEquals(listOf(clean, blocked), restored.uiState.value.recentSearchItems)
-                assertEquals(persisted, Settings.shared.recentPlayedSearchSongsJson)
-            } finally {
-                client.close()
-            }
-        }
-
-    @Test
-    fun editingVisibleRecentSongsPreservesHiddenHistoryUntilExplicitlyCleared() =
-        runTest {
-            val client =
-                HttpClient(
-                    mockEngine { error("Recent songs must not fetch the network") },
-                )
-            try {
-                val viewModel = SearchViewModel(backgroundScope, YouTubeRepository(InnerTube(client)))
-                val blocked = SongItem("blocked", "Blocked", null, emptyList(), null)
-                val clean = blocked.copy(id = "clean", title = "Clean")
-                runCurrent()
-                viewModel.addPlayedSearchSong(blocked)
-                BlockedContent.rememberDislikedSong(blocked)
-                runCurrent()
-                viewModel.addPlayedSearchSong(clean)
-                assertEquals(listOf(clean), viewModel.uiState.value.recentSearchItems)
-                viewModel.removeRecentPlayedSearchSong(clean)
-                assertTrue(
-                    viewModel.uiState.value.recentSearchItems
-                        .isEmpty(),
-                )
-
-                BlockedContent.unblockSong(blocked.id)
-                runCurrent()
-                assertEquals(listOf(blocked), viewModel.uiState.value.recentSearchItems)
-                BlockedContent.rememberDislikedSong(blocked)
-                runCurrent()
-                viewModel.clearRecentPlayedSearchSongs()
-                BlockedContent.unblockSong(blocked.id)
-                runCurrent()
-                assertTrue(
-                    viewModel.uiState.value.recentSearchItems
-                        .isEmpty(),
-                )
-                assertTrue(Settings.shared.recentPlayedSearchSongsJson.isBlank())
-            } finally {
                 client.close()
             }
         }

@@ -647,7 +647,6 @@
     <string name="browse">ब्राउज गर्नुहोस्</string>
     <string name="cached_audio">क्याच गरिएको अडियो</string>
     <string name="choose_lyrics">लिरिक्स छान्नुहोस्</string>
-    <string name="clear_recent_from_searches_question">हालको खोजहरूबाट गीतहरू हटाउने?</string>
     <string name="clear_recent_searches_question">हालको खोजहरू हटाउने?</string>
     <string name="clear_recognition_history_description">सबै पहिचान गरिएका गीतहरू यस उपकरणबाट हट्नेछ।</string>
     <string name="clear_recognition_history_question">पहिचान इतिहास हटाउनुहोस्?</string>
@@ -663,7 +662,6 @@
     <string name="could_not_finish_removing_songs">गीतहरू हटाउन सकिएन: %1$s</string>
     <string name="could_not_queue_download">डाउनलोड क्व्यूमा राख्न सकिएन</string>
     <string name="deepl_api_key">DeepL API कुञ्जी</string>
-    <string name="delete_all_recent_from_searches_question">हालसालैका खोजहरूबाट सबै गीतहरू हटाउने?</string>
     <string name="delete_all_recent_searches_question">हालैका सबै खोजहरू हटाउने?</string>
     <string name="delete_downloaded_audio">डाउनलोड गरिएको अडियो हटाउनुहोस्</string>
     <string name="delete_downloaded_episodes">डाउनलोड गरिएकीरा एपिसोडहरू हटाउनुहोस्</string>
@@ -1156,7 +1154,6 @@
     <string name="remove_all_downloads">सबै डाउनलोडहरू हटाउनुहोस्</string>
     <string name="disable_animated_artwork_on_mobile_data">मोबाइल डेटामा एनिमेटेड कलाकृति असक्षम पार्नुहोस्</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">एनिमेसनहरू क्यास हुँदा पनि मोबाइल डेटामा स्थिर कलाकृति देखाउनुहोस्</string>
-    <string name="hide_recent_searches">"हालका खोजहरूबाट" लुकाउनुहोस्</string>
     <string name="credits_multiplatform_developer">बहु प्लेटफार्म विकासकर्ता</string>
     <string name="credits_collaborators_section">सहयोगीहरू</string>
     <string name="credits_leads_section">प्रमुखहरू</string>

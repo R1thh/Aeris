@@ -676,7 +676,6 @@
     <string name="browse">Обзор</string>
     <string name="cached_audio">Кэшированное аудио</string>
     <string name="choose_lyrics">Выбрать провайдера текстов песен</string>
-    <string name="clear_recent_from_searches_question">Очистить песни из недавних поисков?</string>
     <string name="clear_recent_searches_question">Очистить недавние поиски?</string>
     <string name="clear_recognition_history_description">Все распознанные песни будут удалены с этого устройства.</string>
     <string name="clear_recognition_history_question">Очистить историю распознавания?</string>
@@ -692,7 +691,6 @@
     <string name="could_not_finish_removing_songs">Не удалось завершить удаление песен: %1$s</string>
     <string name="could_not_queue_download">Не удалось добавить скачивание в очередь</string>
     <string name="deepl_api_key">Ключ API DeepL</string>
-    <string name="delete_all_recent_from_searches_question">Удалить все песни из недавних поисков?</string>
     <string name="delete_all_recent_searches_question">Удалить все недавние поиски?</string>
     <string name="delete_downloaded_audio">Удалить скачанное аудио</string>
     <string name="delete_downloaded_episodes">Удалить скачанные эпизоды</string>
@@ -833,7 +831,6 @@
     <string name="profile">Профиль</string>
     <string name="profiles">Профили</string>
     <string name="queued_song">%1$s добавлено в очередь</string>
-    <string name="recent_from_searches">Из недавних поисков</string>
     <string name="recent_searches">Недавние поиски</string>
     <string name="recognition_failed">Ошибка распознавания</string>
     <string name="recognition_microphone_permission_not_granted">Разрешение на микрофон не предоставлено</string>
@@ -851,14 +848,11 @@
     <string name="remove_dislike">Удалить дизлайк</string>
     <string name="remove_from_device">Удалить с устройства</string>
     <string name="remove_from_favorites">Удалить из Любимых</string>
-    <string name="remove_from_recent_question">Удалить из недавних?</string>
     <string name="remove_from_saved_episodes">Удалить из сохраненных эпизодов</string>
     <string name="remove_from_speed_dial">Удалить из Быстрого набора</string>
     <string name="remove_recent_search_description">Удалить %1$s из недавних поисков?</string>
-    <string name="remove_recent_search_item_description">Удалить %1$s из недавних поисков?</string>
     <string name="remove_recent_search_question">Удалить недавний поиск?</string>
     <string name="remove_recent_search_action">Удалить недавний поиск</string>
-    <string name="remove_recent_search_item_action">Удалить из недавних поисков</string>
     <string name="remove_selected_count">Удалить (%1$d)</string>
     <string name="rename">Переименовать</string>
     <string name="rename_playlist">Переименовать плейлист</string>
@@ -2168,7 +2162,6 @@
     <string name="settings_history_playlists_desc">Создаёт еженедельные и ежемесячные плейлисты на основе вашей истории прослушивания. Они обновляются автоматически и появляются в вашей библиотеке.</string>
     <string name="history_playlist_weekly">Топ за неделю</string>
     <string name="history_playlist_monthly">Топ за месяц</string>
-    <string name="hide_recent_searches">Не показывать "Из недавних поисков"</string>
     <string name="credits_multiplatform_developer">Мультиплатформенный разработчик</string>
     <string name="credits_collaborators_section">Соавторы</string>
     <string name="credits_leads_section">Ведущие</string>

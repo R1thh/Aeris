@@ -598,7 +598,6 @@
     <string name="settings_history_playlists_desc">Loo nädalasi ja kuuseid esitusloendeid oma kuulamis ajaloost. Need värskenduvad sinu kogus ning kuvavad sinu kogus automaatselt.</string>
     <string name="history_playlist_weekly">Nädalased top laulud</string>
     <string name="history_playlist_monthly">Kuuised top laulud</string>
-    <string name="hide_recent_searches">Peida "Hiljutistest otsingutest"</string>
     <string name="bottom_sheet_pane_title">Alumine leht</string>
     <string name="credits_multiplatform_developer">Multiplatformi looja</string>
     <string name="credits_collaborators_section">Kaastöölised</string>

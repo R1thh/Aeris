@@ -615,7 +615,6 @@
     <string name="browse">Layari</string>
     <string name="cached_audio">Audio yang disimpan dalam cache</string>
     <string name="choose_lyrics">Pilih lirik</string>
-    <string name="clear_recent_from_searches_question">Padam carian terkini?</string>
     <string name="clear_recent_searches_question">Kosongkan carian terkini?</string>
     <string name="clear_recognition_history_description">Semua lagu yang dikenali akan dialih keluar daripada peranti ini.</string>
     <string name="clear_recognition_history_question">Kosongkan sejarah pengecaman?</string>
@@ -631,7 +630,6 @@
     <string name="could_not_finish_removing_songs">Tidak dapat menyelesaikan penyingkiran lagu: %1$s</string>
     <string name="could_not_queue_download">Tidak dapat memasukkan muat turun ke dalam baris gilir</string>
     <string name="deepl_api_key">Kekunci API DeepL</string>
-    <string name="delete_all_recent_from_searches_question">Padam semua lagu daripada carian terkini?</string>
     <string name="delete_all_recent_searches_question">Padam semua carian terkini?</string>
     <string name="delete_downloaded_audio">Padam audio yang dimuat turun</string>
     <string name="delete_downloaded_episodes">Padam episod yang dimuat turun</string>
@@ -769,7 +767,6 @@
     <string name="profile">Profil</string>
     <string name="profiles">Profil</string>
     <string name="queued_song">Berbaris %1$s</string>
-    <string name="recent_from_searches">Daripada carian terkini</string>
     <string name="recent_searches">Carian terkini</string>
     <string name="recognition_failed">Pengecaman gagal</string>
     <string name="recognition_microphone_permission_not_granted">Kebenaran mikrofon tidak diberikan</string>
@@ -787,14 +784,11 @@
     <string name="remove_dislike">Buang tanda tidak suka</string>
     <string name="remove_from_device">Alih keluar daripada peranti</string>
     <string name="remove_from_favorites">Buang daripada kegemaran</string>
-    <string name="remove_from_recent_question">Buang daripada senarai terkini?</string>
     <string name="remove_from_saved_episodes">Buang daripada episod yang disimpan</string>
     <string name="remove_from_speed_dial">Buang daripada Dail Pantas</string>
     <string name="remove_recent_search_description">Buang %1$s daripada carian terkini?</string>
-    <string name="remove_recent_search_item_description">Alih keluar %1$s daripada carian terkini?</string>
     <string name="remove_recent_search_question">Buang carian terkini?</string>
     <string name="remove_recent_search_action">Buang carian terkini</string>
-    <string name="remove_recent_search_item_action">Alih keluar daripada carian terkini</string>
     <string name="remove_selected_count">Buang (%1$d)</string>
     <string name="rename">Namakan semula</string>
     <string name="rename_playlist">Namakan semula senarai main</string>
