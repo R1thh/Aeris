@@ -1,13 +1,16 @@
-<div style="display: flex; gap: 1rem;">
-  <img src="assets/ic_launcher-playstore.png" alt="Aeris app icon" width="180" height="180" />
-  <div>
-      <h1>Aeris</h1>
-      <h3>A music player for Android, built on Metrolist</h3>
-      <div style="display: flex; gap: 1rem;">
-        <a href="https://github.com/R1thh/Aeris/releases"><img src="https://img.shields.io/badge/releases-pre--release-orange?style=for-the-badge&labelColor=0d1117" alt="Releases" /></a>
-        <a href="https://github.com/R1thh/Aeris/blob/aeris-monochrome/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
-      </div>
-  </div>
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/aeris-banner.png" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/aeris-banner-light.png" />
+  <img src="assets/aeris-banner.png" alt="Aeris" width="720" />
+</picture>
+
+<h3>A music player for Android, built on Metrolist</h3>
+
+<a href="https://github.com/R1thh/Aeris/releases"><img src="https://img.shields.io/badge/releases-pre--release-orange?style=for-the-badge&labelColor=0d1117" alt="Releases" /></a>
+<a href="https://github.com/R1thh/Aeris/blob/aeris-monochrome/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
+
 </div>
 
 <br>
